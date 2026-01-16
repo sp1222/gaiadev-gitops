@@ -10,6 +10,10 @@ The project structure, subject to change.
 ├── bootstrap/               # Manual "seed" files (Apply these once by hand)
 │   └── root.yaml            # The "Application" that tells ArgoCD to watch this repo
 │
+├── management/              # Only contains "Application" manifests
+│   ├── argocd-app.yaml      # Points to apps/argocd
+│   └── traefik-app.yaml     # Points to infrastructure/traefik (example)
+│
 ├── infrastructure/          # Cluster-wide services (The "Plumbing")
 │   ├── traefik/             # Traefik configuration/middlewares
 │   ├── cert-manager/        # For automatic SSL certificates
