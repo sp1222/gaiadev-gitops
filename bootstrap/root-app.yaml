@@ -10,7 +10,7 @@ spec:
   source:
     repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
     targetRevision: HEAD
-    path: apps
+    path: management
     directory:
       recurse: true
   destination:
@@ -22,4 +22,3 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
-
