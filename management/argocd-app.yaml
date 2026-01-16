@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
     targetRevision: HEAD
-    path: management  # Points to the folder containing your IngressRoute
+    path: apps/argocd  # Points to the folder containing your IngressRoute
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: argocd
