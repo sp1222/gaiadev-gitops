@@ -23,7 +23,3 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
-  # Depend on cert-manager being installed first
-  dependsOn:
-    - name: cert-manager
-      namespace: argocd

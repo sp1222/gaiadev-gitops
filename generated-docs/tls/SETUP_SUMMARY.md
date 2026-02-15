@@ -99,7 +99,7 @@ export-ca-cert.sh               # Script to extract CA for distribution
     ▼                     ▼
 argocd.gaiadev      *.gaiadev (wildcard)
 Secret:             Secret:
-argocd-tls          gaiadev-wildcard-tls
+argocd-tls-cert     gaiadev-wildcard-tls
 ```
 
 ### The Deployment Flow
@@ -334,7 +334,7 @@ cert-manager-cainjector-*       # CA injector
 ```
 ca-key-pair                     # Your root CA (tls.crt + tls.key)
 gaiadev-wildcard-tls            # Wildcard cert (tls.crt + tls.key)
-argocd-tls                      # ArgoCD's individual cert (optional)
+argocd-tls-cert                 # ArgoCD's individual cert (optional)
 ```
 
 ### Custom Resources
