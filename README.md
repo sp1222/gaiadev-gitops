@@ -6,24 +6,26 @@ This project contains the gitops files for the GaiaDev server.
 
 The project structure, subject to change.
 
+```
 /
-├── bootstrap/               # Manual "seed" files (Apply these once by hand)
-│   └── root.yaml            # The "Application" that tells ArgoCD to watch this repo
+├── bootstrap/               # Manual "seed" files (Apply once by hand)
+│   └── root.yaml            # The "App-of-Apps" parent manifest
 │
-├── management/              # Only contains "Application" manifests
+├── management/              # "Application" manifests only
 │   ├── argocd-app.yaml      # Points to apps/argocd
-│   └── traefik-app.yaml     # Points to infrastructure/traefik (example)
+│   └── traefik-app.yaml     # Points to infrastructure/traefik
 │
-├── infrastructure/          # Cluster-wide services (The "Plumbing")
-│   ├── traefik/             # Traefik configuration/middlewares
-│   ├── cert-manager/        # For automatic SSL certificates
-│   └── sealed-secrets/      # For encrypting secrets in Git
+├── infrastructure/          # Cluster-wide services ("The Plumbing")
+│   ├── traefik/             # Ingress & Middlewares
+│   ├── cert-manager/        # SSL/TLS automation
+│   └── sealed-secrets/      # GitOps-safe encrypted secrets
 │
-├── apps/                    # Your actual workloads (The "Furniture")
-│   ├── argocd/              # ArgoCD self-management configs
+├── apps/                    # Actual workloads ("The Furniture")
+│   ├── argocd/              # Self-management configs
 │   │   ├── ingressroute.yaml
 │   │   └── middleware.yaml
 │   ├── home-assistant/
 │   └── plex/
 │
-└── tenants/                 # Optional: If you have different "environments"
+└── tenants/                 # Optional: Multi-environment/user configs
+```
