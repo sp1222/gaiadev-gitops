@@ -3,12 +3,9 @@ kind: IngressRoute
 metadata:
   name: argocd-server-ir
   namespace: argocd
-  # Add the TLS termination block to the metadata
   annotations:
-    # Use a default certificate resolver (like Let's Encrypt, or a self-signed one)
-    # If K3s has a default TLS Store, use it. If not, this step might require cert-manager setup.
-    # We will try the simplest form first:
-    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    # Cert-manager annotation to request a certificate from gaiadev-ca-issuer
+    cert-manager.io/cluster-issuer: gaiadev-ca-issuer
 spec:
   entryPoints:
     - websecure
@@ -17,11 +14,11 @@ spec:
       kind: Rule
       services:
         - name: argocd-server
-          # CRITICAL CHANGE: Target the HTTP port 80 of the service
           port: 80
       middlewares:
         - name: argocd-secure-headers
           namespace: argocd
-  # CRITICAL CHANGE: Tell Traefik to terminate TLS itself.
-  tls: {}
-  # NO Passthrough, NO Middlewares needed
+  # Use the certificate managed by cert-manager
+  tls:
+    secretName: argocd-tls
+    certResolver: gaiadev-ca-issuer

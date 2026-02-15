@@ -1,0 +1,29 @@
+# This is a temporary issuer used to bootstrap the self-signed root CA
+# Once the CA certificate is created, we'll use it with the CA issuer
+#
+# CA EXPIRATION: February 15, 2036 (10 years from Feb 15, 2026)
+# When it expires, see README.md section "CA Renewal (Every 10 Years)" for simple renewal steps
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: selfsigned-issuer
+  namespace: cert-manager
+spec:
+  selfSigned: {}
+---
+# Bootstrap certificate - this creates the root CA
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: gaiadev-ca-cert
+  namespace: cert-manager
+spec:
+  isCA: true
+  commonName: gaiadev
+  secretName: ca-key-pair
+  issuerRef:
+    name: selfsigned-issuer
+    kind: Issuer
+  # Valid for 10 years (expires Feb 15, 2036)
+  duration: 87600h
+  renewBefore: 720h
