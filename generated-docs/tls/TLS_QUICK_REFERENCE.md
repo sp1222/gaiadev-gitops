@@ -35,14 +35,31 @@ curl -v https://argocd.gaiadev
 | Root CA CN | `gaiadev` |
 | Wildcard Cert Secret | `gaiadev-wildcard-tls` |
 | Wildcard Domain | `*.gaiadev` |
+| Primary Location | `cert-manager` namespace |
+| Traefik Copy Location | `kube-system` namespace |
+| Reference Format | `cert-manager/gaiadev-wildcard-tls` |
 | ClusterIssuer | `gaiadev-ca-issuer` |
-| Namespace | `cert-manager` |
 | Root CA Valid Until | February 15, 2036 |
 | Wildcard Valid For | 90 days (auto-renews at 60 days) |
 
+## Certificate Architecture Explained
+
+You have **two copies** of the wildcard certificate (both created automatically):
+
+1. **cert-manager namespace (PRIMARY)** 
+   - This is where the certificate is issued
+   - IngressRoutes reference it using `cert-manager/gaiadev-wildcard-tls`
+
+2. **kube-system namespace (SYNC COPY)**
+   - Created by cert-manager for Traefik's TLSStore
+   - TLSStore doesn't support cross-namespace references, so it needs a local copy
+   - Automatically kept in sync with the primary
+
+Both stay synchronized automatically via cert-manager - no manual action needed!
+
 ## Adding TLS to a New Service
 
-You only need ONE certificate created in `cert-manager` namespace. Reference it from any namespace:
+The wildcard certificate in `cert-manager` namespace is referenced from all other namespaces:
 
 ```yaml
 apiVersion: traefik.io/v1alpha1
@@ -62,12 +79,13 @@ spec:
         - name: myservice
           port: 80
   tls:
-    # Reference the wildcard cert from cert-manager namespace (no duplication!)
+    # Reference the wildcard cert from cert-manager namespace
+    # IngressRoutes support cross-namespace secret references
     secretName: cert-manager/gaiadev-wildcard-tls
     certResolver: gaiadev-ca-issuer
 ```
 
-**That's it!** All services use the same wildcard certificate automatically.
+**That's it!** All IngressRoutes use the same wildcard certificate automatically.
 
 ## Platform-Specific CA Installation
 

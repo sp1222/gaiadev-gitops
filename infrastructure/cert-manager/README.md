@@ -9,17 +9,25 @@ This directory contains the cert-manager setup for your homelab, including:
 
 ## Certificate Architecture
 
-You have **ONE wildcard certificate** in the `cert-manager` namespace that is referenced from all other namespaces:
+The wildcard certificate is created in **two places** (required due to Traefik's TLSStore limitation):
 
 ```text
-cert-manager namespace:
-  └─ gaiadev-wildcard-tls (the actual certificate)
+cert-manager namespace (PRIMARY):
+  └─ gaiadev-wildcard-tls 
      ↑
-     └─ Referenced by IngressRoutes in all other namespaces
-        (argocd, myservice, vaultwarden, etc.)
+     ├─ Referenced by IngressRoutes using: cert-manager/gaiadev-wildcard-tls
+     │  (supports cross-namespace references)
+     │
+     └─ Synced to kube-system by cert-manager
+
+kube-system namespace (SYNC COPY):
+  └─ gaiadev-wildcard-tls
+     ↑
+     └─ Used by Traefik's TLSStore as default
+        (TLSStore doesn't support cross-namespace refs)
 ```
 
-No duplication - just one certificate managed in one place, referenced everywhere using the `namespace/secretname` format.
+**Note:** The cert-manager creates and keeps both in sync automatically. You only need to manage the one in cert-manager; the kube-system copy updates automatically.
 
 ## Setup Instructions
 
