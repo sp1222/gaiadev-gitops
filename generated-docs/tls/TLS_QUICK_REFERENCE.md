@@ -42,14 +42,14 @@ curl -v https://argocd.gaiadev
 
 ## Adding TLS to a New Service
 
-Copy and customize this for any new service:
+You only need ONE certificate created in `cert-manager` namespace. Reference it from any namespace:
 
 ```yaml
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: myservice-ir
-  namespace: default
+  namespace: myservice  # Can be any namespace
   annotations:
     cert-manager.io/cluster-issuer: gaiadev-ca-issuer
 spec:
@@ -62,11 +62,12 @@ spec:
         - name: myservice
           port: 80
   tls:
-    secretName: myservice-tls
+    # Reference the wildcard cert from cert-manager namespace (no duplication!)
+    secretName: cert-manager/gaiadev-wildcard-tls
     certResolver: gaiadev-ca-issuer
 ```
 
-**That's it!** cert-manager creates the certificate automatically.
+**That's it!** All services use the same wildcard certificate automatically.
 
 ## Platform-Specific CA Installation
 

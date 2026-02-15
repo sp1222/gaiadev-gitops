@@ -4,9 +4,22 @@ This directory contains the cert-manager setup for your homelab, including:
 
 1. **00-namespace.yaml** - Creates the cert-manager namespace
 2. **00-selfsigned-issuer.yaml** - Initial issuer to create the root CA
-3. **01-ca-secret.yaml** - The self-signed CA secret (generated from 00-selfsigned-issuer)
-4. **02-ca-issuer.yaml** - The CA-based ClusterIssuer that issues certificates
-5. **03-wildcard-cert.yaml** - The wildcard certificate for *.gaiadev
+3. **01-ca-issuer.yaml** - The CA-based ClusterIssuer that issues certificates
+4. **02-wildcard-cert.yaml** - The wildcard certificate for *.gaiadev (created once, referenced everywhere)
+
+## Certificate Architecture
+
+You have **ONE wildcard certificate** in the `cert-manager` namespace that is referenced from all other namespaces:
+
+```text
+cert-manager namespace:
+  └─ gaiadev-wildcard-tls (the actual certificate)
+     ↑
+     └─ Referenced by IngressRoutes in all other namespaces
+        (argocd, myservice, vaultwarden, etc.)
+```
+
+No duplication - just one certificate managed in one place, referenced everywhere using the `namespace/secretname` format.
 
 ## Setup Instructions
 
@@ -34,20 +47,31 @@ This directory contains the cert-manager setup for your homelab, including:
    kubectl wait --for=condition=Ready certificate/gaiadev-ca-cert \
      -n cert-manager --timeout=300s
    
-   kubectl apply -f 01-ca-secret.yaml
-   kubectl apply -f 02-ca-issuer.yaml
-   kubectl apply -f 03-wildcard-cert.yaml
+   kubectl apply -f 01-ca-issuer.yaml
+   kubectl apply -f 02-wildcard-cert.yaml
    ```
 
-4. Once the wildcard certificate is ready, update your IngressRoutes to use it.
+4. Once the wildcard certificate is ready, your IngressRoutes can reference it from any namespace.
 
 ## Certificate Details
 
 - **Root CA**: gaiadev-ca (10-year validity)
 - **Wildcard Certificate**: *.gaiadev (90-day validity, auto-renewed 30 days before expiry)
+- **Location**: `cert-manager` namespace  
+- **Reference Format**: `cert-manager/gaiadev-wildcard-tls` (from any IngressRoute in any namespace)
 - **Auto-Renewal**: Enabled via cert-manager with 30-day renewal window
 
-### CA Renewal (Every 10 Years)
+## How to Use in IngressRoutes
+
+In any namespace, reference the certificate like this:
+
+```yaml
+tls:
+  secretName: cert-manager/gaiadev-wildcard-tls
+  certResolver: gaiadev-ca-issuer
+```
+
+## CA Renewal (Every 10 Years)
 
 **When:** February 2036 (10 years from initial setup)
 
@@ -67,7 +91,7 @@ kubectl apply -f 01-ca-issuer.yaml
 kubectl apply -f 02-wildcard-cert.yaml
 
 # 5. Extract and re-distribute new CA certificate to all your devices
-./script/export-ca-cert.sh
+../../../export-ca-cert.sh
 ```
 
 **That's it!** All your certificates automatically get reissued with the new CA.
