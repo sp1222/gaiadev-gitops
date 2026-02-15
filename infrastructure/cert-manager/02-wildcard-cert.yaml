@@ -16,3 +16,21 @@ spec:
   issuerRef:
     name: gaiadev-ca-issuer
     kind: ClusterIssuer
+---
+# Also create the secret in kube-system for Traefik to use
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: gaiadev-wildcard-cert-traefik
+  namespace: kube-system
+spec:
+  secretName: gaiadev-wildcard-tls
+  duration: 2160h  # 90 days
+  renewBefore: 720h  # Renew 30 days before expiry
+  commonName: "*.gaiadev"
+  dnsNames:
+    - "*.gaiadev"
+    - "gaiadev"
+  issuerRef:
+    name: gaiadev-ca-issuer
+    kind: ClusterIssuer
