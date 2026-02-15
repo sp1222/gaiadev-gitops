@@ -20,5 +20,5 @@ spec:
           namespace: argocd
   # Use the certificate managed by cert-manager
   tls:
-    secretName: argocd-tls-cert
+    secretName: gaiadev-wildcard-tls
     certResolver: gaiadev-ca-issuer
