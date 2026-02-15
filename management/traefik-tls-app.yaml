@@ -1,3 +1,7 @@
+# management/traefik-tls-app.yaml
+# This ArgoCD Application deploys the Traefik TLS configuration, including the TLSStore
+# and the wildcard certificate managed by cert-manager. It ensures that Traefik can
+# terminate TLS for all subdomains of gaiadev using the wildcard certificate.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
