@@ -31,7 +31,7 @@ curl -v https://argocd.gaiadev
 
 | Name | Value |
 |------|-------|
-| Root CA Secret | `ca-key-pair` |
+| Root CA Secret | `gaiadev-root` |
 | Root CA CN | `gaiadev` |
 | Wildcard Cert Secret | `gaiadev-wildcard-tls` |
 | Wildcard Domain | `*.gaiadev` |
@@ -129,7 +129,7 @@ kubectl describe certificate -n cert-manager gaiadev-wildcard-cert
 kubectl logs -n cert-manager -l app=cert-manager --tail=50
 
 # Does the secret exist?
-kubectl get secret -n cert-manager ca-key-pair
+kubectl get secret -n cert-manager gaiadev-root
 
 # What certificates exist?
 kubectl get certificate -A
@@ -205,7 +205,7 @@ For detailed info, see:
 
 ```bash
 # View root CA certificate
-kubectl get secret ca-key-pair -n cert-manager \
+kubectl get secret gaiadev-root -n cert-manager \
   -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -text -noout
 
 # View wildcard certificate
@@ -213,7 +213,7 @@ kubectl get secret gaiadev-wildcard-tls -n cert-manager \
   -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -text -noout
 
 # Verify they match (all should be true)
-kubectl get secret ca-key-pair -n cert-manager -o jsonpath='{.data.tls\.crt}' > /tmp/ca.crt
+kubectl get secret gaiadev-root -n cert-manager -o jsonpath='{.data.tls\.crt}' > /tmp/ca.crt
 kubectl get secret gaiadev-wildcard-tls -n cert-manager \
   -o jsonpath='{.data.ca\.crt}' | base64 -d > /tmp/chain.crt
 diff /tmp/ca.crt /tmp/chain.crt

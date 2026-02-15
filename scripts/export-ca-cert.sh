@@ -18,15 +18,15 @@ if ! kubectl get namespace cert-manager &>/dev/null; then
 fi
 
 # Check if the CA secret exists
-if ! kubectl get secret ca-key-pair -n cert-manager &>/dev/null; then
-    echo "❌ Error: ca-key-pair secret not found in cert-manager namespace"
+if ! kubectl get secret gaiadev-root -n cert-manager &>/dev/null; then
+    echo "❌ Error: gaiadev-root secret not found in cert-manager namespace"
     echo "   The bootstrap certificate may still be pending. Check with:"
     echo "   kubectl get certificate -n cert-manager"
     exit 1
 fi
 
 # Extract the certificate
-kubectl get secret ca-key-pair -n cert-manager -o jsonpath='{.data.tls\.crt}' | base64 -d > "$CERT_FILE"
+kubectl get secret gaiadev-root -n cert-manager -o jsonpath='{.data.tls\.crt}' | base64 -d > "$CERT_FILE"
 
 # Create a copy as .pem (same format, different extension for compatibility)
 cp "$CERT_FILE" "$CERT_PEM_FILE"

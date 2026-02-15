@@ -50,8 +50,8 @@ kubectl get certificates -n cert-manager -w
 
 You should see:
 ```
-NAME                      READY   SECRET            AGE
-gaiadev-ca-cert           True    ca-key-pair       2m
+NAME                      READY   SECRET                 AGE
+gaiadev-ca-cert           True    gaiadev-root           2m
 gaiadev-wildcard-cert     True    gaiadev-wildcard-tls   1m
 ```
 
@@ -103,7 +103,7 @@ To eliminate browser warnings on your devices, you need to trust the root CA cer
 ### Export the CA Certificate
 
 ```bash
-kubectl get secret ca-key-pair -n cert-manager -o jsonpath='{.data.tls\.crt}' | base64 -d > gaiadev-ca.crt
+kubectl get secret gaiadev-root -n cert-manager -o jsonpath='{.data.tls\.crt}' | base64 -d > gaiadev-ca.crt
 ```
 
 ### Install on Your Devices

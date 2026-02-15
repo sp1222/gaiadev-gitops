@@ -89,7 +89,7 @@ export-ca-cert.sh               # Script to extract CA for distribution
 │  gaiadev Root CA (Self-Signed)      │
 │  CN: gaiadev                        │
 │  Valid: 10 years                    │
-│  Secret: ca-key-pair                │
+│  Secret: gaiadev-root               │
 └──────────────┬──────────────────────┘
                │
          (ClusterIssuer)
@@ -128,10 +128,10 @@ Result: Automatic certificate creation and renewal!
 1. BOOTSTRAP PHASE (1-2 minutes)
    └─→ selfsigned-issuer creates temporary issuer
        └─→ Bootstrap certificate uses it
-           └─→ Creates ca-key-pair secret (your root CA)
+           └─→ Creates gaiadev-root secret (your root CA)
 
 2. NORMAL OPERATION (ongoing)
-   └─→ ClusterIssuer uses ca-key-pair
+   └─→ ClusterIssuer uses gaiadev-root
        └─→ Creates wildcard certificate (*.gaiadev)
            └─→ Secret: gaiadev-wildcard-tls
 
@@ -153,7 +153,7 @@ CN: gaiadev
 Issuer: self-signed
 Valid for: 10 years (87,600 hours)
 Renew: 720 hours (30 days) before expiry
-Secret Name: ca-key-pair
+Secret Name: gaiadev-root
 Namespace: cert-manager
 ```
 
@@ -172,7 +172,7 @@ Namespace: cert-manager
 ```yaml
 Name: gaiadev-ca-issuer
 Type: CA (Certificate Authority)
-CA Secret: ca-key-pair
+CA Secret: gaiadev-root
 Scope: Cluster-wide (all namespaces can use it)
 Annotation: cert-manager.io/cluster-issuer: gaiadev-ca-issuer
 ```
@@ -295,7 +295,7 @@ Day 90       | Old certificate expires, new one already in use
 ## 🔒 Security Details
 
 ### Where Secrets Are Stored
-- **Root CA (`ca-key-pair`)**: ONLY in cert-manager namespace
+- **Root CA (`gaiadev-root`)**: ONLY in cert-manager namespace
   - Protected by Kubernetes RBAC
   - Never leaves the cluster
   - Only cert-manager accesses it
@@ -332,15 +332,15 @@ cert-manager-cainjector-*       # CA injector
 
 ### Secrets (in cert-manager namespace)
 ```
-ca-key-pair                     # Your root CA (tls.crt + tls.key)
-gaiadev-wildcard-tls            # Wildcard cert (tls.crt + tls.key)
+gaiadev-root                     # Your root CA (tls.crt + tls.key)
+gaiadev-wildcard-tls             # Wildcard cert (tls.crt + tls.key)
 ```
 
 ### Custom Resources
 ```
-ClusterIssuer gaiadev-ca-issuer  # The issuer that signs certificates
-Certificate gaiadev-ca-cert      # Bootstrap CA certificate
-Certificate gaiadev-wildcard-cert # *.gaiadev certificate
+ClusterIssuer gaiadev-ca-issuer     # The issuer that signs certificates
+Certificate gaiadev-ca-cert         # Bootstrap CA certificate
+Certificate gaiadev-wildcard-cert   # *.gaiadev certificate
 ```
 
 ---

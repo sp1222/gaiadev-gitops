@@ -7,7 +7,7 @@
 │           gaiadev Root CA (Self-Signed)                 │
 │    CN: gaiadev                                          │
 │    Valid: 10 years                                      │
-│    Secret: ca-key-pair (in cert-manager namespace)      │
+│    Secret: gaiadev-root (in cert-manager namespace)     │
 └────────────────────┬────────────────────────────────────┘
                      │
          Issued by ClusterIssuer
@@ -83,7 +83,7 @@
 1. **Root CA** (bootstrap)
    - Type: Self-signed
    - Duration: 10 years
-   - Secret: `ca-key-pair`
+   - Secret: `gaiadev-root`
    - Used by: ClusterIssuer
 
 2. **Wildcard** (primary)

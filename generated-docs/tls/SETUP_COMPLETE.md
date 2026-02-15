@@ -41,7 +41,7 @@ ROOT:
 
 ✅ **Self-Signed Root CA**
 - Valid for 10 years
-- Stored securely in `ca-key-pair` secret in cert-manager namespace
+- Stored securely in `gaiadev-root` secret in cert-manager namespace
 - CN: gaiadev
 
 ✅ **Wildcard Certificate** 
@@ -168,7 +168,7 @@ kubectl logs -n cert-manager -l app=cert-manager -f
 | **Wildcard Cert** | 90-day validity, Auto-renewed |
 | **Renewal Window** | 30 days before expiry |
 | **Namespace** | `cert-manager` |
-| **Root Secret** | `ca-key-pair` |
+| **Root Secret** | `gaiadev-root` |
 | **Wildcard Secret** | `gaiadev-wildcard-tls` |
 | **ClusterIssuer** | `gaiadev-ca-issuer` |
 

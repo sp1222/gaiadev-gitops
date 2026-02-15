@@ -1,5 +1,5 @@
 # CA ClusterIssuer - this references the self-signed root CA created above
-# Once the ca-key-pair secret is created by the bootstrap certificate,
+# Once the gaiadev-root secret is created by the bootstrap certificate,
 # this issuer can be used to issue all other certificates
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
@@ -7,4 +7,4 @@ metadata:
   name: gaiadev-ca-issuer
 spec:
   ca:
-    secretName: ca-key-pair  # References the root CA created by selfsigned-issuer
+    secretName: gaiadev-root  # References the root CA created by selfsigned-issuer

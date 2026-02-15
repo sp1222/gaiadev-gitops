@@ -51,7 +51,7 @@ kube-system namespace (SYNC COPY):
    kubectl apply -f 00-namespace.yaml
    kubectl apply -f 00-selfsigned-issuer.yaml
    
-   # Wait for the CA secret to be created (watch for ca-key-pair secret)
+   # Wait for the CA secret to be created (watch for gaiadev-root secret)
    kubectl wait --for=condition=Ready certificate/gaiadev-ca-cert \
      -n cert-manager --timeout=300s
    
@@ -86,7 +86,7 @@ tls:
 **What to do:**
 ```bash
 # 1. Delete the old CA secret
-kubectl delete secret ca-key-pair -n cert-manager
+kubectl delete secret gaiadev-root -n cert-manager
 
 # 2. Re-apply the bootstrap issuer (creates new CA)
 kubectl apply -f 00-selfsigned-issuer.yaml
@@ -112,7 +112,7 @@ To add the CA certificate to your devices and eliminate browser warnings:
 
 1. Export the CA certificate:
    ```bash
-   kubectl get secret ca-key-pair -n cert-manager -o jsonpath='{.data.tls\.crt}' | base64 -d > gaiadev-ca.crt
+   kubectl get secret gaiadev-root -n cert-manager -o jsonpath='{.data.tls\.crt}' | base64 -d > gaiadev-ca.crt
    ```
 
 2. On **Linux**:
