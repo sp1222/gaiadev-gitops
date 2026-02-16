@@ -17,14 +17,6 @@ spec:
   issuerRef:
     name: gaiadev-ca-issuer
     kind: ClusterIssuer
-  privateKey:
-    algorithm: RSA
-    size: 2048
-  usages:
-    - digital signature
-    - key encipherment
-  # Include the CA certificate in the chain for proper TLS handshakes
-  includeChain: root
 ---
 # Also create in kube-system for Traefik's TLSStore (TLSStore doesn't support cross-namespace refs)
 apiVersion: cert-manager.io/v1
@@ -43,11 +35,3 @@ spec:
   issuerRef:
     name: gaiadev-ca-issuer
     kind: ClusterIssuer
-  privateKey:
-    algorithm: RSA
-    size: 2048
-  usages:
-    - digital signature
-    - key encipherment
-  # Include the CA certificate in the chain for proper TLS handshakes
-  includeChain: root
