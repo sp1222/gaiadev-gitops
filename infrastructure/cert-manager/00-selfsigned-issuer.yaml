@@ -27,3 +27,7 @@ spec:
   # Valid for 10 years (expires Feb 15, 2036)
   duration: 87600h
   renewBefore: 720h
+  usages:
+    - signing
+    - digital signature
+    - cert sign
