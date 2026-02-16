@@ -8,7 +8,7 @@ spec:
   source:
     chart: reflector
     repoURL: https://emberstack.github.io/helm-charts
-    targetRevision: 7.0.0 # Use the latest stable version
+    targetRevision: 10.0.8
     helm:
       releaseName: reflector
   destination:
