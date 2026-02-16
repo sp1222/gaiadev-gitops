@@ -17,6 +17,12 @@ kind: Certificate
 metadata:
   name: gaiadev-ca-cert
   namespace: cert-manager
+  annotations:
+    # This allows the Root CA to be copied to kube-system
+    reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+    reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "kube-system"
+    reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+    reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "kube-system"
 spec:
   isCA: true
   commonName: gaiadev
