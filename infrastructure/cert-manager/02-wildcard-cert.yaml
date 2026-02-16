@@ -17,6 +17,9 @@ spec:
   issuerRef:
     name: gaiadev-ca-issuer
     kind: ClusterIssuer
+  privateKey:
+    rotationPolicy: Always
+    encoding: PKCS8
   usages:
     - server auth
     - client auth
@@ -40,6 +43,9 @@ spec:
   issuerRef:
     name: gaiadev-ca-issuer
     kind: ClusterIssuer
+  privateKey:
+    rotationPolicy: Always
+    encoding: PKCS8
   usages:
     - server auth
     - client auth
