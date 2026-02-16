@@ -17,8 +17,6 @@ spec:
   issuerRef:
     name: gaiadev-ca-issuer
     kind: ClusterIssuer
-  additionalOutputFormats:
-    - type: CombinedPEM
   privateKey:
     rotationPolicy: Always
     encoding: PKCS8
@@ -45,8 +43,6 @@ spec:
   issuerRef:
     name: gaiadev-ca-issuer
     kind: ClusterIssuer
-  additionalOutputFormats:
-    - type: CombinedPEM
   privateKey:
     rotationPolicy: Always
     encoding: PKCS8
