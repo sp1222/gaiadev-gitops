@@ -18,6 +18,4 @@ spec:
       middlewares:
         - name: argocd-secure-headers
           namespace: argocd
-  # Use the certificate managed by cert-manager (references it from cert-manager namespace)
-  tls:
-    secretName: cert-manager/gaiadev-wildcard-tls
+  tls: {} # Empty brackets tell Traefik to use the default TLSStore certificate
