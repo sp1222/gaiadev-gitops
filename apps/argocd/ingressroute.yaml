@@ -21,4 +21,3 @@ spec:
   # Use the certificate managed by cert-manager (references it from cert-manager namespace)
   tls:
     secretName: cert-manager/gaiadev-wildcard-tls
-    certResolver: gaiadev-ca-issuer

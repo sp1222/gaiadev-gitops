@@ -17,6 +17,10 @@ spec:
   issuerRef:
     name: gaiadev-ca-issuer
     kind: ClusterIssuer
+  usages:
+  - digital signature
+  - key encipherment
+  - server auth
 ---
 # Also create in kube-system for Traefik's TLSStore (TLSStore doesn't support cross-namespace refs)
 apiVersion: cert-manager.io/v1
@@ -35,3 +39,7 @@ spec:
   issuerRef:
     name: gaiadev-ca-issuer
     kind: ClusterIssuer
+  usages:
+  - digital signature
+  - key encipherment
+  - server auth
