@@ -3,11 +3,6 @@ kind: Job
 metadata:
   name: cert-bundler-job
   namespace: kube-system
-  annotations:
-    # ARGO MAGIC: Run this after the sync is finished
-    argocd.argoproj.io/hook: PostSync
-    # Delete the old job before starting a new one
-    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   template:
     spec:
