@@ -18,9 +18,6 @@ spec:
       helm:
         valueFiles:
           - $gitops/infrastructure/variables/cert-manager-values.yaml  # Path to your values file
-      directory:
-        recurse: true
-    
     # 3. The Anchor (Used for the $gitops alias)
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
       targetRevision: HEAD
