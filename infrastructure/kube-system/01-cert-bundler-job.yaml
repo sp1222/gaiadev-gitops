@@ -15,6 +15,8 @@ spec:
             - /bin/sh
             - -c
             - |
+              # Move to a writable directory
+              cd /tmp
               # Script to bundle the reflected secrets
               kubectl get secret gaiadev-wildcard-tls -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > leaf.crt
               kubectl get secret gaiadev-root -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > ca.crt
