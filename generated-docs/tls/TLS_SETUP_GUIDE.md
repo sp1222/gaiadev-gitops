@@ -52,7 +52,7 @@ You should see:
 ```
 NAME                      READY   SECRET                 AGE
 gaiadev-ca-cert           True    gaiadev-root           2m
-gaiadev-wildcard-cert     True    gaiadev-wildcard-tls   1m
+gaiadev-wildcard-cert     True    gaiadev-wildcard-tls-secret   1m
 ```
 
 ### Step 4: Update IngressRoutes
@@ -87,7 +87,7 @@ If you want to use the pre-created wildcard certificate instead of having cert-m
 
 ```yaml
 tls:
-  secretName: gaiadev-wildcard-tls  # The pre-created wildcard cert
+  secretName: gaiadev-wildcard-tls-secret  # The pre-created wildcard cert
 ```
 
 ### Step 5: Configure Traefik Default Certificate (Optional but Recommended)

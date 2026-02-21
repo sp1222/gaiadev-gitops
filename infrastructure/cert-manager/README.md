@@ -13,15 +13,15 @@ The wildcard certificate is created in **two places** (required due to Traefik's
 
 ```text
 cert-manager namespace (PRIMARY):
-  └─ gaiadev-wildcard-tls 
+  └─ gaiadev-wildcard-tls-secret 
      ↑
-     ├─ Referenced by IngressRoutes using: cert-manager/gaiadev-wildcard-tls
+     ├─ Referenced by IngressRoutes using: cert-manager/gaiadev-wildcard-tls-secret
      │  (supports cross-namespace references)
      │
      └─ Synced to kube-system by cert-manager
 
 kube-system namespace (SYNC COPY):
-  └─ gaiadev-wildcard-tls
+  └─ gaiadev-wildcard-tls-secret
      ↑
      └─ Used by Traefik's TLSStore as default
         (TLSStore doesn't support cross-namespace refs)
@@ -66,7 +66,7 @@ kube-system namespace (SYNC COPY):
 - **Root CA**: gaiadev-ca (10-year validity)
 - **Wildcard Certificate**: *.gaiadev (90-day validity, auto-renewed 30 days before expiry)
 - **Location**: `cert-manager` namespace  
-- **Reference Format**: `cert-manager/gaiadev-wildcard-tls` (from any IngressRoute in any namespace)
+- **Reference Format**: `cert-manager/gaiadev-wildcard-tls-secret` (from any IngressRoute in any namespace)
 - **Auto-Renewal**: Enabled via cert-manager with 30-day renewal window
 
 ## How to Use in IngressRoutes
@@ -75,7 +75,7 @@ In any namespace, reference the certificate like this:
 
 ```yaml
 tls:
-  secretName: cert-manager/gaiadev-wildcard-tls
+  secretName: cert-manager/gaiadev-wildcard-tls-secret
   certResolver: gaiadev-ca-issuer
 ```
 

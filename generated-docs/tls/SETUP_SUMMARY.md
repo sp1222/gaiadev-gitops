@@ -99,7 +99,7 @@ export-ca-cert.sh               # Script to extract CA for distribution
     ▼                     ▼
 argocd.gaiadev           *.gaiadev (wildcard)
 Secret:                  Secret:
-gaiadev-wildcard-tls     gaiadev-wildcard-tls
+gaiadev-wildcard-tls-secret     gaiadev-wildcard-tls-secret
 ```
 
 ### The Deployment Flow
@@ -133,12 +133,12 @@ Result: Automatic certificate creation and renewal!
 2. NORMAL OPERATION (ongoing)
    └─→ ClusterIssuer uses gaiadev-root
        └─→ Creates wildcard certificate (*.gaiadev)
-           └─→ Secret: gaiadev-wildcard-tls
+           └─→ Secret: gaiadev-wildcard-tls-secret
 
 3. RENEWAL PHASE (automatically, every 60 days)
    └─→ cert-manager detects expiry in 30 days
        └─→ Requests new certificate
-           └─→ Updates gaiadev-wildcard-tls secret
+           └─→ Updates gaiadev-wildcard-tls-secret secret
                └─→ Traefik picks up new cert automatically
                    (No downtime!)
 ```
@@ -164,7 +164,7 @@ SAN: *.gaiadev, gaiadev
 Issued by: ClusterIssuer (gaiadev-ca-issuer)
 Valid for: 90 days (2,160 hours)
 Renew: 720 hours (30 days) before expiry
-Secret Name: gaiadev-wildcard-tls
+Secret Name: gaiadev-wildcard-tls-secret
 Namespace: cert-manager
 ```
 
@@ -300,7 +300,7 @@ Day 90       | Old certificate expires, new one already in use
   - Never leaves the cluster
   - Only cert-manager accesses it
   
-- **Wildcard Cert (`gaiadev-wildcard-tls`)**: cert-manager namespace
+- **Wildcard Cert (`gaiadev-wildcard-tls-secret`)**: cert-manager namespace
   - Accessible to Traefik (mounted as volume)
   - Also available to any pod that needs to read it
   
@@ -333,7 +333,7 @@ cert-manager-cainjector-*       # CA injector
 ### Secrets (in cert-manager namespace)
 ```
 gaiadev-root                     # Your root CA (tls.crt + tls.key)
-gaiadev-wildcard-tls             # Wildcard cert (tls.crt + tls.key)
+gaiadev-wildcard-tls-secret             # Wildcard cert (tls.crt + tls.key)
 ```
 
 ### Custom Resources
@@ -441,7 +441,7 @@ kubectl get certificate -n cert-manager
 ### Traefik not using the certificate?
 ```bash
 # Verify the secret exists
-kubectl get secret -n cert-manager gaiadev-wildcard-tls
+kubectl get secret -n cert-manager gaiadev-wildcard-tls-secret
 
 # Check IngressRoute has the annotation
 kubectl get ingressroute -A -o yaml | grep cert-manager

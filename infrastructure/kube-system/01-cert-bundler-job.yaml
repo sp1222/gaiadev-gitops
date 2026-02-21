@@ -18,9 +18,9 @@ spec:
               # Move to a writable directory
               cd /tmp
               # Script to bundle the reflected secrets
-              kubectl get secret gaiadev-wildcard-tls -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > leaf.crt
+              kubectl get secret gaiadev-wildcard-tls-secret -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > leaf.crt
               kubectl get secret gaiadev-root -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > ca.crt
-              kubectl get secret gaiadev-wildcard-tls -n kube-system -o jsonpath='{.data.tls\.key}' | base64 -d > tls.key
+              kubectl get secret gaiadev-wildcard-tls-secret -n kube-system -o jsonpath='{.data.tls\.key}' | base64 -d > tls.key
               cat leaf.crt ca.crt > bundled.crt
               kubectl create secret tls gaiadev-wildcard-bundle -n kube-system --cert=bundled.crt --key=tls.key --dry-run=client -o yaml | kubectl apply -f -
       restartPolicy: OnFailure

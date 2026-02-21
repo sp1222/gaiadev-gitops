@@ -33,11 +33,11 @@ curl -v https://argocd.gaiadev
 |------|-------|
 | Root CA Secret | `gaiadev-root` |
 | Root CA CN | `gaiadev` |
-| Wildcard Cert Secret | `gaiadev-wildcard-tls` |
+| Wildcard Cert Secret | `gaiadev-wildcard-tls-secret` |
 | Wildcard Domain | `*.gaiadev` |
 | Primary Location | `cert-manager` namespace |
 | Traefik Copy Location | `kube-system` namespace |
-| Reference Format | `cert-manager/gaiadev-wildcard-tls` |
+| Reference Format | `cert-manager/gaiadev-wildcard-tls-secret` |
 | ClusterIssuer | `gaiadev-ca-issuer` |
 | Root CA Valid Until | February 15, 2036 |
 | Wildcard Valid For | 90 days (auto-renews at 60 days) |
@@ -48,7 +48,7 @@ You have **two copies** of the wildcard certificate (both created automatically)
 
 1. **cert-manager namespace (PRIMARY)** 
    - This is where the certificate is issued
-   - IngressRoutes reference it using `cert-manager/gaiadev-wildcard-tls`
+   - IngressRoutes reference it using `cert-manager/gaiadev-wildcard-tls-secret`
 
 2. **kube-system namespace (SYNC COPY)**
    - Created by cert-manager for Traefik's TLSStore
@@ -81,7 +81,7 @@ spec:
   tls:
     # Reference the wildcard cert from cert-manager namespace
     # IngressRoutes support cross-namespace secret references
-    secretName: cert-manager/gaiadev-wildcard-tls
+    secretName: cert-manager/gaiadev-wildcard-tls-secret
     certResolver: gaiadev-ca-issuer
 ```
 
@@ -141,7 +141,7 @@ kubectl get certificate -A -o wide
 kubectl get certificate -A -w
 
 # Check if Traefik can see it
-kubectl get secret -n cert-manager gaiadev-wildcard-tls -o yaml
+kubectl get secret -n cert-manager gaiadev-wildcard-tls-secret -o yaml
 ```
 
 ## Testing
@@ -209,12 +209,12 @@ kubectl get secret gaiadev-root -n cert-manager \
   -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -text -noout
 
 # View wildcard certificate
-kubectl get secret gaiadev-wildcard-tls -n cert-manager \
+kubectl get secret gaiadev-wildcard-tls-secret -n cert-manager \
   -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -text -noout
 
 # Verify they match (all should be true)
 kubectl get secret gaiadev-root -n cert-manager -o jsonpath='{.data.tls\.crt}' > /tmp/ca.crt
-kubectl get secret gaiadev-wildcard-tls -n cert-manager \
+kubectl get secret gaiadev-wildcard-tls-secret -n cert-manager \
   -o jsonpath='{.data.ca\.crt}' | base64 -d > /tmp/chain.crt
 diff /tmp/ca.crt /tmp/chain.crt
 ```
