@@ -3,6 +3,11 @@ kind: Job
 metadata:
   name: cert-bundler-job
   namespace: kube-system
+  annotations:
+    # ARGO MAGIC: Run this after the sync is finished
+    argocd.argoproj.io/hook: PostSync
+    # Delete the old job before starting a new one
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   template:
     spec:
@@ -14,17 +19,25 @@ spec:
             - /bin/sh
             - -c
             - |
-              # Get Leaf and CA
+              echo "Starting certificate bundling..."
+              
+              # Pull the pieces from the cert-manager namespace
               kubectl get secret gaiadev-wildcard-tls -n cert-manager -o jsonpath='{.data.tls\.crt}' | base64 -d > leaf.crt
               kubectl get secret gaiadev-root -n cert-manager -o jsonpath='{.data.tls\.crt}' | base64 -d > ca.crt
               kubectl get secret gaiadev-wildcard-tls -n cert-manager -o jsonpath='{.data.tls\.key}' | base64 -d > tls.key
               
-              # Bundle
+              # Create the full chain bundle (Leaf first, then CA)
               cat leaf.crt ca.crt > bundled.crt
               
-              # Upsert Secret
+              # Update or Create the secret in kube-system for Traefik
               kubectl create secret tls gaiadev-wildcard-bundle \
+                -n kube-system \
                 --cert=bundled.crt \
                 --key=tls.key \
                 --dry-run=client -o yaml | kubectl apply -f -
+              
+              echo "Bundle created successfully. wc -l count:"
+              grep "BEGIN CERTIFICATE" bundled.crt | wc -l
       restartPolicy: OnFailure
+  # Ensure the job doesn't hang forever if something goes wrong
+  backoffLimit: 2
