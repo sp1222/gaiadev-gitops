@@ -1,0 +1,5 @@
+cert-manager:
+  root-ca:
+    version: v1
+  wildcard-cert:
+    version: v3

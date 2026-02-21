@@ -91,7 +91,7 @@
    - Domain: `*.gaiadev`
    - Duration: 90 days
    - Renewal: 30 days before expiry
-   - Secret: `gaiadev-wildcard-tls-v2`
+   - Secret: `gaiadev-wildcard-tls-{{ .Values.cert-manager.wildcard-cert.version }}`
    - Used by: All services by default
 
 3. **Individual Certs** (optional)
@@ -103,7 +103,7 @@
 ### Traefik
 - **TLS Termination**: Handles HTTPS connections
 - **Certificate Source**: Kubernetes Secrets
-- **Default Cert**: Can use `gaiadev-wildcard-tls-v2`
+- **Default Cert**: Can use `gaiadev-wildcard-tls-{{ .Values.cert-manager.wildcard-cert.version }}`
 
 ## Trust Chain for Users
 

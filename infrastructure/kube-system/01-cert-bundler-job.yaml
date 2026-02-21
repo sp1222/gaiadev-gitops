@@ -15,14 +15,19 @@ spec:
             - /bin/sh
             - -c
             - |
+              ROOT_CA_VERSION="{{ .Values.cert-manager.root-ca.version }}"
+              WILDCARD_VERSION="{{ .Values.cert-manager.wildcard-cert.version }}"
+              echo "Starting bundle for version: $WILDCARD_VERSION"
               echo "Waiting 60s for Reflector to sync secrets..."
               sleep 60
               # Move to a writable directory
               cd /tmp
               # Script to bundle the reflected secrets
-              kubectl get secret gaiadev-wildcard-tls-v2 -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > leaf.crt
-              kubectl get secret gaiadev-root -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > ca.crt
-              kubectl get secret gaiadev-wildcard-tls-v2 -n kube-system -o jsonpath='{.data.tls\.key}' | base64 -d > tls.key
+              kubectl get secret gaiadev-wildcard-tls-$WILDCARD_VERSION -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > leaf.crt
+              kubectl get secret gaiadev-root-$ROOT_CA_VERSION -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > ca.crt
+              kubectl get secret gaiadev-wildcard-tls-$WILDCARD_VERSION -n kube-system -o jsonpath='{.data.tls\.key}' | base64 -d > tls.key
               cat leaf.crt ca.crt > bundled.crt
               kubectl create secret tls gaiadev-wildcard-bundle -n kube-system --cert=bundled.crt --key=tls.key --dry-run=client -o yaml | kubectl apply -f -
+              sleep: 15
+              kubectl rollout restart deployment traefik -n kube-system
       restartPolicy: OnFailure
