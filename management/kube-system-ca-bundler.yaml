@@ -1,0 +1,28 @@
+# management/kube-system-ca-bundler.yaml
+# This ArgoCD Application deploys the CA Cert Bundler SA and job configuration, including the TLSStore
+# and the wildcard certificate managed by cert-manager. It ensures that Traefik can
+# terminate TLS for all subdomains of gaiadev using the wildcard certificate.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-system-ca-bundler
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+    targetRevision: HEAD
+    path: infrastructure/kube-system
+    directory:
+      recurse: true
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: kube-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
