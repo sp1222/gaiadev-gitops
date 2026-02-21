@@ -8,6 +8,13 @@ metadata:
   namespace: cert-manager
 spec:
   secretName: gaiadev-wildcard-tls-v2
+  secretTemplate:
+    annotations:
+      # This allows the wildcard cert to be copied to kube-system
+      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "kube-system"
+      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "kube-system"
   duration: 2160h  # 90 days
   renewBefore: 720h  # Renew 30 days before expiry
   commonName: "gaiadev"
