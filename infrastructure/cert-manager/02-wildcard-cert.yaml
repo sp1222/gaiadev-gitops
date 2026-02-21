@@ -10,10 +10,10 @@ spec:
   secretName: gaiadev-wildcard-tls
   duration: 2160h  # 90 days
   renewBefore: 720h  # Renew 30 days before expiry
-  commonName: "*.gaiadev"
+  commonName: "gaiadev"
   dnsNames:
-    - "*.gaiadev"
     - "gaiadev"
+    - "*.gaiadev"
   issuerRef:
     name: gaiadev-ca-issuer
     kind: ClusterIssuer
