@@ -1,5 +1,13 @@
+# certificate versioning.
 cert-manager:
   root-ca:
     version: v1
   wildcard-cert:
     version: v3
+# Properties for https://charts.jetstack.io
+installCRDs: true
+global:
+  leaderElection:
+    namespace: cert-manager
+serviceAccount:
+  create: true
