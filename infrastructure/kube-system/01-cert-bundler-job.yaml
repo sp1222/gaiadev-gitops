@@ -3,6 +3,7 @@ kind: Job
 metadata:
   name: cert-bundler-job
   namespace: kube-system
+  # DELETE THE argocd.argoproj.io/hook lines!
 spec:
   template:
     spec:
@@ -14,25 +15,10 @@ spec:
             - /bin/sh
             - -c
             - |
-              echo "Starting certificate bundling..."
-              
-              # Pull the pieces from the cert-manager namespace
-              kubectl get secret gaiadev-wildcard-tls -n cert-manager -o jsonpath='{.data.tls\.crt}' | base64 -d > leaf.crt
-              kubectl get secret gaiadev-root -n cert-manager -o jsonpath='{.data.tls\.crt}' | base64 -d > ca.crt
-              kubectl get secret gaiadev-wildcard-tls -n cert-manager -o jsonpath='{.data.tls\.key}' | base64 -d > tls.key
-              
-              # Create the full chain bundle (Leaf first, then CA)
+              # Script to bundle the reflected secrets
+              kubectl get secret gaiadev-wildcard-tls -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > leaf.crt
+              kubectl get secret gaiadev-root -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > ca.crt
+              kubectl get secret gaiadev-wildcard-tls -n kube-system -o jsonpath='{.data.tls\.key}' | base64 -d > tls.key
               cat leaf.crt ca.crt > bundled.crt
-              
-              # Update or Create the secret in kube-system for Traefik
-              kubectl create secret tls gaiadev-wildcard-bundle \
-                -n kube-system \
-                --cert=bundled.crt \
-                --key=tls.key \
-                --dry-run=client -o yaml | kubectl apply -f -
-              
-              echo "Bundle created successfully. wc -l count:"
-              grep "BEGIN CERTIFICATE" bundled.crt | wc -l
+              kubectl create secret tls gaiadev-wildcard-bundle -n kube-system --cert=bundled.crt --key=tls.key --dry-run=client -o yaml | kubectl apply -f -
       restartPolicy: OnFailure
-  # Ensure the job doesn't hang forever if something goes wrong
-  backoffLimit: 2
