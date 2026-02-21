@@ -8,3 +8,5 @@ metadata:
 spec:
   defaultCertificate:
     secretName: gaiadev-wildcard-tls
+  defaultGeneratedCert:
+    caSecret: gaiadev-root
