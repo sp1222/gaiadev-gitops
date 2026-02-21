@@ -99,7 +99,7 @@ spec:
     certResolver: gaiadev-ca-issuer
 ```
 
-Or use the pre-created wildcard: `secretName: gaiadev-wildcard-tls-secret`
+Or use the pre-created wildcard: `secretName: gaiadev-wildcard-tls-v2`
 
 ## Troubleshooting
 

@@ -47,7 +47,7 @@ ROOT:
 ✅ **Wildcard Certificate** 
 - Domain: `*.gaiadev` + `gaiadev`
 - Valid for 90 days
-- Stored in `gaiadev-wildcard-tls-secret` secret
+- Stored in `gaiadev-wildcard-tls-v2` secret
 - Auto-renews 30 days before expiry
 
 ✅ **Automatic Renewal**
@@ -169,7 +169,7 @@ kubectl logs -n cert-manager -l app=cert-manager -f
 | **Renewal Window** | 30 days before expiry |
 | **Namespace** | `cert-manager` |
 | **Root Secret** | `gaiadev-root` |
-| **Wildcard Secret** | `gaiadev-wildcard-tls-secret` |
+| **Wildcard Secret** | `gaiadev-wildcard-tls-v2` |
 | **ClusterIssuer** | `gaiadev-ca-issuer` |
 
 ## 🎁 Bonus: Adding New Services

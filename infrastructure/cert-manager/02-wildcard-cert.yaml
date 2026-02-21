@@ -7,7 +7,7 @@ metadata:
   name: gaiadev-wildcard-cert
   namespace: cert-manager
 spec:
-  secretName: gaiadev-wildcard-tls-secret
+  secretName: gaiadev-wildcard-tls-v2
   duration: 2160h  # 90 days
   renewBefore: 720h  # Renew 30 days before expiry
   commonName: "gaiadev"
