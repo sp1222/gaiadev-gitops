@@ -27,6 +27,7 @@ spec:
               kubectl get secret gaiadev-root-$ROOT_CA_VERSION -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > ca.crt
               kubectl get secret gaiadev-wildcard-tls-$WILDCARD_VERSION -n kube-system -o jsonpath='{.data.tls\.key}' | base64 -d > tls.key
               cat leaf.crt ca.crt > bundled.crt
+              kubectl delete secret tls gaiadev-wildcard-bundle -n kube-system --ignore-not-found
               kubectl create secret tls gaiadev-wildcard-bundle -n kube-system --cert=bundled.crt --key=tls.key --dry-run=client -o yaml | kubectl apply -f -
               sleep: 15
               kubectl rollout restart deployment traefik -n kube-system
