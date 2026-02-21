@@ -44,3 +44,4 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - SkipDryRunOnMissingResource=true # Important for first-time CRD installs
+      - ServerSideApply=true  # This helps with large CRDs and RBAC conflicts
