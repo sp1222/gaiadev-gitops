@@ -5,18 +5,18 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: traefik-tls
+  name: traefik-tls-store
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
   project: default
-  source:
-    repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
-    targetRevision: HEAD
-    path: infrastructure/traefik
-    directory:
-      recurse: true
+  sources:
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      targetRevision: HEAD
+      path: infrastructure/traefik
+      directory:
+        recurse: true
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: kube-system

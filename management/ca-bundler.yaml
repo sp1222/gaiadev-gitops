@@ -5,18 +5,26 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: kube-system-ca-bundler
+  name: ca-bundler
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
   project: default
-  source:
-    repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
-    targetRevision: HEAD
-    path: infrastructure/kube-system
-    directory:
-      recurse: true
+  sources:
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      targetRevision: HEAD
+      path: infrastructure/kube-system
+      helm:
+        valueFiles:
+          - $gitops/infrastructure/variables/cert-manager-values.yaml  # Path to your values file
+      directory:
+        recurse: true
+    
+    # 3. The Anchor (Used for the $gitops alias)
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      targetRevision: HEAD
+      ref: gitops
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: kube-system
