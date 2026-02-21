@@ -20,7 +20,7 @@ metadata:
 spec:
   isCA: true
   commonName: gaiadev
-  secretName: gaiadev-root-{{ (index .Values "cert-manager").cert-manager.root-ca.version }}
+  secretName: {{ printf "gaiadev-root-%s" (index .Values "cert-manager" "root-ca" "version") }}
   secretTemplate:
     annotations:
       # This allows the Root CA to be copied to kube-system
