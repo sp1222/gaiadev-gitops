@@ -1,0 +1,29 @@
+# Service account to read the Root CA and wildcard TLS secrets in cert-manager
+# and then bundles them together in kube-system for Traefik to use as the default TLS cert.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cert-bundler
+  namespace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cert-bundler-role
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list", "create", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cert-bundler-binding
+subjects:
+  - kind: ServiceAccount
+    name: cert-bundler
+    namespace: kube-system
+roleRef:
+  kind: ClusterRole
+  name: cert-bundler-role
+  apiGroup: rbac.authorization.k8s.io

@@ -7,6 +7,4 @@ metadata:
   namespace: kube-system
 spec:
   defaultCertificate:
-    secretName: gaiadev-wildcard-tls
-  defaultGeneratedCert:
-    caSecret: gaiadev-root
+    secretName: gaiadev-wildcard-bundle

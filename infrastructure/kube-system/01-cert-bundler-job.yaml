@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cert-bundler-job
+  namespace: kube-system
+spec:
+  template:
+    spec:
+      serviceAccountName: cert-bundler
+      containers:
+        - name: bundler
+          image: bitnami/kubectl:latest
+          command:
+            - /bin/sh
+            - -c
+            - |
+              # Get Leaf and CA
+              kubectl get secret gaiadev-wildcard-tls -n cert-manager -o jsonpath='{.data.tls\.crt}' | base64 -d > leaf.crt
+              kubectl get secret gaiadev-root -n cert-manager -o jsonpath='{.data.tls\.crt}' | base64 -d > ca.crt
+              kubectl get secret gaiadev-wildcard-tls -n cert-manager -o jsonpath='{.data.tls\.key}' | base64 -d > tls.key
+              
+              # Bundle
+              cat leaf.crt ca.crt > bundled.crt
+              
+              # Upsert Secret
+              kubectl create secret tls gaiadev-wildcard-bundle \
+                --cert=bundled.crt \
+                --key=tls.key \
+                --dry-run=client -o yaml | kubectl apply -f -
+      restartPolicy: OnFailure
