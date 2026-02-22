@@ -29,6 +29,6 @@ spec:
               cat leaf.crt ca.crt > bundled.crt
               kubectl delete secret tls gaiadev-wildcard-bundle -n kube-system --ignore-not-found
               kubectl create secret tls gaiadev-wildcard-bundle -n kube-system --cert=bundled.crt --key=tls.key --dry-run=client -o yaml | kubectl apply -f -
-              sleep: 15
+              sleep 15
               kubectl rollout restart deployment traefik -n kube-system
       restartPolicy: OnFailure
