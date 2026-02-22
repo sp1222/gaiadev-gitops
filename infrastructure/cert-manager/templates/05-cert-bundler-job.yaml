@@ -2,7 +2,7 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: {{ printf "cert-bundler-job-%s" .Values.certManager.wildcardCert.version }}
-  namespace: kube-system
+  namespace: cert-manager
   annotations:
     # This forces the job to re-run if the root cert content changes
     rollout-trigger: {{ .Values.certManager.wildcardCert.version }}
@@ -38,6 +38,6 @@ spec:
               kubectl create secret tls gaiadev-wildcard-bundle --cert=bundled.crt --key=leaf.key
 
               sleep 15
-              # todo: consider a way to do this when gaiadev-wildcard-bundle changes instead of on every job run
+              # todo: consider a way to do this when gaiadev-wildcard-bundle changes in kube-system instead of on every job run
               kubectl rollout restart deployment traefik -n kube-system
       restartPolicy: OnFailure
