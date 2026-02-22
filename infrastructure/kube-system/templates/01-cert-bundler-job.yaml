@@ -5,7 +5,7 @@ metadata:
   namespace: kube-system
   annotations:
     # This forces the job to re-run if the root cert content changes
-    rollout-trigger: {{ .Values.rootCertHash }}
+    rollout-trigger: {{ .Values.certManager.wildcardCert.version }}
 spec:
   template:
     spec:
