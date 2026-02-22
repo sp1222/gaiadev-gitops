@@ -17,7 +17,7 @@ spec:
             - /bin/sh
             - -c
             - |
-              ROOT_CA_VERSION="{{ .Values.certManager.rootCa.version }}"
+              ROOT_CA_VERSION="{{ .Values.certManager.rootCert.version }}"
               WILDCARD_VERSION="{{ .Values.certManager.wildcardCert.version }}"
               echo "Root version: $ROOT_CA_VERSION"
               echo "Wildcard version: $WILDCARD_VERSION"
