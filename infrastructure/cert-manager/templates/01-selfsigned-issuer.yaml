@@ -33,7 +33,7 @@ spec:
   usages:
     - signing
     - digital signature
-    - cert 
+    - cert sign
   secretTemplate:
     annotations:
       # This allows the Root CA to be copied to kube-system
