@@ -7,4 +7,4 @@ metadata:
   name: gaiadev-root-issuer
 spec:
   ca:
-    secretName: {{ printf "gaiadev-root-%s" .Values.certManager.wildcardCert.version }}  # References the root CA created by selfsigned-issuer
+    secretName: {{ printf "gaiadev-root-%s" .Values.certManager.rootCert.version }}  # References the root CA created by selfsigned-issuer

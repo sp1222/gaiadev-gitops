@@ -1,5 +1,5 @@
 certManager:
-  rootCa:
+  rootCert:
     version: v4
   wildcardCert:
     version: v5

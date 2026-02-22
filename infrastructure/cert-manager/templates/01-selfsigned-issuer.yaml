@@ -15,12 +15,12 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: {{ printf "gaiadev-root-cert-%s" .Values.certManager.wildcardCert.version }}
+  name: {{ printf "gaiadev-root-cert-%s" .Values.certManager.rootCert.version }}
   namespace: cert-manager
 spec:
   isCA: true
   commonName: "Gaiadev Root CA"
-  secretName: {{ printf "gaiadev-root-%s" .Values.certManager.wildcardCert.version }}
+  secretName: {{ printf "gaiadev-root-%s" .Values.certManager.rootCert.version }}
   privateKey:
     algorithm: RSA
     size: 2048
