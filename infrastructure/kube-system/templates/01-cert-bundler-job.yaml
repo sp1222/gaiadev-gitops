@@ -38,5 +38,6 @@ spec:
               kubectl create secret tls gaiadev-wildcard-bundle --cert=bundled.crt --key=leaf.key
 
               sleep 15
+              # todo: consider a way to do this when gaiadev-wildcard-bundle changes instead of on every job run
               kubectl rollout restart deployment traefik -n kube-system
       restartPolicy: OnFailure

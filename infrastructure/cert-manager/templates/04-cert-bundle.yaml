@@ -1,0 +1,34 @@
+# Certificate bundler for traefik's TLSStore to be reflected into kube-system
+# This job reads the Root CA and wildcard TLS cert from cert-manager, bundles them together,
+# and creates a new secret in kube-system that Traefik can use as the default TLS certificate.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ printf "gaiadev-wildcard-cert-%s" .Values.certManager.wildcardCert.version }}
+  namespace: cert-manager
+spec:
+  secretName: {{ printf "gaiadev-wildcard-tls-%s" .Values.certManager.wildcardCert.version }}
+  duration: 2160h  # 90 days
+  renewBefore: 720h  # Renew 30 days before expiry
+  commonName: "*.gaiadev"
+  dnsNames:
+    - "gaiadev"
+    - "*.gaiadev"
+  issuerRef:
+    name: gaiadev-root-issuer
+    kind: ClusterIssuer
+  privateKey:
+    rotationPolicy: Always
+    encoding: PKCS8
+  usages:
+    - server auth
+    - client auth
+    - digital signature
+    - key encipherment
+  secretTemplate:
+    annotations:
+      # This allows the wildcard cert to be copied to kube-system
+      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "kube-system"
+      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "kube-system"
