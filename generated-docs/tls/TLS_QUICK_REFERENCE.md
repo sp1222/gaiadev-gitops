@@ -38,7 +38,7 @@ curl -v https://argocd.gaiadev
 | Primary Location | `cert-manager` namespace |
 | Traefik Copy Location | `kube-system` namespace |
 | Reference Format | `cert-manager/{{ printf "gaiadev-wildcard-tls-%s" .Values.certManager.wildcardCert.version }}` |
-| ClusterIssuer | `gaiadev-ca-issuer` |
+| ClusterIssuer | `gaiadev-root-issuer` |
 | Root CA Valid Until | February 15, 2036 |
 | Wildcard Valid For | 90 days (auto-renews at 60 days) |
 
@@ -68,7 +68,7 @@ metadata:
   name: myservice-ir
   namespace: myservice  # Can be any namespace
   annotations:
-    cert-manager.io/cluster-issuer: gaiadev-ca-issuer
+    cert-manager.io/cluster-issuer: gaiadev-root-issuer
 spec:
   entryPoints:
     - websecure
@@ -82,7 +82,7 @@ spec:
     # Reference the wildcard cert from cert-manager namespace
     # IngressRoutes support cross-namespace secret references
     secretName: cert-manager/{{ printf "gaiadev-wildcard-tls-%s" .Values.certManager.wildcardCert.version }}
-    certResolver: gaiadev-ca-issuer
+    certResolver: gaiadev-root-issuer
 ```
 
 **That's it!** All IngressRoutes use the same wildcard certificate automatically.
@@ -120,7 +120,7 @@ Preferences → Privacy & Security → Certificates → Authorities → Import
 kubectl get pods -n cert-manager
 
 # What's the status?
-kubectl describe clusterissuer gaiadev-ca-issuer
+kubectl describe clusterissuer gaiadev-root-issuer
 
 # Why isn't a cert being created?
 kubectl describe certificate -n cert-manager gaiadev-wildcard-cert

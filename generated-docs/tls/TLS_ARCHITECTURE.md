@@ -74,7 +74,7 @@
 - **Bootstrap Phase**: Creates self-signed root CA
 - **Ongoing**: Issues certificates, monitors expiry, auto-renews
 
-### ClusterIssuer (gaiadev-ca-issuer)
+### ClusterIssuer (gaiadev-root-issuer)
 - References the root CA secret
 - Signs all requested certificates
 - Used by services via cert-manager annotations
@@ -155,7 +155,7 @@ kubectl get secret -n cert-manager | grep tls
 kubectl get certificate -A -w
 
 # Check ClusterIssuer status
-kubectl describe clusterissuer gaiadev-ca-issuer
+kubectl describe clusterissuer gaiadev-root-issuer
 
 # View certificate details
 kubectl describe certificate -n cert-manager gaiadev-wildcard-cert
@@ -196,7 +196,7 @@ metadata:
   name: myservice-ir
   namespace: default
   annotations:
-    cert-manager.io/cluster-issuer: gaiadev-ca-issuer  # ← Add this
+    cert-manager.io/cluster-issuer: gaiadev-root-issuer  # ← Add this
 spec:
   entryPoints:
     - websecure
@@ -208,7 +208,7 @@ spec:
           port: 80
   tls:
     secretName: myservice-tls              # ← Add this
-    certResolver: gaiadev-ca-issuer        # ← Add this
+    certResolver: gaiadev-root-issuer        # ← Add this
 ```
 
 That's it! Cert-manager automatically creates and manages the certificate.

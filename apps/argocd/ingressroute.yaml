@@ -4,8 +4,8 @@ metadata:
   name: argocd-server-ir
   namespace: argocd
   annotations:
-    # Cert-manager annotation to request a certificate from gaiadev-ca-issuer
-    cert-manager.io/cluster-issuer: gaiadev-ca-issuer
+    # Cert-manager annotation to request a certificate from gaiadev-root-issuer
+    cert-manager.io/cluster-issuer: gaiadev-root-issuer
 spec:
   entryPoints:
     - websecure

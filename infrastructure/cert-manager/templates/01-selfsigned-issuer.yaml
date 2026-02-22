@@ -15,19 +15,15 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: gaiadev-ca-cert
+  name: {{ printf "gaiadev-root-cert-%s" .Values.certManager.wildcardCert.version }}
   namespace: cert-manager
 spec:
   isCA: true
-  commonName: gaiadev
+  commonName: "Gaiadev Root CA"
   secretName: {{ printf "gaiadev-root-%s" .Values.certManager.wildcardCert.version }}
-  secretTemplate:
-    annotations:
-      # This allows the Root CA to be copied to kube-system
-      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "kube-system"
-      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "kube-system"
+  privateKey:
+    algorithm: RSA
+    size: 2048
   issuerRef:
     name: selfsigned-issuer
     kind: Issuer
@@ -37,4 +33,11 @@ spec:
   usages:
     - signing
     - digital signature
-    - cert sign
+    - cert 
+  secretTemplate:
+    annotations:
+      # This allows the Root CA to be copied to kube-system
+      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "kube-system"
+      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "kube-system"

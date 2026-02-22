@@ -52,7 +52,7 @@ kube-system namespace (SYNC COPY):
    kubectl apply -f 00-selfsigned-issuer.yaml
    
    # Wait for the CA secret to be created (watch for gaiadev-root secret)
-   kubectl wait --for=condition=Ready certificate/gaiadev-ca-cert \
+   kubectl wait --for=condition=Ready certificate/gaiadev-root-cert \
      -n cert-manager --timeout=300s
    
    kubectl apply -f 01-ca-issuer.yaml
@@ -76,7 +76,7 @@ In any namespace, reference the certificate like this:
 ```yaml
 tls:
   secretName: cert-manager/{{ printf "gaiadev-wildcard-tls-%s" .Values.certManager.wildcardCert.version }}
-  certResolver: gaiadev-ca-issuer
+  certResolver: gaiadev-root-issuer
 ```
 
 ## CA Renewal (Every 10 Years)
@@ -92,7 +92,7 @@ kubectl delete secret gaiadev-root -n cert-manager
 kubectl apply -f 00-selfsigned-issuer.yaml
 
 # 3. Wait for new CA to be created (~2 minutes)
-kubectl wait --for=condition=Ready certificate/gaiadev-ca-cert -n cert-manager --timeout=300s
+kubectl wait --for=condition=Ready certificate/gaiadev-root-cert -n cert-manager --timeout=300s
 
 # 4. Re-apply the issuer and certificate files
 kubectl apply -f 01-ca-issuer.yaml

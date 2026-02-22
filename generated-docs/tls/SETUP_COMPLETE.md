@@ -170,7 +170,7 @@ kubectl logs -n cert-manager -l app=cert-manager -f
 | **Namespace** | `cert-manager` |
 | **Root Secret** | `gaiadev-root` |
 | **Wildcard Secret** | `{{ printf "gaiadev-wildcard-tls-%s" .Values.certManager.wildcardCert.version }}` |
-| **ClusterIssuer** | `gaiadev-ca-issuer` |
+| **ClusterIssuer** | `gaiadev-root-issuer` |
 
 ## 🎁 Bonus: Adding New Services
 
@@ -183,7 +183,7 @@ metadata:
   name: vaultwarden-ir
   namespace: default
   annotations:
-    cert-manager.io/cluster-issuer: gaiadev-ca-issuer  # ← Add this
+    cert-manager.io/cluster-issuer: gaiadev-root-issuer  # ← Add this
 spec:
   entryPoints:
     - websecure
@@ -195,7 +195,7 @@ spec:
           port: 80
   tls:
     secretName: vaultwarden-tls              # ← Add this
-    certResolver: gaiadev-ca-issuer          # ← Add this
+    certResolver: gaiadev-root-issuer          # ← Add this
 ```
 
 cert-manager automatically creates and manages the certificate!
@@ -217,7 +217,7 @@ cert-manager automatically creates and manages the certificate!
 1. Check [TLS_SETUP_GUIDE.md](TLS_SETUP_GUIDE.md#troubleshooting) for common issues
 2. Run: `kubectl logs -n cert-manager -l app=cert-manager`
 3. Verify certificates: `kubectl get certificate -A`
-4. Check ClusterIssuer: `kubectl describe clusterissuer gaiadev-ca-issuer`
+4. Check ClusterIssuer: `kubectl describe clusterissuer gaiadev-root-issuer`
 
 ### If Certificates Don't Get Created
 1. Ensure cert-manager pods are running: `kubectl get pods -n cert-manager`
@@ -225,7 +225,7 @@ cert-manager automatically creates and manages the certificate!
 3. Check cert-manager logs: `kubectl logs -n cert-manager -l app=cert-manager -f`
 
 ### If Traefik Doesn't Use the Certificate
-1. Verify IngressRoute has annotation: `cert-manager.io/cluster-issuer: gaiadev-ca-issuer`
+1. Verify IngressRoute has annotation: `cert-manager.io/cluster-issuer: gaiadev-root-issuer`
 2. Check the TLS block has `secretName` and `certResolver`
 3. Restart Traefik: `kubectl rollout restart deployment -n kube-system traefik`
 

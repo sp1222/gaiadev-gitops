@@ -1,9 +1,11 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: cert-bundler-job
+  name: cert-bundler-job-v4
   namespace: kube-system
-  # DELETE THE argocd.argoproj.io/hook lines!
+  annotations:
+    # This forces the job to re-run if the root cert content changes
+    rollout-trigger: {{ .Values.rootCertHash }}
 spec:
   template:
     spec:
@@ -17,18 +19,24 @@ spec:
             - |
               ROOT_CA_VERSION="{{ .Values.certManager.rootCa.version }}"
               WILDCARD_VERSION="{{ .Values.certManager.wildcardCert.version }}"
-              echo "Starting bundle for version: $WILDCARD_VERSION"
+              echo "Root version: $ROOT_CA_VERSION"
+              echo "Wildcard version: $WILDCARD_VERSION"
               echo "Waiting 60s for Reflector to sync secrets..."
               sleep 60
               # Move to a writable directory
               cd /tmp
               # Script to bundle the reflected secrets
               kubectl get secret gaiadev-wildcard-tls-$WILDCARD_VERSION -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > leaf.crt
-              kubectl get secret gaiadev-root-$ROOT_CA_VERSION -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > ca.crt
-              kubectl get secret gaiadev-wildcard-tls-$WILDCARD_VERSION -n kube-system -o jsonpath='{.data.tls\.key}' | base64 -d > tls.key
-              cat leaf.crt ca.crt > bundled.crt
-              kubectl delete secret tls gaiadev-wildcard-bundle -n kube-system --ignore-not-found
-              kubectl create secret tls gaiadev-wildcard-bundle -n kube-system --cert=bundled.crt --key=tls.key --dry-run=client -o yaml | kubectl apply -f -
+              kubectl get secret gaiadev-wildcard-tls-$WILDCARD_VERSION -n kube-system -o jsonpath='{.data.tls\.key}' | base64 -d > leaf.key
+              kubectl get secret gaiadev-root-$ROOT_CA_VERSION -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > root.crt
+              
+              # Combine in correct order
+              cat leaf.crt root.crt > bundled.crt
+              
+              # Update the bundle Traefik uses
+              kubectl delete secret gaiadev-wildcard-bundle --ignore-not-found
+              kubectl create secret tls gaiadev-wildcard-bundle --cert=bundled.crt --key=leaf.key
+
               sleep 15
               kubectl rollout restart deployment traefik -n kube-system
       restartPolicy: OnFailure
