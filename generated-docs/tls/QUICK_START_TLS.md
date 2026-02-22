@@ -84,7 +84,7 @@ metadata:
   name: my-service-ir
   namespace: default
   annotations:
-    cert-manager.io/cluster-issuer: gaiadev-ca-issuer
+    cert-manager.io/cluster-issuer: gaiadev-root-issuer
 spec:
   entryPoints:
     - websecure
@@ -96,7 +96,7 @@ spec:
           port: 80
   tls:
     secretName: my-service-tls-cert
-    certResolver: gaiadev-ca-issuer
+    certResolver: gaiadev-root-issuer
 ```
 
 Or use the pre-created wildcard: `secretName: {{ printf "gaiadev-wildcard-tls-%s" .Values.certManager.wildcardCert.version }}`

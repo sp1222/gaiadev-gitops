@@ -51,7 +51,7 @@ kubectl get certificates -n cert-manager -w
 You should see:
 ```
 NAME                      READY   SECRET                 AGE
-gaiadev-ca-cert           True    gaiadev-root           2m
+gaiadev-root-cert           True    gaiadev-root           2m
 gaiadev-wildcard-cert     True    {{ printf "gaiadev-wildcard-tls-%s" .Values.certManager.wildcardCert.version }}   1m
 ```
 
@@ -66,7 +66,7 @@ metadata:
   name: my-service-ir
   namespace: default
   annotations:
-    cert-manager.io/cluster-issuer: gaiadev-ca-issuer
+    cert-manager.io/cluster-issuer: gaiadev-root-issuer
 spec:
   entryPoints:
     - websecure
@@ -78,7 +78,7 @@ spec:
           port: 80
   tls:
     secretName: my-service-tls  # Each service can have its own secret
-    certResolver: gaiadev-ca-issuer
+    certResolver: gaiadev-root-issuer
 ```
 
 **Alternative: Use the wildcard certificate directly**
@@ -188,12 +188,12 @@ curl -v https://argocd.gaiadev 2>&1 | grep -A5 "subject="
 
 ### Certificate not being issued
 1. Check cert-manager is running: `kubectl get pods -n cert-manager`
-2. Check ClusterIssuer status: `kubectl describe clusterissuer gaiadev-ca-issuer`
+2. Check ClusterIssuer status: `kubectl describe clusterissuer gaiadev-root-issuer`
 3. Check certificate status: `kubectl describe certificate -n cert-manager gaiadev-wildcard-cert`
 4. Check cert-manager logs: `kubectl logs -n cert-manager -l app=cert-manager -f`
 
 ### Certificate not being used by Traefik
-1. Verify the IngressRoute has the annotation: `cert-manager.io/cluster-issuer: gaiadev-ca-issuer`
+1. Verify the IngressRoute has the annotation: `cert-manager.io/cluster-issuer: gaiadev-root-issuer`
 2. Verify the TLS block references the correct secret name
 3. Check Traefik logs: `kubectl logs -n kube-system -l app=traefik -f`
 4. Restart the IngressRoute: `kubectl rollout restart deployment -n argocd argocd-server`

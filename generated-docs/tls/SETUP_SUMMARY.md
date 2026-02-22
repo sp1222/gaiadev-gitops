@@ -161,7 +161,7 @@ Namespace: cert-manager
 ```yaml
 CN: *.gaiadev
 SAN: *.gaiadev, gaiadev
-Issued by: ClusterIssuer (gaiadev-ca-issuer)
+Issued by: ClusterIssuer (gaiadev-root-issuer)
 Valid for: 90 days (2,160 hours)
 Renew: 720 hours (30 days) before expiry
 Secret Name: {{ printf "gaiadev-wildcard-tls-%s" .Values.certManager.wildcardCert.version }}
@@ -170,11 +170,11 @@ Namespace: cert-manager
 
 ### ClusterIssuer
 ```yaml
-Name: gaiadev-ca-issuer
+Name: gaiadev-root-issuer
 Type: CA (Certificate Authority)
 CA Secret: gaiadev-root
 Scope: Cluster-wide (all namespaces can use it)
-Annotation: cert-manager.io/cluster-issuer: gaiadev-ca-issuer
+Annotation: cert-manager.io/cluster-issuer: gaiadev-root-issuer
 ```
 
 ---
@@ -245,7 +245,7 @@ metadata:
   name: vaultwarden-ir
   namespace: default
   annotations:
-    cert-manager.io/cluster-issuer: gaiadev-ca-issuer
+    cert-manager.io/cluster-issuer: gaiadev-root-issuer
 spec:
   entryPoints:
     - websecure
@@ -257,7 +257,7 @@ spec:
           port: 80
   tls:
     secretName: vaultwarden-tls
-    certResolver: gaiadev-ca-issuer
+    certResolver: gaiadev-root-issuer
 ```
 
 **That's it!** cert-manager automatically:
@@ -338,8 +338,8 @@ gaiadev-root                     # Your root CA (tls.crt + tls.key)
 
 ### Custom Resources
 ```
-ClusterIssuer gaiadev-ca-issuer     # The issuer that signs certificates
-Certificate gaiadev-ca-cert         # Bootstrap CA certificate
+ClusterIssuer gaiadev-root-issuer     # The issuer that signs certificates
+Certificate gaiadev-root-cert         # Bootstrap CA certificate
 Certificate gaiadev-wildcard-cert   # *.gaiadev certificate
 ```
 
@@ -370,7 +370,7 @@ kubectl get certificate -A -w
 kubectl describe certificate -n cert-manager gaiadev-wildcard-cert
 
 # Check ClusterIssuer
-kubectl describe clusterissuer gaiadev-ca-issuer
+kubectl describe clusterissuer gaiadev-root-issuer
 
 # View logs
 kubectl logs -n cert-manager -l app=cert-manager -f
@@ -509,7 +509,7 @@ If something isn't working:
 3. **Verify status:**
    ```bash
    kubectl get certificate -A
-   kubectl describe clusterissuer gaiadev-ca-issuer
+   kubectl describe clusterissuer gaiadev-root-issuer
    kubectl describe certificate -n cert-manager gaiadev-wildcard-cert
    ```
 
