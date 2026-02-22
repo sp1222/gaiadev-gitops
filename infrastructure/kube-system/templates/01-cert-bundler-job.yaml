@@ -15,8 +15,8 @@ spec:
             - /bin/sh
             - -c
             - |
-              ROOT_CA_VERSION="{{ (index .Values "cert-manager").cert-manager.root-ca.version }}"
-              WILDCARD_VERSION="{{ (index .Values "cert-manager").wildcard-cert.version }}"
+              ROOT_CA_VERSION="{{ .Values.certManager.rootCa.version }}"
+              WILDCARD_VERSION="{{ .Values.certManager.wildcardCert.version }}"
               echo "Starting bundle for version: $WILDCARD_VERSION"
               echo "Waiting 60s for Reflector to sync secrets..."
               sleep 60

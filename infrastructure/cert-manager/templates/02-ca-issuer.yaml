@@ -8,4 +8,4 @@ metadata:
   namespace: cert-manager
 spec:
   ca:
-    secretName: {{ printf "gaiadev-root-%s" (index .Values "cert-manager" "root-ca" "version") }}  # References the root CA created by selfsigned-issuer
+    secretName: {{ printf "gaiadev-root-%s" .Values.certManager.wildcardCert.version }}  # References the root CA created by selfsigned-issuer

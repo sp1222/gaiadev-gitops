@@ -7,7 +7,7 @@ metadata:
   name: gaiadev-wildcard-cert
   namespace: cert-manager
 spec:
-  secretName: {{ printf "gaiadev-wildcard-tls-%s" (index .Values "cert-manager" "wildcard-cert" "version") }}
+  secretName: {{ printf "gaiadev-wildcard-tls-%s" .Values.certManager.wildcardCert.version }}
   secretTemplate:
     annotations:
       # This allows the wildcard cert to be copied to kube-system
