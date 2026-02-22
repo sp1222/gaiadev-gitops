@@ -14,6 +14,7 @@ spec:
   dnsNames:
     - "gaiadev"
     - "*.gaiadev"
+    - "argocd.gaiadev"
   issuerRef:
     name: gaiadev-root-issuer
     kind: ClusterIssuer
