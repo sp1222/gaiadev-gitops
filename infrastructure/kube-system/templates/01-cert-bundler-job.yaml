@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: cert-bundler-job-v4
+  name: {{ printf "cert-bundler-job-%s" .Values.certManager.wildcardCert.version }}
   namespace: kube-system
   annotations:
     # This forces the job to re-run if the root cert content changes
