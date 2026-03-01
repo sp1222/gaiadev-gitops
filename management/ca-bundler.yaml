@@ -14,7 +14,7 @@ spec:
   sources:
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
       targetRevision: HEAD
-      path: infrastructure/kube-system
+      path: infrastructure/cert-manager
       helm:
         valueFiles:
           - $gitops/infrastructure/variables/cert-manager-values.yaml  # Path to your values file
@@ -24,7 +24,7 @@ spec:
       ref: gitops
   destination:
     server: 'https://kubernetes.default.svc'
-    namespace: kube-system
+    namespace: cert-manager
   syncPolicy:
     automated:
       prune: true
