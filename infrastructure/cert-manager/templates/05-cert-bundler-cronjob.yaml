@@ -13,7 +13,8 @@ spec:
   # concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3
-  jobTemplate:
+  # jobTemplate:
+  template:
     spec:
       template:
         spec:
