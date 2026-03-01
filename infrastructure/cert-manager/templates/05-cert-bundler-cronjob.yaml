@@ -29,18 +29,6 @@ spec:
                   WILDCARD_VERSION="{{ .Values.certManager.wildcardCert.version }}"
                   echo "Root version: $ROOT_CA_VERSION"
                   echo "Wildcard version: $WILDCARD_VERSION"
-                  echo "Waiting for secret sync from reflector..."
-                  # Retry for up to 60 seconds to allow reflector time to sync
-                  for i in {1..12}; do
-                    if kubectl get secret "gaiadev-wildcard-tls-$WILDCARD_VERSION" -n kube-system &>/dev/null; then
-                      echo "Secrets found, proceeding with bundling"
-                      break
-                    fi
-                    if [ $i -lt 12 ]; then
-                      echo "Waiting... (attempt $i/12)"
-                      sleep 5
-                    fi
-                  done
                   # Move to a writable directory
                   cd /tmp
                   # Script to bundle the reflected secrets
