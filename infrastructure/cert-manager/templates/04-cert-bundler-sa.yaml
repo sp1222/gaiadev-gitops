@@ -4,30 +4,27 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: cert-bundler
-  namespace: kube-system
+  namespace: cert-manager
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   name: cert-bundler-role
-  namespace: kube-system
 rules:
+# Permissions to read certs from cert-manager and write bundle to kube-system
+# ClusterRole is used because the ServiceAccount in cert-manager needs to access kube-system
 - apiGroups: [""]
   resources: ["secrets"]
-  verbs: ["get", "list", "create", "delete", "patch"]
-- apiGroups: ["apps"]
-  resources: ["deployments"]
-  verbs: ["get", "list", "watch", "patch"]
+  verbs: ["get", "list", "create", "delete", "patch", "update"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
   name: cert-bundler-binding
-  namespace: kube-system
 subjects:
   - kind: ServiceAccount
     name: cert-bundler
-    namespace: kube-system
+    namespace: cert-manager
 roleRef:
   kind: ClusterRole
   name: cert-bundler-role

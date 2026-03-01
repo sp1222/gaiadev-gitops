@@ -1,0 +1,59 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ printf "cert-bundler-cronjob-%s" .Values.certManager.wildcardCert.version }}
+  namespace: cert-manager
+  annotations:
+    # This forces the job to re-run if the root cert content changes
+    rollout-trigger: {{ .Values.certManager.wildcardCert.version }}
+spec:
+  # Run daily at 2 AM to ensure bundle is fresh
+  # This gives headroom before the 30-day certificate renewal window
+  # schedule: "0 12 45 * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: cert-bundler
+          containers:
+            - name: bundler
+              image: bitnami/kubectl:latest
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  ROOT_CA_VERSION="{{ .Values.certManager.rootCert.version }}"
+                  WILDCARD_VERSION="{{ .Values.certManager.wildcardCert.version }}"
+                  echo "Root version: $ROOT_CA_VERSION"
+                  echo "Wildcard version: $WILDCARD_VERSION"
+                  echo "Waiting for secret sync from reflector..."
+                  # Retry for up to 60 seconds to allow reflector time to sync
+                  for i in {1..12}; do
+                    if kubectl get secret "gaiadev-wildcard-tls-$WILDCARD_VERSION" -n kube-system &>/dev/null; then
+                      echo "Secrets found, proceeding with bundling"
+                      break
+                    fi
+                    if [ $i -lt 12 ]; then
+                      echo "Waiting... (attempt $i/12)"
+                      sleep 5
+                    fi
+                  done
+                  # Move to a writable directory
+                  cd /tmp
+                  # Script to bundle the reflected secrets
+                  kubectl get secret "gaiadev-wildcard-tls-$WILDCARD_VERSION" -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > leaf.crt
+                  kubectl get secret "gaiadev-wildcard-tls-$WILDCARD_VERSION" -n kube-system -o jsonpath='{.data.tls\.key}' | base64 -d > leaf.key
+                  kubectl get secret "gaiadev-root-$ROOT_CA_VERSION" -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > root.crt
+                  
+                  # Combine in correct order (leaf + root chain)
+                  cat leaf.crt root.crt > bundled.crt
+                  
+                  # Update the bundle in kube-system for Traefik to use
+                  kubectl delete secret gaiadev-wildcard-bundle -n kube-system --ignore-not-found
+                  kubectl create secret tls gaiadev-wildcard-bundle -n kube-system --cert=bundled.crt --key=leaf.key
+                  
+                  echo "Certificate bundle updated successfully"
+          restartPolicy: OnFailure

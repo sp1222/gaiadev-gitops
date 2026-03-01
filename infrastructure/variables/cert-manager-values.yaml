@@ -1,5 +1,5 @@
 certManager:
   rootCert:
-    version: v0
+    version: v0.1
   wildcardCert:
-    version: v0
+    version: v0.1
