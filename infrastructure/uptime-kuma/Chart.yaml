@@ -1,0 +1,6 @@
+apiVersion: v2
+name: uptime-kuma
+description: Helm chart for Uptime Kuma monitoring in the gaiadev cluster
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

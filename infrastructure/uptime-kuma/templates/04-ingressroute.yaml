@@ -1,0 +1,17 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: uptime-kuma-ir
+  namespace: uptime-kuma
+  annotations:
+    cert-manager.io/cluster-issuer: gaiadev-root-issuer
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`uptime.gaiadev`)
+      kind: Rule
+      services:
+        - name: uptime-kuma
+          port: 80
+  tls: {} # Empty brackets tell Traefik to use the default TLSStore certificate

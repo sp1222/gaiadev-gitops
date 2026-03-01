@@ -1,0 +1,28 @@
+# Uptime Kuma Values
+# This file is referenced by the Uptime Kuma ArgoCD Application
+# Customize these values as needed
+
+replicaCount: 1
+
+image:
+  repository: louislam/uptime-kuma
+  tag: latest
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+persistence:
+  enabled: true
+  storage: 10Gi
+  storageClassName: local-path
+
+ingress:
+  enabled: true
+  host: uptime.gaiadev
+  issuer: gaiadev-root-issuer
