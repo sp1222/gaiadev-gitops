@@ -26,10 +26,4 @@ spec:
     - client auth
     - digital signature
     - key encipherment
-  secretTemplate:
-    annotations:
-      # This allows the wildcard cert to be copied to kube-system
-      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "kube-system"
-      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "kube-system"
+
