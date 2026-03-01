@@ -1,0 +1,6 @@
+apiVersion: v2
+name: kube-system
+description: Helm chart for Kube System in the gaiadev cluster
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
