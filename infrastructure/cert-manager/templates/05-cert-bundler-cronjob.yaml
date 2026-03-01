@@ -10,7 +10,7 @@ spec:
   # Run daily at 2 AM to ensure bundle is fresh
   # This gives headroom before the 30-day certificate renewal window
   # schedule: "0 12 45 * *"
-  concurrencyPolicy: Forbid
+  # concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3
   jobTemplate:
