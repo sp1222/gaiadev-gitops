@@ -16,33 +16,33 @@ spec:
   # jobTemplate:
   template:
     spec:
-      template:
-        spec:
-          serviceAccountName: cert-bundler
-          containers:
-            - name: bundler
-              image: bitnami/kubectl:latest
-              command:
-                - /bin/sh
-                - -c
-                - |
-                  ROOT_CA_VERSION="{{ .Values.certManager.rootCert.version }}"
-                  WILDCARD_VERSION="{{ .Values.certManager.wildcardCert.version }}"
-                  echo "Root version: $ROOT_CA_VERSION"
-                  echo "Wildcard version: $WILDCARD_VERSION"
-                  # Move to a writable directory
-                  cd /tmp
-                  # Script to bundle the reflected secrets
-                  kubectl get secret "gaiadev-wildcard-tls-$WILDCARD_VERSION" -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > leaf.crt
-                  kubectl get secret "gaiadev-wildcard-tls-$WILDCARD_VERSION" -n kube-system -o jsonpath='{.data.tls\.key}' | base64 -d > leaf.key
-                  kubectl get secret "gaiadev-root-$ROOT_CA_VERSION" -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > root.crt
-                  
-                  # Combine in correct order (leaf + root chain)
-                  cat leaf.crt root.crt > bundled.crt
-                  
-                  # Update the bundle in kube-system for Traefik to use
-                  kubectl delete secret gaiadev-wildcard-bundle -n kube-system --ignore-not-found
-                  kubectl create secret tls gaiadev-wildcard-bundle -n kube-system --cert=bundled.crt --key=leaf.key
-                  
-                  echo "Certificate bundle updated successfully"
-          restartPolicy: OnFailure
+      # template:
+      #   spec:
+      serviceAccountName: cert-bundler
+      containers:
+        - name: bundler
+          image: bitnami/kubectl:latest
+          command:
+            - /bin/sh
+            - -c
+            - |
+              ROOT_CA_VERSION="{{ .Values.certManager.rootCert.version }}"
+              WILDCARD_VERSION="{{ .Values.certManager.wildcardCert.version }}"
+              echo "Root version: $ROOT_CA_VERSION"
+              echo "Wildcard version: $WILDCARD_VERSION"
+              # Move to a writable directory
+              cd /tmp
+              # Script to bundle the reflected secrets
+              kubectl get secret "gaiadev-wildcard-tls-$WILDCARD_VERSION" -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > leaf.crt
+              kubectl get secret "gaiadev-wildcard-tls-$WILDCARD_VERSION" -n kube-system -o jsonpath='{.data.tls\.key}' | base64 -d > leaf.key
+              kubectl get secret "gaiadev-root-$ROOT_CA_VERSION" -n kube-system -o jsonpath='{.data.tls\.crt}' | base64 -d > root.crt
+              
+              # Combine in correct order (leaf + root chain)
+              cat leaf.crt root.crt > bundled.crt
+              
+              # Update the bundle in kube-system for Traefik to use
+              kubectl delete secret gaiadev-wildcard-bundle -n kube-system --ignore-not-found
+              kubectl create secret tls gaiadev-wildcard-bundle -n kube-system --cert=bundled.crt --key=leaf.key
+              
+              echo "Certificate bundle updated successfully"
+      restartPolicy: OnFailure
