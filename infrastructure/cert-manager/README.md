@@ -120,6 +120,20 @@ To add the CA certificate to your devices and eliminate browser warnings:
    sudo cp gaiadev-ca.crt /usr/local/share/ca-certificates/
    sudo update-ca-certificates
    ```
+   Additionally, some cleanup and resetting also needs to be done on the client using `certutil`
+   ```bash
+   # Delete the old root ca from the chrome DB using certutil.
+   certutil -D -n "Gaiadev Root CA" -d sql:$HOME/.pki/nssdb 2>/dev/null
+   # Verify the old root ca is deleted.
+   certutil -L -d sql:$HOME/.pki/nssdb | grep -i gaia
+   # Add the updated root ca into the chrome DB.
+   certutil -A -n "Gaiadev Root CA" \s
+   -t "CT,," \
+   -i /usr/local/share/ca-certificates/gaiadev-root.crt \
+   -d sql:$HOME/.pki/nssdb
+   # verify the update.
+   certutil -L -d sql:$HOME/.pki/nssdb | grep -i gaia
+   ```
 
 3. On **macOS**:
    ```bash
