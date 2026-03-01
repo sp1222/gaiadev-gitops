@@ -2,4 +2,4 @@ certManager:
   rootCert:
     version: v0
   wildcardCert:
-    version: v0.1.2
+    version: v0
