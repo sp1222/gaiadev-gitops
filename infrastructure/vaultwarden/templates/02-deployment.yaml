@@ -31,19 +31,8 @@ spec:
         env:
         - name: DOMAIN
           value: "https://vaultwarden.gaiadev"
-        - name: LOG_LEVEL
-          value: "info"
-        - name: ROCKET_ADDRESS
-          value: "0.0.0.0"
-        - name: ROCKET_PORT
-          value: "80"
-        - name: ROCKET_WORKERS
-          value: "10"
-        # Enable web vault UI
         - name: WEB_VAULT_ENABLED
           value: "true"
-        - name: DATABASE_URL
-          value: "sqlite:////app/data/db.sqlite3"
         volumeMounts:
         - name: data
           mountPath: /app/data
