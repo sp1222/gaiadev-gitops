@@ -15,6 +15,13 @@ spec:
       labels:
         app: vaultwarden
     spec:
+      initContainers:
+      - name: init-data-dir
+        image: busybox:latest
+        command: ['sh', '-c', 'mkdir -p /data && chmod 755 /data']
+        volumeMounts:
+        - name: data
+          mountPath: /data
       containers:
       - name: vaultwarden
         image: vaultwarden/server:latest
