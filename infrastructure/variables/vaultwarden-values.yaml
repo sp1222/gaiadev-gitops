@@ -24,10 +24,10 @@ persistence:
 
 ingress:
   enabled: true
-  host: vaultwarden.gaiadev
+  host: vault.gaiadev
   issuer: gaiadev-root-issuer
 
 config:
-  domain: https://vaultwarden.gaiadev
+  domain: https://vault.gaiadev
   logLevel: info
   webVaultEnabled: true

@@ -236,7 +236,7 @@ curl https://argocd.gaiadev
 
 ## 💡 Using It for Other Services
 
-When deploying `vaultwarden.gaiadev` or `immich.gaiadev`:
+When deploying `vault.gaiadev` or `immich.gaiadev`:
 
 ```yaml
 apiVersion: traefik.io/v1alpha1
@@ -250,7 +250,7 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`vaultwarden.gaiadev`)
+    - match: Host(`vault.gaiadev`)
       kind: Rule
       services:
         - name: vaultwarden
@@ -480,7 +480,7 @@ You'll know it's working when:
 4. Enjoy HTTPS for argocd.gaiadev
 
 ### Soon
-- Deploy Vaultwarden with `https://vaultwarden.gaiadev`
+- Deploy Vaultwarden with `https://vault.gaiadev`
 - Deploy Immich with `https://immich.gaiadev`
 - Any other services you want
 

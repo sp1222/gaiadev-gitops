@@ -174,7 +174,7 @@ kubectl logs -n cert-manager -l app=cert-manager -f
 
 ## 🎁 Bonus: Adding New Services
 
-For any new service that needs TLS (e.g., `vaultwarden.gaiadev`):
+For any new service that needs TLS (e.g., `vault.gaiadev`):
 
 ```yaml
 apiVersion: traefik.io/v1alpha1
@@ -186,9 +186,9 @@ metadata:
     cert-manager.io/cluster-issuer: gaiadev-root-issuer  # ← Add this
 spec:
   entryPoints:
-    - websecure
+    - websecurevault
   routes:
-    - match: Host(`vaultwarden.gaiadev`)
+    - match: Host(`vault.gaiadev`)
       kind: Rule
       services:
         - name: vaultwarden
@@ -262,7 +262,7 @@ Before you're done:
 
 Your homelab now has enterprise-grade TLS with automatic renewal, all managed through GitOps. You can now:
 
-- Deploy `https://vaultwarden.gaiadev`
+- Deploy `https://vault.gaiadev`
 - Deploy `https://immich.gaiadev`
 - Deploy `https://any-service.gaiadev`
 - All with automatic HTTPS and no warnings (after trusting CA)

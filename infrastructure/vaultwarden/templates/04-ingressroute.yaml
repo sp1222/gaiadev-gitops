@@ -9,7 +9,7 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`vaultwarden.gaiadev`)
+    - match: Host(`vault.gaiadev`)
       kind: Rule
       services:
         - name: vaultwarden
