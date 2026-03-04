@@ -17,6 +17,7 @@ spec:
     - "argocd.gaiadev"
     - "uptime.gaiadev"
     - "beszel.gaiadev"
+    - "vault.gaiadev"
   issuerRef:
     name: gaiadev-root-issuer
     kind: ClusterIssuer

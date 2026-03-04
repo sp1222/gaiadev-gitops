@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vaultwarden
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    # Custom Vaultwarden deployment manifests
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      path: infrastructure/vaultwarden
+      targetRevision: HEAD
+      directory:
+        recurse: true
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: vaultwarden
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
