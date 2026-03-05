@@ -1,0 +1,221 @@
+#!/bin/bash
+
+# Local ArgoCD Testing Script
+# Tests Helm rendering and ArgoCD Application sync locally
+# Requires: docker, kubectl, helm
+
+set -e
+
+echo "======================================"
+echo "Local ArgoCD Testing Setup"
+echo "======================================"
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+# Check prerequisites
+check_prerequisites() {
+    echo -e "\n${YELLOW}Checking prerequisites...${NC}"
+    
+    if ! command -v docker &> /dev/null; then
+        echo -e "${RED}❌ Docker is not installed${NC}"
+        exit 1
+    fi
+    echo -e "${GREEN}✓ Docker${NC}"
+    
+    if ! command -v kubectl &> /dev/null; then
+        echo -e "${RED}❌ kubectl is not installed${NC}"
+        exit 1
+    fi
+    echo -e "${GREEN}✓ kubectl${NC}"
+    
+    if ! command -v helm &> /dev/null; then
+        echo -e "${RED}❌ Helm is not installed${NC}"
+        exit 1
+    fi
+    echo -e "${GREEN}✓ Helm${NC}"
+}
+
+# Option 1: Test with Helm Template Rendering
+test_helm_rendering() {
+    echo -e "\n${YELLOW}Testing Helm template rendering...${NC}\n"
+    
+    local services=("gotify" "vaultwarden" "uptime-kuma" "beszel" "cert-manager")
+    
+    for service in "${services[@]}"; do
+        if [ "$service" = "cert-manager" ]; then
+            # Skip cert-manager for now as it uses upstream chart
+            continue
+        fi
+        
+        echo -e "${YELLOW}Testing: $service${NC}"
+        helm template "$service" "infrastructure/$service" \
+            --values infrastructure/variables/versions-values.yaml \
+            --values "infrastructure/variables/${service}-values.yaml" \
+            > "/tmp/${service}-rendered.yaml"
+        
+        # Extract image references
+        images=$(grep -o "image: [^ ]*" "/tmp/${service}-rendered.yaml" | sort -u)
+        echo -e "  ${GREEN}Images:${NC}"
+        echo "$images" | sed 's/^/    /'
+        echo ""
+    done
+}
+
+# Option 2: Full k3s + ArgoCD setup
+setup_kind_cluster() {
+    echo -e "\n${YELLOW}Setting up local k3s cluster...${NC}\n"
+    
+    # Check if cluster already exists
+    if docker ps | grep -q "k3s"; then
+        echo "k3s container already running"
+    else
+        echo "Starting k3s in Docker..."
+        docker run -d --name k3s-test \
+            -p 6443:6443 \
+            -p 80:80 \
+            -p 443:443 \
+            -e K3S_KUBECONFIG_MODE=644 \
+            -e K3S_KUBECONFIG_OUTPUT=/output/kubeconfig.yaml \
+            -v /tmp/k3s:/output \
+            --privileged \
+            rancher/k3s:latest \
+            server --disable=traefik
+        
+        sleep 10
+        
+        # Get kubeconfig
+        mkdir -p ~/.kube
+        docker cp k3s-test:/output/kubeconfig.yaml ~/.kube/k3s-config.yaml
+        export KUBECONFIG=~/.kube/k3s-config.yaml
+        sed -i "s/0.0.0.0/127.0.0.1/g" ~/.kube/k3s-config.yaml
+        
+        echo -e "${GREEN}✓ k3s cluster started${NC}"
+    fi
+}
+
+install_argocd() {
+    echo -e "\n${YELLOW}Installing ArgoCD...${NC}\n"
+    
+    export KUBECONFIG=~/.kube/k3s-config.yaml
+    
+    # Create argocd namespace
+    kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
+    
+    # Add ArgoCD Helm repo
+    helm repo add argocd https://argoproj.github.io/argo-helm
+    helm repo update
+    
+    # Install ArgoCD
+    helm upgrade --install argocd argocd/argo-cd \
+        -n argocd \
+        --set server.insecure=true \
+        --wait \
+        --timeout 5m
+    
+    echo -e "${GREEN}✓ ArgoCD installed${NC}"
+}
+
+create_applications() {
+    echo -e "\n${YELLOW}Creating ArgoCD Applications...${NC}\n"
+    
+    export KUBECONFIG=~/.kube/k3s-config.yaml
+    
+    # For local testing, we'll use the local git path
+    # In production, this would be the GitHub URL
+    
+    local services=("gotify" "vaultwarden" "uptime-kuma" "beszel")
+    
+    for service in "${services[@]}"; do
+        cat <<EOF | kubectl apply -f -
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: $service-test
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: git@github.com:sp1222/gaiadev-gitops.git
+      path: infrastructure/$service
+      targetRevision: HEAD
+      helm:
+        valueFiles:
+          - ../variables/versions-values.yaml
+          - ../variables/${service}-values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: $service
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false
+    syncOptions:
+      - CreateNamespace=true
+EOF
+        echo "Created Application: $service-test"
+    done
+    
+    echo -e "${GREEN}✓ Applications created${NC}"
+}
+
+verify_manifests() {
+    echo -e "\n${YELLOW}Verifying rendered manifests...${NC}\n"
+    
+    export KUBECONFIG=~/.kube/k3s-config.yaml
+    
+    # Get the rendered manifests from ArgoCD
+    sleep 5
+    
+    local services=("gotify-test" "vaultwarden-test" "uptime-kuma-test" "beszel-test")
+    
+    for app in "${services[@]}"; do
+        echo -e "${YELLOW}Application: $app${NC}"
+        
+        # Get manifests
+        argocd app manifests "$app" 2>/dev/null || echo "ArgoCD CLI not available, using kubectl..."
+        
+        # Alternatively, show what's deployed
+        kubectl get deployment -A 2>/dev/null | grep "${app%%-test}" || echo "  (Not yet synced)"
+    done
+}
+
+cleanup() {
+    echo -e "\n${YELLOW}Cleanup function${NC}"
+    echo "To stop the k3s cluster: docker stop k3s-test && docker rm k3s-test"
+    echo "To remove kubeconfig: rm ~/.kube/k3s-config.yaml"
+}
+
+# Main execution
+main() {
+    check_prerequisites
+    
+    echo -e "\n${YELLOW}Choose testing method:${NC}"
+    echo "1. Helm Template Rendering (quick, no cluster needed)"
+    echo "2. Full k3s + ArgoCD setup (realistic, requires cluster)"
+    read -p "Select option (1 or 2): " option
+    
+    case $option in
+        1)
+            test_helm_rendering
+            ;;
+        2)
+            setup_kind_cluster
+            install_argocd
+            create_applications
+            verify_manifests
+            cleanup
+            ;;
+        *)
+            echo "Invalid option"
+            exit 1
+            ;;
+    esac
+    
+    echo -e "\n${GREEN}Testing complete!${NC}"
+}
+
+main

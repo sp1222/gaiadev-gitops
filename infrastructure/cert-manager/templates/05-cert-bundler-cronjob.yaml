@@ -18,7 +18,7 @@ spec:
           serviceAccountName: cert-bundler
           containers:
             - name: bundler
-              image: bitnami/kubectl:latest
+              image: {{ .Values.images.bitnamiKubectl.repository }}:{{ .Values.images.bitnamiKubectl.tag }}
               command:
                 - /bin/sh
                 - -c

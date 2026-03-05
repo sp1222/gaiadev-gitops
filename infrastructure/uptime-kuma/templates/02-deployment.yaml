@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: uptime-kuma
-        image: louislam/uptime-kuma:latest
+        image: {{ .Values.images.uptimeKuma.repository }}:{{ .Values.images.uptimeKuma.tag }}
         ports:
         - containerPort: 3001
           name: http

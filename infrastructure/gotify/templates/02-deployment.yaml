@@ -17,14 +17,14 @@ spec:
     spec:
       initContainers:
       - name: init-data-dir
-        image: busybox:latest
+        image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
         command: ['sh', '-c', 'mkdir -p /app/data && chmod 755 /app/data']
         volumeMounts:
         - name: data
           mountPath: /app/data
       containers:
       - name: gotify
-        image: gotify/server:latest
+        image: {{ .Values.images.gotifyServer.repository }}:{{ .Values.images.gotifyServer.tag }}
         ports:
         - containerPort: 80
           name: http

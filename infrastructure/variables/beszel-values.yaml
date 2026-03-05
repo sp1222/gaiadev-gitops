@@ -1,13 +1,8 @@
 # Beszel Values
 # This file is referenced by the Beszel ArgoCD Application
-# Customize these values as needed
+# Image versions are centrally managed in versions-values.yaml (maintained by Renovate)
 
 replicaCount: 1
-
-image:
-  repository: henrygd/beszel
-  tag: latest
-  pullPolicy: IfNotPresent
 
 resources:
   requests:
