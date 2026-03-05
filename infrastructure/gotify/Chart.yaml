@@ -1,0 +1,6 @@
+apiVersion: v2
+name: gotify
+description: Helm chart for Gotify (push notification server) in the gaiadev cluster
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

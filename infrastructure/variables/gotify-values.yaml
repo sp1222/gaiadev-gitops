@@ -1,0 +1,32 @@
+# Gotify Values
+# This file is referenced by the Gotify ArgoCD Application
+# Customize these values as needed
+
+replicaCount: 1
+
+image:
+  repository: gotify/server
+  tag: latest
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 100m
+    memory: 256Mi
+
+persistence:
+  enabled: true
+  storage: 2Gi
+  storageClassName: local-path
+
+ingress:
+  enabled: true
+  host: gotify.gaiadev
+  issuer: gaiadev-root-issuer
+
+config:
+  port: 80
+  database: "root@/app/data/gotify.db"

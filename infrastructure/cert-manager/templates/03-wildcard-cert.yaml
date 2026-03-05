@@ -18,6 +18,7 @@ spec:
     - "uptime.gaiadev"
     - "beszel.gaiadev"
     - "vault.gaiadev"
+    - "gotify.gaiadev"
   issuerRef:
     name: gaiadev-root-issuer
     kind: ClusterIssuer
