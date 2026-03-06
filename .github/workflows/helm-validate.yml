@@ -25,21 +25,6 @@ jobs:
           chmod +x ./test-scripts/test-helm-local.sh
           ./test-scripts/test-helm-local.sh
       
-      - name: Validate all Helm charts
-        run: |
-          echo "Validating all Helm charts..."
-          for chart_dir in infrastructure/*/; do
-            chart_name=$(basename "$chart_dir")
-            if [ -f "${chart_dir}Chart.yaml" ]; then
-              echo "Testing chart: $chart_name"
-              helm template "$chart_name" "$chart_dir" > /dev/null || {
-                echo "❌ ERROR: Failed to render $chart_name chart"
-                exit 1
-              }
-            fi
-          done
-          echo "✓ All Helm charts validated successfully"
-      
       - name: Verify no 'latest' tags in code
         run: |
           echo "Checking for hardcoded 'latest' tags in YAML files..."
