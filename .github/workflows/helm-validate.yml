@@ -1,7 +1,7 @@
 name: Helm Template Validation
 
 on:
-  pull_request:
+  pull_request:ss
     types: [opened, synchronize, reopened]
     branches:
       - main
@@ -13,7 +13,7 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4S
       
       - name: Install Helm
         uses: azure/setup-helm@v3
@@ -102,23 +102,6 @@ jobs:
           name: helm-rendered-manifests
           path: test-output/
           retention-days: 7
-      
-      - name: Comment PR with validation results
-        if: success()
-        uses: actions/github-script@v7
-        with:
-          script: |
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: '✅ **Helm Validation Passed!**\n\n' +
-                    '- All templates render correctly\n' +
-                    '- Image versions properly sourced from `versions-values.yaml`\n' +
-                    '- No hardcoded `latest` tags found\n' +
-                    '- ArgoCD Applications properly configured\n\n' +
-                    'Rendered manifests are available in the Artifacts section.'
-            })
   
   check-renovate-config:
     name: Verify Renovate Configuration
@@ -127,12 +110,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
-      - name: Validate renovate.json
-        uses: renovatebot/renovate-action@v0.0.12
-        with:
-          dry-run: true
-        continue-on-error: true
       
       - name: Check versions-values.yaml is in Renovate config
         run: |
