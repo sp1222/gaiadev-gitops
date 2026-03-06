@@ -26,13 +26,10 @@ echo -e "${YELLOW}Testing Helm template rendering with merged values...${NC}\n"
 
 # Discover services dynamically by finding directories with Chart.yaml
 SERVICES=()
-for dir in infrastructure/*/; do
+for dir in apps/*/; do
     if [ -f "${dir}Chart.yaml" ]; then
         service=$(basename "$dir")
-        # Skip cert-manager and other non-deployable charts
-        if [ "$service" != "cert-manager" ] && [ "$service" != "kube-system" ] && [ "$service" != "traefik" ] && [ "$service" != "variables" ]; then
-            SERVICES+=("$service")
-        fi
+        SERVICES+=("$service")
     fi
 done
 
@@ -55,9 +52,9 @@ for service in "${SERVICES[@]}"; do
     
     # Render templates
     echo -e "${YELLOW}Rendering Helm templates...${NC}"
-    helm template "$service" "infrastructure/$service" \
-        --values infrastructure/variables/versions-values.yaml \
-        --values "infrastructure/variables/${service}-values.yaml" \
+    helm template "$service" "apps/$service" \
+        --values management/versions.yaml \
+        --values "management/${service}/values.yaml" \
         > "test-output/${service}-rendered.yaml" 2>&1
     
     echo -e "${GREEN}✓ Templates rendered${NC}\n"
@@ -77,9 +74,9 @@ for service in "${SERVICES[@]}"; do
     
     # Validate YAML
     echo -e "${YELLOW}Validating YAML syntax...${NC}"
-    if helm lint "infrastructure/$service" \
-        --values infrastructure/variables/versions-values.yaml \
-        --values "infrastructure/variables/${service}-values.yaml" &> /dev/null; then
+    if helm lint "apps/$service" \
+        --values management/versions.yaml \
+        --values "apps/${service}/values.yaml" &> /dev/null; then
         echo -e "${GREEN}✓ YAML is valid${NC}\n"
     else
         echo -e "${YELLOW}⚠ Lint warnings (check output above)${NC}\n"
@@ -88,17 +85,17 @@ done
 
 echo ""
 echo -e "${YELLOW}Testing chart versions...${NC}"
-echo "Verifying cert-manager chart version matches versions-values.yaml..."
+echo "Verifying cert-manager chart version matches versions.yaml..."
 
-# Extract version from versions-values.yaml
-versions_file_version=$(grep -A 2 "name: cert-manager" infrastructure/variables/versions-values.yaml | grep "version:" | sed 's/.*version: "\([^"]*\)".*/\1/')
+# Extract version from versions.yaml
+versions_file_version=$(grep -A 2 "name: cert-manager" management/versions.yaml | grep "version:" | sed 's/.*version: "\([^"]*\)".*/\1/')
 
 # Extract version from cert-manager.yaml
 argocd_file_version=$(grep "targetRevision:" management/cert-manager.yaml | head -1 | sed 's/.*targetRevision: \([^ ]*\).*/\1/')
 
 if [ "$versions_file_version" != "$argocd_file_version" ]; then
     echo -e "${YELLOW}⚠ WARNING: cert-manager version mismatch!${NC}"
-    echo "  versions-values.yaml: $versions_file_version"
+    echo "  versions.yaml: $versions_file_version"
     echo "  cert-manager.yaml:    $argocd_file_version"
     echo ""
     echo -e "${YELLOW}To fix, update management/cert-manager.yaml targetRevision to:${NC}"
@@ -118,5 +115,5 @@ echo -e "${YELLOW}Rendered manifests saved to: test-output/${NC}\n"
 echo -e "To inspect a specific service's rendered output:"
 echo -e "  ${BLUE}cat test-output/gotify-rendered.yaml${NC}\n"
 
-echo -e "To verify all images came from versions-values.yaml:"
+echo -e "To verify all images came from versions.yaml:"
 echo -e "  ${BLUE}grep 'image:' test-output/*-rendered.yaml${NC}\n"
