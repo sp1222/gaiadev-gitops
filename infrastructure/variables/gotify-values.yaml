@@ -24,4 +24,4 @@ ingress:
 
 config:
   port: 80
-  database: "root@/app/data/gotify.db"
+  database: "data/gotify.db"

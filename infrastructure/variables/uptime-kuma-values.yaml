@@ -14,7 +14,6 @@ resources:
 
 persistence:
   enabled: true
-  storage: 10Gi
   storageClassName: local-path
 
 ingress:
