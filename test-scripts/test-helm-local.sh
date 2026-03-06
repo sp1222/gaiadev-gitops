@@ -54,7 +54,7 @@ for service in "${SERVICES[@]}"; do
     echo -e "${YELLOW}Rendering Helm templates...${NC}"
     helm template "$service" "apps/$service" \
         --values management/versions.yaml \
-        --values "management/${service}/values.yaml" \
+        --values "apps/${service}/values.yaml" \
         > "test-output/${service}-rendered.yaml" 2>&1
     
     echo -e "${GREEN}✓ Templates rendered${NC}\n"
