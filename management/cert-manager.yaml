@@ -26,6 +26,7 @@ spec:
       helm:
         valueFiles:
           - $gitops/infrastructure/variables/cert-manager-values.yaml
+          - $gitops/infrastructure/variables/versions-values.yaml
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
       targetRevision: HEAD
       ref: gitops
