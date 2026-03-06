@@ -32,7 +32,7 @@ spec:
         - name: GOTIFY_SERVER_PORT
           value: "80"
         - name: GOTIFY_DATABASE_CONNECTION
-          value: "root@/app/data/gotify.db"
+          value: "data/gotify.db"
         volumeMounts:
         - name: data
           mountPath: /app/data
