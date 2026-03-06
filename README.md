@@ -17,22 +17,23 @@ The project structure, subject to change.
 │   └── cert-manager-config-app.yaml    # CA & certs configuration
 │
 ├── infrastructure/                     # Cluster-wide services ("The Plumbing")
+│   ├── argocd/                         # Self-management configs
+│   │   ├── ingressroute.yaml
+│   │   └── headers.middleware.yaml
 │   ├── traefik/                        # Ingress & Middlewares
 │   ├── cert-manager/                   # SSL/TLS automation with self-signed CA
 │   └── sealed-secrets/                 # GitOps-safe encrypted secrets
 │
 ├── apps/                               # Actual workloads ("The Furniture")
-│   ├── argocd/                         # Self-management configs
-│   │   ├── ingressroute.yaml
-│   │   └── headers.middleware.yaml
 │   ├── home-assistant/
 │   └── plex/
+│   └── vaultwarden/
 │
 ├── generated-docs/                     # Helpful documentation
 │
 ├── scripts/                            # Supporting shell scrips
 │
-└── tenants/                            # Optional: Multi-environment/user configs
+└── test-scripts/                       # Ensure new state is solid
 ```
 
 ## 🔐 TLS/SSL Setup

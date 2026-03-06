@@ -42,17 +42,17 @@ jobs:
             chmod +x /usr/local/bin/yq
           fi
           
-      - name: Extract images from versions-values.yaml
+      - name: Extract images from versions.yaml
         id: extract-images
         run: |
-          # Extract all Docker images from versions-values.yaml using yq
+          # Extract all Docker images from versions.yaml using yq
           echo "images<<EOF" >> $GITHUB_OUTPUT
-          yq '.images[] | .repository + ":" + .tag' infrastructure/variables/versions-values.yaml >> $GITHUB_OUTPUT
+          yq '.images[] | .repository + ":" + .tag' management/versions.yaml >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
           
           echo "Found images:"
-          yq '.images[] | .repository + ":" + .tag' infrastructure/variables/versions-values.yaml
-      
+          yq '.images[] | .repository + ":" + .tag' management/versions.yaml
+
       - name: Scan images for vulnerabilities
         run: |
           IMAGES="${{ steps.extract-images.outputs.images }}"

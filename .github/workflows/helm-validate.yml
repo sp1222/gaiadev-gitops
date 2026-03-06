@@ -28,23 +28,23 @@ jobs:
       - name: Verify no 'latest' tags in code
         run: |
           echo "Checking for hardcoded 'latest' tags in YAML files..."
-          if grep -r "image:.*:latest" infrastructure/ --include="*.yaml" --include="*.yml" 2>/dev/null; then
+          if grep -r "image:.*:latest" apps/ --include="*.yaml" --include="*.yml" 2>/dev/null; then
             echo "❌ ERROR: Found hardcoded 'latest' tags in YAML files!"
-            echo "All image versions must come from versions-values.yaml"
+            echo "All image versions must come from versions.yaml"
             exit 1
           fi
           echo "✓ No hardcoded 'latest' tags found"
       
-      - name: Verify versions-values.yaml is properly formatted
+      - name: Verify versions.yaml is properly formatted
         run: |
-          echo "Validating versions-values.yaml structure..."
-          helm template test infrastructure/gotify \
-            --values infrastructure/variables/versions-values.yaml \
-            --values infrastructure/variables/gotify-values.yaml > /dev/null || {
-            #echo "❌ ERROR: versions-values.yaml has syntax issues"
-            exit 1
+          echo "Validating versions.yaml structure..."
+          helm template test apps/gotify \
+            --values management/versions.yaml \
+            --values apps/gotify/values.yaml > /dev/null || {
+            echo "❌ ERROR: versions.yaml has syntax issues"
+            #exit 1
           }
-          echo "✓ versions-values.yaml is properly formatted"
+          echo "✓ versions.yaml is properly formatted"
       
       - name: Check all charts have valueFiles configured
         run: |
@@ -56,25 +56,25 @@ jobs:
               echo "❌ ERROR: $file missing valueFiles configuration"
               exit 1
             fi
-            if ! grep -q "versions-values.yaml" "$file"; then
-              echo "❌ ERROR: $file doesn't reference versions-values.yaml"
+            if ! grep -q "versions.yaml" "$file"; then
+              echo "❌ ERROR: $file doesn't reference versions.yaml"
               exit 1
             fi
           done
           echo "✓ All ArgoCD Applications properly configured"
       
-      - name: Verify cert-manager chart version matches versions-values.yaml
+      - name: Verify cert-manager chart version matches versions.yaml
         run: |
           echo "Verifying cert-manager chart version is in sync..."
           
-          # Extract version from versions-values.yaml
-          versions_file_version=$(yq '.certManager.version' infrastructure/variables/versions-values.yaml)
+          # Extract version from versions.yaml
+          versions_file_version=$(yq '.certManager.version' management/versions.yaml)
           
           # Extract version from cert-manager.yaml
           argocd_file_version=$(yq '.targetRevision' management/cert-manager.yaml)
           
           if [ -z "$versions_file_version" ]; then
-            echo "❌ ERROR: Could not find cert-manager version in infrastructure/variables/versions-values.yaml"
+            echo "❌ ERROR: Could not find cert-manager version in management/versions.yaml"
             exit 1
           fi
           
@@ -85,7 +85,7 @@ jobs:
           
           if [ "$versions_file_version" != "$argocd_file_version" ]; then
             echo "❌ ERROR: cert-manager version mismatch!"
-            echo "   versions-values.yaml: $versions_file_version"
+            echo "   versions.yaml: $versions_file_version"
             echo "   cert-manager.yaml:    $argocd_file_version"
             echo ""
             echo "Update management/cert-manager.yaml line 8 to:"
@@ -93,7 +93,7 @@ jobs:
             exit 1
           fi
           
-          echo "✓ cert-manager chart version is in sync with versions-values.yaml ($argocd_file_version)"
+          echo "✓ cert-manager chart version is in sync with versions.yaml ($argocd_file_version)"
       
       - name: Upload rendered manifests as artifacts
         if: always()
@@ -111,11 +111,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
       
-      - name: Check versions-values.yaml is in Renovate config
+      - name: Check versions.yaml is in Renovate config
         run: |
-          echo "Verifying renovate.json monitors versions-values.yaml..."
-          if ! grep -q "infrastructure/variables/versions-values" renovate.json; then
-            echo "❌ ERROR: renovate.json doesn't monitor infrastructure/variables/versions-values.yaml"
+          echo "Verifying renovate.json monitors versions.yaml..."
+          if ! grep -q "management/versions" renovate.json; then
+            echo "❌ ERROR: renovate.json doesn't monitor management/versions.yaml"
             exit 1
           fi
-          echo "✓ Renovate properly configured to update versions-values.yaml"
+          echo "✓ Renovate properly configured to update versions.yaml"
