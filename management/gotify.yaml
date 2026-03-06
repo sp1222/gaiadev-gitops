@@ -12,7 +12,7 @@ spec:
       targetRevision: HEAD
       helm:
         valueFiles:
-          - ../variables/versions-values.yaml
+          - ../infrastructure/variables/versions-values.yaml
           - ../variables/gotify-values.yaml
   destination:
     server: 'https://kubernetes.default.svc'

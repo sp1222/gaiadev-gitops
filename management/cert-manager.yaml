@@ -21,7 +21,7 @@ spec:
             create: true
         valueFiles:
           - $gitops/infrastructure/variables/cert-manager-values.yaml
-          - ../variables/versions-values.yaml
+          - ../infrastructure/variables/versions-values.yaml
 
     # 2. Your Custom Config (Issuers, Certs, Job)
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
