@@ -3,8 +3,8 @@ name: Helm Template Validation
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    branches-ignore:
-      - 'main'
+    branches:
+      - main
 
 jobs:
   validate-helm-templates:
@@ -22,8 +22,23 @@ jobs:
       
       - name: Run Helm validation test
         run: |
-          chmod +x ./test-helm-local.sh
-          ./test-helm-local.sh
+          chmod +x ./test-scripts/test-helm-local.sh
+          ./test-scripts/test-helm-local.sh
+      
+      - name: Validate all Helm charts
+        run: |
+          echo "Validating all Helm charts..."
+          for chart_dir in infrastructure/*/; do
+            chart_name=$(basename "$chart_dir")
+            if [ -f "${chart_dir}Chart.yaml" ]; then
+              echo "Testing chart: $chart_name"
+              helm template "$chart_name" "$chart_dir" > /dev/null || {
+                echo "❌ ERROR: Failed to render $chart_name chart"
+                exit 1
+              }
+            fi
+          done
+          echo "✓ All Helm charts validated successfully"
       
       - name: Verify no 'latest' tags in code
         run: |
@@ -68,10 +83,10 @@ jobs:
           echo "Verifying cert-manager chart version is in sync..."
           
           # Extract version from versions-values.yaml
-          versions_file_version=$(grep -A 2 "name: cert-manager" infrastructure/variables/versions-values.yaml | grep "version:" | sed 's/.*version: "\([^"]*\)".*/\1/')
+          versions_file_version=$(yq '.certManager.version' infrastructure/variables/versions-values.yaml)
           
           # Extract version from cert-manager.yaml
-          argocd_file_version=$(grep "targetRevision:" management/cert-manager.yaml | head -1 | sed 's/.*targetRevision: \([^ ]*\).*/\1/')
+          argocd_file_version=$(yq '.targetRevision' management/cert-manager.yaml)
           
           if [ -z "$versions_file_version" ]; then
             echo "❌ ERROR: Could not find cert-manager version in infrastructure/variables/versions-values.yaml"

@@ -3,7 +3,7 @@ name: Image Security Scanning
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    branches-ignore:
+    branches:
       - 'main'
 
   workflow_dispatch:
@@ -29,23 +29,18 @@ jobs:
         uses: actions/checkout@v4
       
       - name: Install Trivy
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@0.24.0
       
       - name: Extract images from versions-values.yaml
         id: extract-images
         run: |
-          # Extract all Docker images from versions-values.yaml
-          images=$(grep -E "repository:|tag:" infrastructure/variables/versions-values.yaml | \
-            paste - - | \
-            sed 's/.*repository: \([^ ]*\).*tag: "\([^"]*\)".*/\1:\2/g' | \
-            grep ':')
-          
+          # Extract all Docker images from versions-values.yaml using yq
           echo "images<<EOF" >> $GITHUB_OUTPUT
-          echo "$images" >> $GITHUB_OUTPUT
+          yq '.images[] | .repository + ":" + .tag' infrastructure/variables/versions-values.yaml >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
           
           echo "Found images:"
-          echo "$images"
+          yq '.images[] | .repository + ":" + .tag' infrastructure/variables/versions-values.yaml
       
       - name: Scan images for vulnerabilities
         run: |
@@ -137,7 +132,5 @@ jobs:
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: '## 🔒 Image Security Scan Results\n\n' +
-                    '```\n' + report + '\n```\n\n' +
-                    'Full report available in Artifacts.'
+              body: '## 🔒 Image Security Scan Results\n\n' + report + '\n\nFull report available in Artifacts.'
             })

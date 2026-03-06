@@ -17,8 +17,8 @@ Your image version management system with GitHub Actions protection is now fully
 - ✅ Security vulnerability scanning enabled
 
 ### 3. **Local Testing Tools**
-- ✅ `test-helm-local.sh` - Tests Helm template rendering locally
-- ✅ `test-local-argocd.sh` - Advanced testing with k3s + ArgoCD
+- ✅ `test-scripts/test-helm-local.sh` - Tests Helm template rendering locally
+- ✅ `test-scripts/test-local-argocd.sh` - Advanced testing with k3s + ArgoCD
 - ✅ Both scripts are executable and ready to use
 
 ### 4. **GitHub Actions CI/CD Protection**
@@ -39,7 +39,7 @@ Your image version management system with GitHub Actions protection is now fully
 ### To Test Locally
 ```bash
 # Run Helm validation
-./test-helm-local.sh
+./test-scripts/test-helm-local.sh
 
 # View specific service's rendered manifest
 cat test-output/gotify-rendered.yaml
@@ -98,8 +98,9 @@ management/
 infrastructure/*/templates/
 ├── *.yaml                     ← Deployment templates (use {{ .Values.images.* }})
 
-test-helm-local.sh             ← Local testing script
-test-local-argocd.sh           ← Advanced testing with k3s
+test-scripts/
+├── test-helm-local.sh         ← Local testing script
+└── test-local-argocd.sh       ← Advanced testing with k3s
 
 IMAGE_VERSION_MANAGEMENT.md    ← Complete documentation
 SETUP_COMPLETE.md              ← This file
@@ -120,7 +121,7 @@ Your setup now provides:
 
 All checks are passing locally:
 ```bash
-$ ./test-helm-local.sh
+$ ./test-scripts/test-helm-local.sh
 ✓ gotify templates rendered correctly
 ✓ vaultwarden templates rendered correctly  
 ✓ uptime-kuma templates rendered correctly
@@ -138,7 +139,7 @@ $ ./test-helm-local.sh
 | `renovate.json` | Renovate automation config |
 | `management/*.yaml` | ArgoCD Applications |
 | `infrastructure/*/templates/*.yaml` | Deployment templates |
-| `test-helm-local.sh` | Local validation |
+| `test-scripts/test-helm-local.sh` | Local validation |
 | `IMAGE_VERSION_MANAGEMENT.md` | Full documentation |
 
 ## 🎯 Next Actions
@@ -164,7 +165,7 @@ $ ./test-helm-local.sh
 
 - **Test locally** before pushing:
   ```bash
-  ./test-helm-local.sh
+  ./test-scripts/test-helm-local.sh
   ```
 
 - **Review rendered output** in Artifacts after workflow runs

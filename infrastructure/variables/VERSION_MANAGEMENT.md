@@ -132,7 +132,7 @@ The `helm-validate.yml` workflow verifies:
 ### Local Testing
 ```bash
 # Run validation test
-./test-helm-local.sh
+./test-scripts/test-helm-local.sh
 
 # This will verify:
 # - Helm templates render correctly

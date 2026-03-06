@@ -39,31 +39,7 @@ check_prerequisites() {
     echo -e "${GREEN}✓ Helm${NC}"
 }
 
-# Option 1: Test with Helm Template Rendering
-test_helm_rendering() {
-    echo -e "\n${YELLOW}Testing Helm template rendering...${NC}\n"
-    
-    local services=("gotify" "vaultwarden" "uptime-kuma" "beszel" "cert-manager")
-    
-    for service in "${services[@]}"; do
-        if [ "$service" = "cert-manager" ]; then
-            # Skip cert-manager for now as it uses upstream chart
-            continue
-        fi
-        
-        echo -e "${YELLOW}Testing: $service${NC}"
-        helm template "$service" "infrastructure/$service" \
-            --values infrastructure/variables/versions-values.yaml \
-            --values "infrastructure/variables/${service}-values.yaml" \
-            > "/tmp/${service}-rendered.yaml"
-        
-        # Extract image references
-        images=$(grep -o "image: [^ ]*" "/tmp/${service}-rendered.yaml" | sort -u)
-        echo -e "  ${GREEN}Images:${NC}"
-        echo "$images" | sed 's/^/    /'
-        echo ""
-    done
-}
+
 
 # Option 2: Full k3s + ArgoCD setup
 setup_kind_cluster() {
@@ -119,17 +95,60 @@ install_argocd() {
     echo -e "${GREEN}✓ ArgoCD installed${NC}"
 }
 
-create_applications() {
+
+
+
+
+cleanup() {
+    echo -e "\n${YELLOW}Cleanup function${NC}"
+    echo "To stop the k3s cluster: docker stop k3s-test && docker rm k3s-test"
+    echo "To remove kubeconfig: rm ~/.kube/k3s-config.yaml"
+}
+
+# Discover services dynamically
+discover_services() {
+    local services=()
+    for dir in infrastructure/*/; do
+        if [ -f "${dir}Chart.yaml" ]; then
+            local service=$(basename "$dir")
+            # Skip cert-manager and other non-deployable charts
+            if [ "$service" != "cert-manager" ] && [ "$service" != "kube-system" ] && [ "$service" != "traefik" ] && [ "$service" != "variables" ]; then
+                services+=("$service")
+            fi
+        fi
+    done
+    echo "${services[@]}"
+}
+
+# Update the test_helm_rendering and create_applications functions to use dynamic services
+update_helm_rendering() {
+    echo -e "\n${YELLOW}Testing Helm template rendering...${NC}\n"
+    
+    local services=$(discover_services)
+    
+    for service in $services; do
+        echo -e "${YELLOW}Testing: $service${NC}"
+        helm template "$service" "infrastructure/$service" \
+            --values infrastructure/variables/versions-values.yaml \
+            --values "infrastructure/variables/${service}-values.yaml" \
+            > "/tmp/${service}-rendered.yaml"
+        
+        # Extract image references
+        images=$(grep -o "image: [^ ]*" "/tmp/${service}-rendered.yaml" | sort -u)
+        echo -e "  ${GREEN}Images:${NC}"
+        echo "$images" | sed 's/^/    /'
+        echo ""
+    done
+}
+
+update_create_applications() {
     echo -e "\n${YELLOW}Creating ArgoCD Applications...${NC}\n"
     
     export KUBECONFIG=~/.kube/k3s-config.yaml
     
-    # For local testing, we'll use the local git path
-    # In production, this would be the GitHub URL
+    local services=$(discover_services)
     
-    local services=("gotify" "vaultwarden" "uptime-kuma" "beszel")
-    
-    for service in "${services[@]}"; do
+    for service in $services; do
         cat <<EOF | kubectl apply -f -
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -162,7 +181,7 @@ EOF
     echo -e "${GREEN}✓ Applications created${NC}"
 }
 
-verify_manifests() {
+update_verify_manifests() {
     echo -e "\n${YELLOW}Verifying rendered manifests...${NC}\n"
     
     export KUBECONFIG=~/.kube/k3s-config.yaml
@@ -170,50 +189,41 @@ verify_manifests() {
     # Get the rendered manifests from ArgoCD
     sleep 5
     
-    local services=("gotify-test" "vaultwarden-test" "uptime-kuma-test" "beszel-test")
+    local services=$(discover_services)
     
-    for app in "${services[@]}"; do
+    for service in $services; do
+        local app="${service}-test"
         echo -e "${YELLOW}Application: $app${NC}"
         
         # Get manifests
         argocd app manifests "$app" 2>/dev/null || echo "ArgoCD CLI not available, using kubectl..."
         
         # Alternatively, show what's deployed
-        kubectl get deployment -A 2>/dev/null | grep "${app%%-test}" || echo "  (Not yet synced)"
+        kubectl get deployment -A 2>/dev/null | grep "$service" || echo "  (Not yet synced)"
     done
-}
-
-cleanup() {
-    echo -e "\n${YELLOW}Cleanup function${NC}"
-    echo "To stop the k3s cluster: docker stop k3s-test && docker rm k3s-test"
-    echo "To remove kubeconfig: rm ~/.kube/k3s-config.yaml"
 }
 
 # Main execution
 main() {
     check_prerequisites
     
-    echo -e "\n${YELLOW}Choose testing method:${NC}"
-    echo "1. Helm Template Rendering (quick, no cluster needed)"
-    echo "2. Full k3s + ArgoCD setup (realistic, requires cluster)"
-    read -p "Select option (1 or 2): " option
+    echo -e "\n${YELLOW}Running all test methods...${NC}"
     
-    case $option in
-        1)
-            test_helm_rendering
-            ;;
-        2)
-            setup_kind_cluster
-            install_argocd
-            create_applications
-            verify_manifests
-            cleanup
-            ;;
-        *)
-            echo "Invalid option"
-            exit 1
-            ;;
-    esac
+    # Method 1: Helm Template Rendering
+    echo -e "\n${BLUE}════════════════════════════════════════${NC}"
+    echo -e "${BLUE}Method 1: Helm Template Rendering${NC}"
+    echo -e "${BLUE}════════════════════════════════════════${NC}"
+    update_helm_rendering
+    
+    # Method 2: Full k3s + ArgoCD setup
+    echo -e "\n${BLUE}════════════════════════════════════════${NC}"
+    echo -e "${BLUE}Method 2: Full k3s + ArgoCD Setup${NC}"
+    echo -e "${BLUE}════════════════════════════════════════${NC}"
+    setup_kind_cluster
+    install_argocd
+    update_create_applications
+    update_verify_manifests
+    cleanup
     
     echo -e "\n${GREEN}Testing complete!${NC}"
 }

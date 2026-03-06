@@ -24,7 +24,25 @@ fi
 
 echo -e "${YELLOW}Testing Helm template rendering with merged values...${NC}\n"
 
-SERVICES=("gotify" "vaultwarden" "uptime-kuma" "beszel")
+# Discover services dynamically by finding directories with Chart.yaml
+SERVICES=()
+for dir in infrastructure/*/; do
+    if [ -f "${dir}Chart.yaml" ]; then
+        service=$(basename "$dir")
+        # Skip cert-manager and other non-deployable charts
+        if [ "$service" != "cert-manager" ] && [ "$service" != "kube-system" ] && [ "$service" != "traefik" ] && [ "$service" != "variables" ]; then
+            SERVICES+=("$service")
+        fi
+    fi
+done
+
+if [ ${#SERVICES[@]} -eq 0 ]; then
+    echo "ERROR: No services found. Check infrastructure/ directory."
+    exit 1
+fi
+
+echo -e "${BLUE}Services to test: ${SERVICES[@]}${NC}\n"
+
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 for service in "${SERVICES[@]}"; do
