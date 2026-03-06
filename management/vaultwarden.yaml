@@ -8,12 +8,15 @@ spec:
   sources:
     # Custom Vaultwarden deployment manifests
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
-      path: infrastructure/vaultwarden
+      path: apps/vaultwarden
       targetRevision: HEAD
       helm:
         valueFiles:
-          - ../variables/versions-values.yaml
-          - ../variables/vaultwarden-values.yaml
+          - $gitops/management/versions.yaml
+          - values.yaml
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      targetRevision: HEAD
+      ref: gitops
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: vaultwarden

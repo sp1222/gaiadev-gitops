@@ -27,11 +27,3 @@ images:
   bitnamiKubectl:
     repository: bitnami/kubectl
     tag: "latest"
-
-# Helm chart versions
-# Note: cert-manager.yaml targetRevision MUST match this value
-charts:
-  certManager:
-    repository: https://charts.jetstack.io
-    name: cert-manager
-    version: "v1.14.0"

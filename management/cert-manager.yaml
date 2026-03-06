@@ -18,14 +18,14 @@ spec:
           serviceAccount:
             create: true
         valueFiles:
-          - $gitops/infrastructure/variables/cert-manager-values.yaml
+          - $gitops/infrastructure/cert-manager/values.yaml
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
       path: infrastructure/cert-manager
       targetRevision: HEAD
       helm:
         valueFiles:
-          - $gitops/infrastructure/variables/cert-manager-values.yaml
-          - $gitops/infrastructure/variables/versions-values.yaml
+          - $gitops/infrastructure/cert-manager/values.yaml
+          - $gitops/management/versions.yaml
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
       targetRevision: HEAD
       ref: gitops
