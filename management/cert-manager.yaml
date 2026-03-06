@@ -6,11 +6,9 @@ metadata:
 spec:
   project: default
   sources:
-    # 1. Upstream Cert-Manager Chart
-    # {{ .Values.images.vaultwardenServer.repository }}:{{ .Values.images.vaultwardenServer.tag }}
-    - repoURL: {{ .Values.charts.certManager.repository }}
+    - repoURL: https://charts.jetstack.io
       chart: cert-manager
-      targetRevision: {{ .Values.charts.certManager.version }}
+      targetRevision: v1.14.0
       helm:
         values: |
           installCRDs: true
@@ -22,20 +20,15 @@ spec:
         valueFiles:
           - $gitops/infrastructure/variables/cert-manager-values.yaml
           - ../variables/versions-values.yaml
-
-    # 2. Your Custom Config (Issuers, Certs, Job)
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
-      path: infrastructure/cert-manager  # Path to your custom YAMLs
+      path: infrastructure/cert-manager
       targetRevision: HEAD
       helm:
         valueFiles:
           - $gitops/infrastructure/variables/cert-manager-values.yaml
-
-    # 3. The Anchor (Used for the $gitops alias)
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
       targetRevision: HEAD
       ref: gitops
-  
   destination:
     server: https://kubernetes.default.svc
     namespace: cert-manager
@@ -45,5 +38,5 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
-      - SkipDryRunOnMissingResource=true # Important for first-time CRD installs
-      - ServerSideApply=true  # This helps with large CRDs and RBAC conflicts
+      - SkipDryRunOnMissingResource=true
+      - ServerSideApply=true
