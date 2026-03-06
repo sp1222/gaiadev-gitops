@@ -2,12 +2,9 @@ name: Image Security Scanning
 
 on:
   pull_request:
-    branches:
-      - main
-  push:
-    branches:
-      - "**"
-      - "!main"
+    types: [opened, synchronize, reopened]
+    branches-ignore:
+      - 'main'
 
   workflow_dispatch:
     inputs:
