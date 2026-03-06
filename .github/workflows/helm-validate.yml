@@ -41,7 +41,7 @@ jobs:
           helm template test infrastructure/gotify \
             --values infrastructure/variables/versions-values.yaml \
             --values infrastructure/variables/gotify-values.yaml > /dev/null || {
-            echo "❌ ERROR: versions-values.yaml has syntax issues"
+            #echo "❌ ERROR: versions-values.yaml has syntax issues"
             exit 1
           }
           echo "✓ versions-values.yaml is properly formatted"

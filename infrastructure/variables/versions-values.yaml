@@ -24,9 +24,9 @@ images:
     repository: vaultwarden/server
     tag: "1.35.4"
 
-  # bitnamiKubectl:
-  #   repository: bitnami/kubectl
-  #   tag: "1.31"
+  bitnamiKubectl:
+    repository: bitnami/kubectl
+    tag: "latest"
 
 # Helm chart versions
 # Note: cert-manager.yaml targetRevision MUST match this value
