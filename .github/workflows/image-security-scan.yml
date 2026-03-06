@@ -28,21 +28,22 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
       
-      - name: Install Trivy
+      - name: Install dependencies
         run: |
-          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | apt-key add -
-          echo "deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | tee -a /etc/apt/sources.list.d/trivy.list
-          apt-get update && apt-get install -y trivy
-      
-      - name: Extract images from versions-values.yaml
-        id: extract-images
-        run: |
-          # Install yq if not available
+          # Install yq
           if ! command -v yq &> /dev/null; then
             wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
             chmod +x /usr/local/bin/yq
           fi
           
+          # Install Trivy
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | apt-key add - 2>/dev/null || true
+          echo "deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | tee -a /etc/apt/sources.list.d/trivy.list
+          apt-get update -qq && apt-get install -y -qq trivy
+      
+      - name: Extract images from versions-values.yaml
+        id: extract-images
+        run: |
           # Extract all Docker images from versions-values.yaml using yq
           echo "images<<EOF" >> $GITHUB_OUTPUT
           yq '.images[] | .repository + ":" + .tag' infrastructure/variables/versions-values.yaml >> $GITHUB_OUTPUT
@@ -126,3 +127,4 @@ jobs:
           name: vulnerability-report
           path: vulnerability-report.md
           retention-days: 30
+
