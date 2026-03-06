@@ -10,8 +10,10 @@ spec:
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
       path: infrastructure/uptime-kuma
       targetRevision: HEAD
-      directory:
-        recurse: true
+      helm:
+        valueFiles:
+          - ../variables/versions-values.yaml
+          - ../variables/uptime-kuma-values.yaml
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: uptime-kuma

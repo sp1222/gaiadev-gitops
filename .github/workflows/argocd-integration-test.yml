@@ -1,0 +1,47 @@
+name: ArgoCD Integration Test
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  argocd-test:
+    name: Test ArgoCD with k3s
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Install Helm
+        uses: azure/setup-helm@v3
+        with:
+          version: 'latest'
+      
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v3
+      
+      - name: Run ArgoCD integration test
+        run: |
+          chmod +x ./test-scripts/test-local-argocd.sh
+          ./test-scripts/test-local-argocd.sh
+      
+      - name: Collect k3s logs on failure
+        if: failure()
+        run: |
+          echo "=== k3s Container Logs ==="
+          docker logs k3s-test 2>/dev/null || echo "No k3s container found"
+          
+          echo "=== kubectl Events ==="
+          export KUBECONFIG=~/.kube/k3s-config.yaml
+          kubectl get events -A 2>/dev/null || echo "Could not retrieve events"
+      
+      - name: Cleanup k3s
+        if: always()
+        run: |
+          docker stop k3s-test 2>/dev/null || true
+          docker rm k3s-test 2>/dev/null || true
+          rm -f ~/.kube/k3s-config.yaml

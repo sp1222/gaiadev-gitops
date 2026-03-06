@@ -1,0 +1,13 @@
+.git
+.gitignore
+.github
+node_modules
+*.log
+.DS_Store
+.vscode
+*.swp
+*.swo
+*~
+.kubeconfig
+test-output/
+.k3s

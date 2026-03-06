@@ -1,0 +1,121 @@
+name: Helm Template Validation
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+
+jobs:
+  validate-helm-templates:
+    name: Validate Helm Templates & Image Versions
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Install Helm
+        uses: azure/setup-helm@v3
+        with:
+          version: 'latest'
+      
+      - name: Run Helm validation test
+        run: |
+          chmod +x ./test-scripts/test-helm-local.sh
+          ./test-scripts/test-helm-local.sh
+      
+      - name: Verify no 'latest' tags in code
+        run: |
+          echo "Checking for hardcoded 'latest' tags in YAML files..."
+          if grep -r "image:.*:latest" infrastructure/ --include="*.yaml" --include="*.yml" 2>/dev/null; then
+            echo "❌ ERROR: Found hardcoded 'latest' tags in YAML files!"
+            echo "All image versions must come from versions-values.yaml"
+            exit 1
+          fi
+          echo "✓ No hardcoded 'latest' tags found"
+      
+      - name: Verify versions-values.yaml is properly formatted
+        run: |
+          echo "Validating versions-values.yaml structure..."
+          helm template test infrastructure/gotify \
+            --values infrastructure/variables/versions-values.yaml \
+            --values infrastructure/variables/gotify-values.yaml > /dev/null || {
+            #echo "❌ ERROR: versions-values.yaml has syntax issues"
+            exit 1
+          }
+          echo "✓ versions-values.yaml is properly formatted"
+      
+      - name: Check all charts have valueFiles configured
+        run: |
+          echo "Verifying ArgoCD Applications have valueFiles..."
+          required_files=("management/gotify.yaml" "management/vaultwarden.yaml" "management/uptime-kuma.yaml" "management/beszel.yaml")
+          
+          for file in "${required_files[@]}"; do
+            if ! grep -q "valueFiles:" "$file"; then
+              echo "❌ ERROR: $file missing valueFiles configuration"
+              exit 1
+            fi
+            if ! grep -q "versions-values.yaml" "$file"; then
+              echo "❌ ERROR: $file doesn't reference versions-values.yaml"
+              exit 1
+            fi
+          done
+          echo "✓ All ArgoCD Applications properly configured"
+      
+      - name: Verify cert-manager chart version matches versions-values.yaml
+        run: |
+          echo "Verifying cert-manager chart version is in sync..."
+          
+          # Extract version from versions-values.yaml
+          versions_file_version=$(yq '.certManager.version' infrastructure/variables/versions-values.yaml)
+          
+          # Extract version from cert-manager.yaml
+          argocd_file_version=$(yq '.targetRevision' management/cert-manager.yaml)
+          
+          if [ -z "$versions_file_version" ]; then
+            echo "❌ ERROR: Could not find cert-manager version in infrastructure/variables/versions-values.yaml"
+            exit 1
+          fi
+          
+          if [ -z "$argocd_file_version" ]; then
+            echo "❌ ERROR: Could not find cert-manager targetRevision in management/cert-manager.yaml"
+            exit 1
+          fi
+          
+          if [ "$versions_file_version" != "$argocd_file_version" ]; then
+            echo "❌ ERROR: cert-manager version mismatch!"
+            echo "   versions-values.yaml: $versions_file_version"
+            echo "   cert-manager.yaml:    $argocd_file_version"
+            echo ""
+            echo "Update management/cert-manager.yaml line 8 to:"
+            echo "      targetRevision: $versions_file_version"
+            exit 1
+          fi
+          
+          echo "✓ cert-manager chart version is in sync with versions-values.yaml ($argocd_file_version)"
+      
+      - name: Upload rendered manifests as artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: helm-rendered-manifests
+          path: test-output/
+          retention-days: 7
+  
+  check-renovate-config:
+    name: Verify Renovate Configuration
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Check versions-values.yaml is in Renovate config
+        run: |
+          echo "Verifying renovate.json monitors versions-values.yaml..."
+          if ! grep -q "infrastructure/variables/versions-values" renovate.json; then
+            echo "❌ ERROR: renovate.json doesn't monitor infrastructure/variables/versions-values.yaml"
+            exit 1
+          fi
+          echo "✓ Renovate properly configured to update versions-values.yaml"

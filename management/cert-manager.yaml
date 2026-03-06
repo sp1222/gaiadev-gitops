@@ -7,9 +7,10 @@ spec:
   project: default
   sources:
     # 1. Upstream Cert-Manager Chart
-    - repoURL: https://charts.jetstack.io
+    # {{ .Values.images.vaultwardenServer.repository }}:{{ .Values.images.vaultwardenServer.tag }}
+    - repoURL: {{ .Values.charts.certManager.repository }}
       chart: cert-manager
-      targetRevision: v1.14.0
+      targetRevision: {{ .Values.charts.certManager.version }}
       helm:
         values: |
           installCRDs: true
@@ -20,6 +21,7 @@ spec:
             create: true
         valueFiles:
           - $gitops/infrastructure/variables/cert-manager-values.yaml
+          - ../variables/versions-values.yaml
 
     # 2. Your Custom Config (Issuers, Certs, Job)
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
@@ -29,7 +31,7 @@ spec:
         valueFiles:
           - $gitops/infrastructure/variables/cert-manager-values.yaml
 
-    # 3. The Anchor (Used for the $gitops-repo alias)
+    # 3. The Anchor (Used for the $gitops alias)
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
       targetRevision: HEAD
       ref: gitops
