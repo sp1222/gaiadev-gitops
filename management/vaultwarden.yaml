@@ -12,7 +12,7 @@ spec:
       targetRevision: HEAD
       helm:
         valueFiles:
-          - ../infrastructure/variables/versions-values.yaml
+          - ../variables/versions-values.yaml
           - ../variables/vaultwarden-values.yaml
   destination:
     server: 'https://kubernetes.default.svc'
