@@ -17,7 +17,7 @@ spec:
     spec:
       initContainers:
       - name: init-data-dir
-        image: busybox:latest
+        image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
         command: ['sh', '-c', 'mkdir -p /app/data && chmod 755 /app/data']
         volumeMounts:
         - name: data
@@ -28,6 +28,9 @@ spec:
         ports:
         - containerPort: 8090
           name: http
+        env:
+        - name: DATA_DIR
+          value: /app/data
         volumeMounts:
         - name: data
           mountPath: /app/data
