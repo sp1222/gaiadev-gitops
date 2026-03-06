@@ -6,7 +6,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "fileMatch": ["^infrastructure/variables/versions-values\\.yaml$"],
+      "fileMatch": ["^management/versions\\.yaml$"],
       "matchStrings": [
         "repository:\\s*(?<depName>[^\\s]+)\\s+tag:\\s*[\"']?(?<currentValue>[^\"'\\s]+)"
       ],
@@ -15,7 +15,7 @@
     },
     {
       "customType": "regex",
-      "fileMatch": ["^infrastructure/variables/versions-values\\.yaml$"],
+      "fileMatch": ["^management/versions\\.yaml$"],
       "matchStrings": [
         "name:\\s*(?<depName>[^\\s]+)\\s+version:\\s*[\"']?(?<currentValue>[^\"'\\s]+)"
       ],
