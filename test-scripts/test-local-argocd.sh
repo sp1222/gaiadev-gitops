@@ -71,6 +71,14 @@ setup_kind_cluster() {
         
         echo -e "${GREEN}✓ k3s cluster started${NC}"
     fi
+
+    # Always set up kubeconfig, whether container was new or already running
+    mkdir -p ~/.kube
+    docker cp k3s-test:/output/kubeconfig.yaml ~/.kube/k3s-config.yaml
+    export KUBECONFIG=~/.kube/k3s-config.yaml
+    sed -i "s/0.0.0.0/127.0.0.1/g" ~/.kube/k3s-config.yaml
+    
+    echo -e "${GREEN}✓ k3s cluster ready${NC}"
 }
 
 install_argocd() {
