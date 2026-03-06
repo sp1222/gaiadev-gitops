@@ -15,6 +15,13 @@ spec:
       labels:
         app: beszel
     spec:
+      initContainers:
+      - name: init-data-dir
+        image: busybox:latest
+        command: ['sh', '-c', 'mkdir -p /app/data && chmod 755 /app/data']
+        volumeMounts:
+        - name: data
+          mountPath: /app/data
       containers:
       - name: beszel
         image: {{ .Values.images.beszel.repository }}:{{ .Values.images.beszel.tag }}
@@ -23,7 +30,7 @@ spec:
           name: http
         volumeMounts:
         - name: data
-          mountPath: /beszel/data
+          mountPath: /app/data
         resources:
           requests:
             cpu: 100m
