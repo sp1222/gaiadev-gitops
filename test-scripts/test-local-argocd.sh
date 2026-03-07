@@ -14,9 +14,9 @@ echo "======================================"
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-# Check prerequisites
 check_prerequisites() {
     echo -e "\n${YELLOW}Checking prerequisites...${NC}"
     
@@ -39,14 +39,10 @@ check_prerequisites() {
     echo -e "${GREEN}✓ Helm${NC}"
 }
 
-
-
-# Option 2: Full k3s + ArgoCD setup
 setup_kind_cluster() {
     echo -e "\n${YELLOW}Setting up local k3s cluster...${NC}\n"
     
-    # Check if cluster already exists
-    if docker ps | grep -q "k3s"; then
+    if docker ps | grep -q "k3s-test"; then
         echo "k3s container already running"
     else
         echo "Starting k3s in Docker..."
@@ -56,22 +52,32 @@ setup_kind_cluster() {
             -p 443:443 \
             -e K3S_KUBECONFIG_MODE=644 \
             -e K3S_KUBECONFIG_OUTPUT=/output/kubeconfig.yaml \
-            -e GIT_BRANCH="$GIT_BRANCH"
             -v /tmp/k3s:/output \
+            -v /workspace:/workspace \
             --privileged \
             rancher/k3s:latest \
             server --disable=traefik
         
         sleep 10
-        
         echo -e "${GREEN}✓ k3s cluster started${NC}"
     fi
 
-    # Always set up kubeconfig, whether container was new or already running
     mkdir -p ~/.kube
     docker cp k3s-test:/output/kubeconfig.yaml ~/.kube/k3s-config.yaml
+    HOST_IP=$(docker inspect k3s-test --format '{{.NetworkSettings.IPAddress}}')
+    echo "Routing kubectl through k3s container IP: $HOST_IP"
+    sed -i "s/127.0.0.1/$HOST_IP/g" ~/.kube/k3s-config.yaml
     export KUBECONFIG=~/.kube/k3s-config.yaml
-    sed -i "s/0.0.0.0/127.0.0.1/g" ~/.kube/k3s-config.yaml
+
+    echo "Waiting for API server..."
+    for i in $(seq 1 30); do
+        if kubectl cluster-info &>/dev/null; then
+            echo -e "${GREEN}✓ API server is ready${NC}"
+            break
+        fi
+        echo "  attempt $i/30..."
+        sleep 3
+    done
     
     echo -e "${GREEN}✓ k3s cluster ready${NC}"
 }
@@ -81,22 +87,25 @@ install_argocd() {
     
     export KUBECONFIG=~/.kube/k3s-config.yaml
     
-    # Create argocd namespace
     kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
     
-    # Add ArgoCD Helm repo
     helm repo add argocd https://argoproj.github.io/argo-helm
     helm repo update
     
-    # Install ArgoCD
     helm upgrade --install argocd argocd/argo-cd \
         -n argocd \
         --set server.insecure=true \
         --wait \
         --timeout 5m
+
+    # --wait only ensures pods are scheduled, not that controllers are reconciling.
+    # Wait until the application-controller is actually running.
+    echo "Waiting for ArgoCD application-controller..."
+    kubectl rollout status statefulset/argocd-application-controller -n argocd --timeout=5m
     
-    echo -e "${GREEN}✓ ArgoCD installed${NC}"
+    echo -e "${GREEN}✓ ArgoCD installed and ready${NC}"
 }
+
 
 cleanup() {
     echo -e "\n${YELLOW}Cleanup function${NC}"
@@ -119,7 +128,6 @@ discover_services() {
     echo "${services[@]}"
 }
 
-# Update the test_helm_rendering and create_applications functions to use dynamic services
 update_helm_rendering() {
     echo -e "\n${YELLOW}Testing Helm template rendering...${NC}\n"
     
@@ -145,15 +153,12 @@ create_applications() {
     
     export KUBECONFIG=~/.kube/k3s-config.yaml
     
-    # Use the PR/current branch so ArgoCD tests the actual changed versions
     local target_revision="${GIT_BRANCH}"
     if [ -z "$target_revision" ] || [ "$target_revision" = "HEAD" ]; then
         echo -e "${RED}❌ GIT_BRANCH is not set or resolved to HEAD.${NC}"
-        echo -e "${RED}   This would test main instead of the PR branch.${NC}"
-        echo -e "${RED}   Ensure GIT_BRANCH is exported before calling this script.${NC}"
         exit 1
     fi
-    echo -e "${YELLOW}Using targetRevision: $target_revision${NC}"
+    echo -e "${YELLOW}Using local workspace at: /workspace${NC}"
     
     local services=$(discover_services)
     
@@ -166,17 +171,14 @@ metadata:
   namespace: argocd
 spec:
   project: default
-  sources:
-    - repoURL: git@github.com:sp1222/gaiadev-gitops.git
-      path: apps/$service
-      targetRevision: $target_revision
-      helm:
-        valueFiles:
-          - $gitops/management/versions.yaml
-          - values.yaml
-    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
-      targetRevision: $target_revision
-      ref: gitops
+  source:
+    repoURL: /workspace
+    path: apps/$service
+    targetRevision: HEAD
+    helm:
+      valueFiles:
+        - /workspace/management/versions.yaml
+        - values.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: $service
@@ -194,26 +196,62 @@ EOF
 }
 
 verify_manifests() {
-    echo -e "\n${YELLOW}Verifying rendered manifests...${NC}\n"
+    echo -e "\n${YELLOW}Verifying ArgoCD Application sync status...${NC}\n"
     
     export KUBECONFIG=~/.kube/k3s-config.yaml
     
-    # Get the rendered manifests from ArgoCD
-    sleep 5
-    
     local services=$(discover_services)
-    
+    local failed=()
+
     for service in $services; do
         local app="${service}-test"
-        echo -e "${YELLOW}Application: $app${NC}"
-        
-        # Get manifests
-        argocd app manifests "$app" 2>/dev/null || echo "ArgoCD CLI not available, using kubectl..."
-        
-        # Alternatively, show what's deployed
-        kubectl get deployment -A 2>/dev/null | grep "$service" || echo "  (Not yet synced)"
+        echo -e "${YELLOW}Waiting for: $app${NC}"
+
+        local synced=false
+        for i in $(seq 1 40); do
+            # Pull sync and health state directly from the Application resource
+            local sync_status health_status
+            sync_status=$(kubectl get application "$app" -n argocd \
+                -o jsonpath='{.status.sync.status}' 2>/dev/null)
+            health_status=$(kubectl get application "$app" -n argocd \
+                -o jsonpath='{.status.health.status}' 2>/dev/null)
+
+            echo "  attempt $i/40 — sync: ${sync_status:-pending}, health: ${health_status:-pending}"
+
+            if [ "$sync_status" = "Synced" ] && [ "$health_status" = "Healthy" ]; then
+                echo -e "  ${GREEN}✓ $app is Synced and Healthy${NC}\n"
+                synced=true
+                break
+            fi
+
+            # Surface any error message early so you don't wait 40 rounds blind
+            local message
+            message=$(kubectl get application "$app" -n argocd \
+                -o jsonpath='{.status.conditions[0].message}' 2>/dev/null)
+            if [ -n "$message" ]; then
+                echo -e "  ${YELLOW}  condition: $message${NC}"
+            fi
+
+            sleep 5
+        done
+
+        if [ "$synced" = false ]; then
+            echo -e "  ${RED}❌ $app did not reach Synced+Healthy within timeout${NC}"
+            # Dump the full status for debugging
+            kubectl get application "$app" -n argocd -o yaml 2>/dev/null | \
+                grep -A 20 "^status:" || true
+            failed+=("$app")
+        fi
     done
+
+    if [ ${#failed[@]} -gt 0 ]; then
+        echo -e "\n${RED}❌ Failed applications: ${failed[*]}${NC}"
+        exit 1
+    fi
+
+    echo -e "${GREEN}✓ All applications Synced and Healthy${NC}"
 }
+
 
 # Main execution
 main() {
