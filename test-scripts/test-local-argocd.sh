@@ -56,18 +56,13 @@ setup_kind_cluster() {
             -p 443:443 \
             -e K3S_KUBECONFIG_MODE=644 \
             -e K3S_KUBECONFIG_OUTPUT=/output/kubeconfig.yaml \
+            -e GIT_BRANCH="$GIT_BRANCH"
             -v /tmp/k3s:/output \
             --privileged \
             rancher/k3s:latest \
             server --disable=traefik
         
         sleep 10
-        
-        # Get kubeconfig
-        mkdir -p ~/.kube
-        docker cp k3s-test:/output/kubeconfig.yaml ~/.kube/k3s-config.yaml
-        export KUBECONFIG=~/.kube/k3s-config.yaml
-        sed -i "s/0.0.0.0/127.0.0.1/g" ~/.kube/k3s-config.yaml
         
         echo -e "${GREEN}✓ k3s cluster started${NC}"
     fi
@@ -226,18 +221,25 @@ main() {
     
     echo -e "\n${YELLOW}Running all test methods...${NC}"
     
-    # Method 1: Helm Template Rendering
     echo -e "\n${BLUE}════════════════════════════════════════${NC}"
-    echo -e "${BLUE}Method 1: Helm Template Rendering${NC}"
+    echo -e "${BLUE}Test Helm Template Rendering for Apps${NC}"
     echo -e "${BLUE}════════════════════════════════════════${NC}"
     update_helm_rendering
     
-    # Method 2: Full k3s + ArgoCD setup
     echo -e "\n${BLUE}════════════════════════════════════════${NC}"
-    echo -e "${BLUE}Method 2: Full k3s + ArgoCD Setup${NC}"
+    echo -e "${BLUE}Setup ArgoCD${NC}"
     echo -e "${BLUE}════════════════════════════════════════${NC}"
     setup_kind_cluster
     install_argocd
+    
+    echo -e "\n${BLUE}════════════════════════════════════════${NC}"
+    echo -e "${BLUE}Setup & Test Infrastructure${NC}"
+    echo -e "${BLUE}════════════════════════════════════════${NC}"
+    # TODO: Test creating infrastructure (cert-manager, kube-system, traefik) and verify they sync correctly before creating service apps
+    
+    echo -e "\n${BLUE}════════════════════════════════════════${NC}"
+    echo -e "${BLUE}Setup & Test Services${NC}"
+    echo -e "${BLUE}════════════════════════════════════════${NC}"
     create_applications
     verify_manifests
     cleanup
