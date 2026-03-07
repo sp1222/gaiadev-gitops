@@ -14,39 +14,59 @@ echo "======================================"
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
 NC='\033[0m' # No Color
+
+# How long to wait for ArgoCD apps to reach a terminal state (seconds)
+APP_SYNC_TIMEOUT="${APP_SYNC_TIMEOUT:-180}"
 
 # Check prerequisites
 check_prerequisites() {
     echo -e "\n${YELLOW}Checking prerequisites...${NC}"
-    
-    if ! command -v docker &> /dev/null; then
-        echo -e "${RED}❌ Docker is not installed${NC}"
-        exit 1
-    fi
-    echo -e "${GREEN}✓ Docker${NC}"
-    
-    if ! command -v kubectl &> /dev/null; then
-        echo -e "${RED}❌ kubectl is not installed${NC}"
-        exit 1
-    fi
-    echo -e "${GREEN}✓ kubectl${NC}"
-    
-    if ! command -v helm &> /dev/null; then
-        echo -e "${RED}❌ Helm is not installed${NC}"
-        exit 1
-    fi
-    echo -e "${GREEN}✓ Helm${NC}"
+
+    for cmd in docker kubectl helm; do
+        if ! command -v "$cmd" &> /dev/null; then
+            echo -e "${RED}❌ $cmd is not installed${NC}"
+            exit 1
+        fi
+        echo -e "${GREEN}✓ $cmd${NC}"
+    done
 }
 
+install_argocd_cli() {
+    echo -e "\n${YELLOW}Installing ArgoCD CLI...${NC}"
 
+    if command -v argocd &> /dev/null; then
+        echo -e "${GREEN}✓ argocd CLI already present${NC}"
+        return
+    fi
 
-# Option 2: Full k3s + ArgoCD setup
+    # Pull the version that matches what we're installing via Helm so the CLI
+    # and server speak the same API version.
+    local version
+    version=$(helm show chart argocd/argo-cd 2>/dev/null | grep '^appVersion:' | awk '{print $2}')
+    version="${version:-latest}"
+
+    local os
+    os=$(uname -s | tr '[:upper:]' '[:lower:]')
+    local arch
+    arch=$(uname -m)
+    [ "$arch" = "x86_64" ] && arch="amd64"
+
+    local url="https://github.com/argoproj/argo-cd/releases/${version}/download/argocd-${os}-${arch}"
+    [ "$version" = "latest" ] && url="https://github.com/argoproj/argo-cd/releases/latest/download/argocd-${os}-${arch}"
+
+    curl -sSL "$url" -o /usr/local/bin/argocd
+    chmod +x /usr/local/bin/argocd
+
+    echo -e "${GREEN}✓ argocd CLI installed (${version})${NC}"
+}
+
+# Full k3s + ArgoCD setup
 setup_kind_cluster() {
     echo -e "\n${YELLOW}Setting up local k3s cluster...${NC}\n"
-    
-    # Check if cluster already exists
-    if docker ps | grep -q "k3s"; then
+
+    if docker ps | grep -q "k3s-test"; then
         echo "k3s container already running"
     else
         echo "Starting k3s in Docker..."
@@ -56,130 +76,175 @@ setup_kind_cluster() {
             -p 443:443 \
             -e K3S_KUBECONFIG_MODE=644 \
             -e K3S_KUBECONFIG_OUTPUT=/output/kubeconfig.yaml \
-            -e GIT_BRANCH="$GIT_BRANCH" \
             -v /tmp/k3s:/output \
             --privileged \
             rancher/k3s:latest \
             server --disable=traefik
-        
-        sleep 10
-        
+
+        echo -n "Waiting for k3s to write kubeconfig"
+        local waited=0
+        until docker exec k3s-test test -f /output/kubeconfig.yaml 2>/dev/null; do
+            sleep 2
+            waited=$((waited + 2))
+            echo -n "."
+            if [ "$waited" -ge 60 ]; then
+                echo -e "\n${RED}❌ Timed out waiting for k3s kubeconfig${NC}"
+                exit 1
+            fi
+        done
+        echo ""
+
         echo -e "${GREEN}✓ k3s cluster started${NC}"
     fi
 
-    # Always set up kubeconfig, whether container was new or already running
     mkdir -p ~/.kube
     docker cp k3s-test:/output/kubeconfig.yaml ~/.kube/k3s-config.yaml
     export KUBECONFIG=~/.kube/k3s-config.yaml
     sed -i "s/0.0.0.0/127.0.0.1/g" ~/.kube/k3s-config.yaml
-    
+
+    echo -n "Waiting for kube-apiserver to be ready"
+    local waited=0
+    until kubectl cluster-info &>/dev/null; do
+        sleep 2
+        waited=$((waited + 2))
+        echo -n "."
+        if [ "$waited" -ge 60 ]; then
+            echo -e "\n${RED}❌ Timed out waiting for kube-apiserver${NC}"
+            exit 1
+        fi
+    done
+    echo ""
+
     echo -e "${GREEN}✓ k3s cluster ready${NC}"
 }
 
 install_argocd() {
     echo -e "\n${YELLOW}Installing ArgoCD...${NC}\n"
-    
+
     export KUBECONFIG=~/.kube/k3s-config.yaml
-    
-    # Create argocd namespace
+
     kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
-    
-    # Add ArgoCD Helm repo
+
     helm repo add argocd https://argoproj.github.io/argo-helm
     helm repo update
-    
-    # Install ArgoCD
+
     helm upgrade --install argocd argocd/argo-cd \
         -n argocd \
         --set server.insecure=true \
         --wait \
         --timeout 5m
-    
-    echo -e "${GREEN}✓ ArgoCD installed${NC}"
+
+    # Log in to the local ArgoCD server so the CLI works without extra flags.
+    # The initial admin password is stored in a secret by ArgoCD.
+    local password
+    password=$(kubectl -n argocd get secret argocd-initial-admin-secret \
+        -o jsonpath="{.data.password}" | base64 -d)
+
+    argocd login 127.0.0.1 \
+        --username admin \
+        --password "$password" \
+        --plaintext \
+        --insecure
+
+    echo -e "${GREEN}✓ ArgoCD installed and CLI logged in${NC}"
 }
 
-cleanup() {
-    echo -e "\n${YELLOW}Cleanup function${NC}"
-    echo "To stop the k3s cluster: docker stop k3s-test && docker rm k3s-test"
-    echo "To remove kubeconfig: rm ~/.kube/k3s-config.yaml"
-}
-
-# Discover services dynamically
+# Discover Helm chart directories under apps/
 discover_services() {
     local services=()
+    local skip=("cert-manager" "kube-system" "traefik" "variables")
+
     for dir in apps/*/; do
         if [ -f "${dir}Chart.yaml" ]; then
-            local service=$(basename "$dir")
-            # Skip cert-manager and other non-deployable charts
-            if [ "$service" != "cert-manager" ] && [ "$service" != "kube-system" ] && [ "$service" != "traefik" ] && [ "$service" != "variables" ]; then
-                services+=("$service")
-            fi
+            local service
+            service=$(basename "$dir")
+            local skip_it=false
+            for s in "${skip[@]}"; do
+                [ "$service" = "$s" ] && skip_it=true && break
+            done
+            $skip_it || services+=("$service")
         fi
     done
+
     echo "${services[@]}"
 }
 
-# Update the test_helm_rendering and create_applications functions to use dynamic services
-update_helm_rendering() {
+test_helm_rendering() {
     echo -e "\n${YELLOW}Testing Helm template rendering...${NC}\n"
-    
-    local services=$(discover_services)
-    
-    for service in $services; do
+
+    local failed=0
+    local services
+    read -ra services <<< "$(discover_services)"
+
+    for service in "${services[@]}"; do
         echo -e "${YELLOW}Testing: $service${NC}"
-        helm template "$service" "apps/$service" \
-            --values management/versions.yaml \
-            --values "apps/${service}/values.yaml" \
-            > "/tmp/${service}-rendered.yaml"
-        
-        # Extract image references
-        images=$(grep -o "image: [^ ]*" "/tmp/${service}-rendered.yaml" | sort -u)
+
+        local out="/tmp/${service}-rendered.yaml"
+
+        if ! helm template "$service" "apps/$service" \
+                --values management/versions.yaml \
+                --values "apps/${service}/values.yaml" \
+                > "$out" 2>&1; then
+            echo -e "  ${RED}❌ helm template failed for $service${NC}"
+            cat "$out"
+            failed=1
+            continue
+        fi
+
+        local images
+        images=$(grep -o "image: [^ ]*" "$out" | sort -u)
         echo -e "  ${GREEN}Images:${NC}"
         echo "$images" | sed 's/^/    /'
         echo ""
     done
+
+    if [ "$failed" -ne 0 ]; then
+        echo -e "${RED}❌ One or more Helm renders failed — aborting${NC}"
+        exit 1
+    fi
+
+    echo -e "${GREEN}✓ All Helm renders succeeded${NC}"
 }
 
 create_applications() {
     echo -e "\n${YELLOW}Creating ArgoCD Applications...${NC}\n"
-    
+
     export KUBECONFIG=~/.kube/k3s-config.yaml
-    
-    # Use the PR/current branch so ArgoCD tests the actual changed versions
+
     local target_revision="${GIT_BRANCH}"
     if [ -z "$target_revision" ] || [ "$target_revision" = "HEAD" ]; then
         echo -e "${RED}❌ GIT_BRANCH is not set or resolved to HEAD.${NC}"
-        echo -e "${RED}   This would test main instead of the PR branch.${NC}"
         echo -e "${RED}   Ensure GIT_BRANCH is exported before calling this script.${NC}"
         exit 1
     fi
     echo -e "${YELLOW}Using targetRevision: $target_revision${NC}"
-    
-    local services=$(discover_services)
-    
-    for service in $services; do
-        cat <<EOF | kubectl apply -f -
+
+    local services
+    read -ra services <<< "$(discover_services)"
+
+    for service in "${services[@]}"; do
+        kubectl apply -f - <<EOF
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: $service-test
+  name: ${service}-test
   namespace: argocd
 spec:
   project: default
   sources:
     - repoURL: git@github.com:sp1222/gaiadev-gitops.git
-      path: apps/$service
-      targetRevision: $target_revision
+      path: apps/${service}
+      targetRevision: ${target_revision}
       helm:
         valueFiles:
-          - $gitops/management/versions.yaml
+          - \$gitops/management/versions.yaml
           - values.yaml
-    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
-      targetRevision: $target_revision
+    - repoURL: git@github.com:sp1222/gaiadev-gitops.git
+      targetRevision: ${target_revision}
       ref: gitops
   destination:
     server: https://kubernetes.default.svc
-    namespace: $service
+    namespace: ${service}
   syncPolicy:
     automated:
       prune: false
@@ -187,63 +252,136 @@ spec:
     syncOptions:
       - CreateNamespace=true
 EOF
-        echo "Created Application: $service-test"
+        echo "Created Application: ${service}-test"
     done
-    
+
     echo -e "${GREEN}✓ Applications created${NC}"
 }
 
+# Wait for every ArgoCD Application to leave the "Unknown" / "Progressing" sync
+# state, then assert that none ended up in an error state.
+#
+# Terminal sync statuses : Synced | OutOfSync (not an error by itself)
+# Terminal health statuses: Healthy | Degraded | Missing
+#
+# We fail the build if:
+#   - sync status  == Unknown  (ArgoCD couldn't even reach the repo/render)
+#   - health status == Degraded | Missing
+#   - we time out before reaching a terminal state
 verify_manifests() {
-    echo -e "\n${YELLOW}Verifying rendered manifests...${NC}\n"
-    
+    echo -e "\n${YELLOW}Verifying ArgoCD Application states...${NC}\n"
+
     export KUBECONFIG=~/.kube/k3s-config.yaml
-    
-    # Get the rendered manifests from ArgoCD
-    sleep 5
-    
-    local services=$(discover_services)
-    
-    for service in $services; do
+
+    local services
+    read -ra services <<< "$(discover_services)"
+
+    local overall_failed=0
+
+    for service in "${services[@]}"; do
         local app="${service}-test"
-        echo -e "${YELLOW}Application: $app${NC}"
-        
-        # Get manifests
-        argocd app manifests "$app" 2>/dev/null || echo "ArgoCD CLI not available, using kubectl..."
-        
-        # Alternatively, show what's deployed
-        kubectl get deployment -A 2>/dev/null | grep "$service" || echo "  (Not yet synced)"
+        echo -e "${YELLOW}Waiting for: $app${NC}"
+
+        local waited=0
+        local sync_status=""
+        local health_status=""
+
+        # Poll until the app leaves transitional states or we time out
+        while true; do
+            sync_status=$(argocd app get "$app" \
+                --output json 2>/dev/null \
+                | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['status']['sync']['status'])" \
+                2>/dev/null || echo "Unknown")
+
+            health_status=$(argocd app get "$app" \
+                --output json 2>/dev/null \
+                | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['status']['health']['status'])" \
+                2>/dev/null || echo "Unknown")
+
+            # Leave the loop once we're out of transitional states
+            if [[ "$sync_status" != "Unknown" && "$health_status" != "Progressing" ]]; then
+                break
+            fi
+
+            if [ "$waited" -ge "$APP_SYNC_TIMEOUT" ]; then
+                echo -e "  ${RED}❌ Timed out after ${APP_SYNC_TIMEOUT}s — sync: $sync_status  health: $health_status${NC}"
+                overall_failed=1
+                break
+            fi
+
+            sleep 5
+            waited=$((waited + 5))
+            echo -n "  [$waited/${APP_SYNC_TIMEOUT}s] sync=$sync_status health=$health_status"$'\r'
+        done
+
+        echo ""  # newline after the progress line
+
+        # --- Assert on terminal state ---
+        local app_failed=0
+
+        if [ "$sync_status" = "Unknown" ]; then
+            echo -e "  ${RED}❌ Sync status is Unknown — ArgoCD could not render or reach the manifests${NC}"
+            app_failed=1
+        fi
+
+        if [[ "$health_status" = "Degraded" || "$health_status" = "Missing" ]]; then
+            echo -e "  ${RED}❌ Health status is $health_status${NC}"
+            app_failed=1
+        fi
+
+        if [ "$app_failed" -eq 0 ]; then
+            echo -e "  ${GREEN}✓ $app — sync: $sync_status  health: $health_status${NC}"
+        else
+            # Dump ArgoCD conditions to help debug failures in CI
+            echo -e "  ${YELLOW}--- ArgoCD conditions for $app ---${NC}"
+            argocd app get "$app" 2>/dev/null || kubectl describe application "$app" -n argocd 2>/dev/null || true
+            overall_failed=1
+        fi
     done
+
+    if [ "$overall_failed" -ne 0 ]; then
+        echo -e "\n${RED}❌ One or more applications failed verification${NC}"
+        exit 1
+    fi
+
+    echo -e "\n${GREEN}✓ All applications verified${NC}"
+}
+
+cleanup() {
+    echo -e "\n${YELLOW}Cleanup reminders:${NC}"
+    echo "  docker stop k3s-test && docker rm k3s-test"
+    echo "  rm -f ~/.kube/k3s-config.yaml"
 }
 
 # Main execution
 main() {
     check_prerequisites
-    
-    echo -e "\n${YELLOW}Running all test methods...${NC}"
-    
+
     echo -e "\n${BLUE}════════════════════════════════════════${NC}"
     echo -e "${BLUE}Test Helm Template Rendering for Apps${NC}"
     echo -e "${BLUE}════════════════════════════════════════${NC}"
-    update_helm_rendering
-    
+    test_helm_rendering
+
     echo -e "\n${BLUE}════════════════════════════════════════${NC}"
     echo -e "${BLUE}Setup ArgoCD${NC}"
     echo -e "${BLUE}════════════════════════════════════════${NC}"
     setup_kind_cluster
+    install_argocd_cli
     install_argocd
-    
+
     echo -e "\n${BLUE}════════════════════════════════════════${NC}"
     echo -e "${BLUE}Setup & Test Infrastructure${NC}"
     echo -e "${BLUE}════════════════════════════════════════${NC}"
-    # TODO: Test creating infrastructure (cert-manager, kube-system, traefik) and verify they sync correctly before creating service apps
-    
+    # TODO: Test creating infrastructure (cert-manager, kube-system, traefik)
+    # and verify they sync correctly before creating service apps.
+
     echo -e "\n${BLUE}════════════════════════════════════════${NC}"
     echo -e "${BLUE}Setup & Test Services${NC}"
     echo -e "${BLUE}════════════════════════════════════════${NC}"
     create_applications
     verify_manifests
+
     cleanup
-    
     echo -e "\n${GREEN}Testing complete!${NC}"
 }
 
