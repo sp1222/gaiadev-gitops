@@ -25,6 +25,8 @@ jobs:
         uses: azure/setup-kubectl@v3
       
       - name: Run ArgoCD integration test
+        env:
+          GIT_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           chmod +x ./test-scripts/test-local-argocd.sh
           ./test-scripts/test-local-argocd.sh
