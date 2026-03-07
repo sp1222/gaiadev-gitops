@@ -99,6 +99,7 @@ setup_kind_cluster() {
 
     mkdir -p ~/.kube
     docker cp k3s-test:/output/kubeconfig.yaml ~/.kube/k3s-config.yaml
+    chmod 600 ~/.kube/k3s-config.yaml
     export KUBECONFIG=~/.kube/k3s-config.yaml
     sed -i "s/0.0.0.0/127.0.0.1/g" ~/.kube/k3s-config.yaml
 
@@ -134,13 +135,34 @@ install_argocd() {
         --wait \
         --timeout 5m
 
+    # --wait ensures pods are Running, but the argocd-server gRPC/HTTP listener
+    # can still be a few seconds behind the readiness probe passing.
+    # Port-forward so the CLI reaches it at a stable local address, then poll
+    # /healthz until it returns 200 before attempting login.
+    kubectl port-forward svc/argocd-server -n argocd 8080:80 &>/dev/null &
+    local pf_pid=$!
+
+    echo -n "Waiting for argocd-server API to be ready"
+    local waited=0
+    until curl -sf http://127.0.0.1:8080/healthz &>/dev/null; do
+        sleep 2
+        waited=$((waited + 2))
+        echo -n "."
+        if [ "$waited" -ge 60 ]; then
+            echo -e "\n${RED}❌ Timed out waiting for argocd-server /healthz${NC}"
+            kill "$pf_pid" 2>/dev/null || true
+            exit 1
+        fi
+    done
+    echo ""
+
     # Log in to the local ArgoCD server so the CLI works without extra flags.
     # The initial admin password is stored in a secret by ArgoCD.
     local password
     password=$(kubectl -n argocd get secret argocd-initial-admin-secret \
         -o jsonpath="{.data.password}" | base64 -d)
 
-    argocd login 127.0.0.1 \
+    argocd login 127.0.0.1:8080 \
         --username admin \
         --password "$password" \
         --plaintext \
