@@ -103,10 +103,6 @@ install_argocd() {
     echo -e "${GREEN}✓ ArgoCD installed${NC}"
 }
 
-
-
-
-
 cleanup() {
     echo -e "\n${YELLOW}Cleanup function${NC}"
     echo "To stop the k3s cluster: docker stop k3s-test && docker rm k3s-test"
@@ -116,7 +112,7 @@ cleanup() {
 # Discover services dynamically
 discover_services() {
     local services=()
-    for dir in infrastructure/*/; do
+    for dir in apps/*/; do
         if [ -f "${dir}Chart.yaml" ]; then
             local service=$(basename "$dir")
             # Skip cert-manager and other non-deployable charts
@@ -136,9 +132,9 @@ update_helm_rendering() {
     
     for service in $services; do
         echo -e "${YELLOW}Testing: $service${NC}"
-        helm template "$service" "infrastructure/$service" \
-            --values infrastructure/variables/versions-values.yaml \
-            --values "infrastructure/variables/${service}-values.yaml" \
+        helm template "$service" "apps/$service" \
+            --values management/versions.yaml \
+            --values "apps/${service}/values.yaml" \
             > "/tmp/${service}-rendered.yaml"
         
         # Extract image references
@@ -149,10 +145,20 @@ update_helm_rendering() {
     done
 }
 
-update_create_applications() {
+create_applications() {
     echo -e "\n${YELLOW}Creating ArgoCD Applications...${NC}\n"
     
     export KUBECONFIG=~/.kube/k3s-config.yaml
+    
+    # Use the PR/current branch so ArgoCD tests the actual changed versions
+    local target_revision="${GIT_BRANCH}"
+    if [ -z "$target_revision" ] || [ "$target_revision" = "HEAD" ]; then
+        echo -e "${RED}❌ GIT_BRANCH is not set or resolved to HEAD.${NC}"
+        echo -e "${RED}   This would test main instead of the PR branch.${NC}"
+        echo -e "${RED}   Ensure GIT_BRANCH is exported before calling this script.${NC}"
+        exit 1
+    fi
+    echo -e "${YELLOW}Using targetRevision: $target_revision${NC}"
     
     local services=$(discover_services)
     
@@ -167,12 +173,15 @@ spec:
   project: default
   sources:
     - repoURL: git@github.com:sp1222/gaiadev-gitops.git
-      path: infrastructure/$service
-      targetRevision: HEAD
+      path: apps/$service
+      targetRevision: $target_revision
       helm:
         valueFiles:
-          - ../variables/versions-values.yaml
-          - ../variables/${service}-values.yaml
+          - $gitops/management/versions.yaml
+          - values.yaml
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      targetRevision: $target_revision
+      ref: gitops
   destination:
     server: https://kubernetes.default.svc
     namespace: $service
@@ -189,7 +198,7 @@ EOF
     echo -e "${GREEN}✓ Applications created${NC}"
 }
 
-update_verify_manifests() {
+verify_manifests() {
     echo -e "\n${YELLOW}Verifying rendered manifests...${NC}\n"
     
     export KUBECONFIG=~/.kube/k3s-config.yaml
@@ -229,8 +238,8 @@ main() {
     echo -e "${BLUE}════════════════════════════════════════${NC}"
     setup_kind_cluster
     install_argocd
-    update_create_applications
-    update_verify_manifests
+    create_applications
+    verify_manifests
     cleanup
     
     echo -e "\n${GREEN}Testing complete!${NC}"
