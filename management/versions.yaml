@@ -6,7 +6,7 @@
 images:
   busybox:
     repository: busybox
-    tag: "1.36.1-glibc"
+    tag: "1.37.0-glibc"
 
   gotifyServer:
     repository: gotify/server
