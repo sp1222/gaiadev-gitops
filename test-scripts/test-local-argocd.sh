@@ -56,7 +56,7 @@ setup_kind_cluster() {
             -p 443:443 \
             -e K3S_KUBECONFIG_MODE=644 \
             -e K3S_KUBECONFIG_OUTPUT=/output/kubeconfig.yaml \
-            -e GIT_BRANCH="$GIT_BRANCH"
+            -e GIT_BRANCH="$GIT_BRANCH" \
             -v /tmp/k3s:/output \
             --privileged \
             rancher/k3s:latest \

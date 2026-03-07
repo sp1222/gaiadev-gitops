@@ -24,7 +24,6 @@ test-argocd: build
 		-v $$(pwd):/workspace \
 		-v /var/run/docker.sock:/var/run/docker.sock \
 		-e DOCKER_HOST=unix:///var/run/docker.sock \
-		-e GIT_BRANCH=$$GIT_BRANCH \
 		gaiadev-gitops:latest \
 		bash -c "cd /workspace && ./test-scripts/test-local-argocd.sh"
 
@@ -33,15 +32,11 @@ test-all: build
 	docker run --rm -v $$(pwd):/workspace gaiadev-gitops:latest \
 		bash -c "cd /workspace && ./test-scripts/test-helm-local.sh"
 	@echo ""
-	ifndef GIT_BRANCH
-		$(error GIT_BRANCH is not set. Usage: make test-all GIT_BRANCH=branch_name)
-	endif
 	@echo "Running ArgoCD test..."
 	docker run --rm -it \
 		-v $$(pwd):/workspace \
 		-v /var/run/docker.sock:/var/run/docker.sock \
 		-e DOCKER_HOST=unix:///var/run/docker.sock \
-		-e GIT_BRANCH=$$GIT_BRANCH \
 		gaiadev-gitops:latest \
 		bash -c "cd /workspace && ./test-scripts/test-local-argocd.sh"
 
