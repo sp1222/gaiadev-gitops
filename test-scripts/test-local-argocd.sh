@@ -137,19 +137,58 @@ install_argocd() {
 
     # --wait ensures pods are Running, but the argocd-server gRPC/HTTP listener
     # can still be a few seconds behind the readiness probe passing.
-    # Port-forward so the CLI reaches it at a stable local address, then poll
-    # /healthz until it returns 200 before attempting login.
-    kubectl port-forward svc/argocd-server -n argocd 8080:80 &>/dev/null &
+    # Port-forward to a stable local address; log to a file so we can diagnose
+    # failures and detect when the tunnel is actually bound.
+    local pf_log="/tmp/argocd-port-forward.log"
+    kubectl port-forward svc/argocd-server -n argocd 8080:80 >"$pf_log" 2>&1 &
     local pf_pid=$!
 
-    echo -n "Waiting for argocd-server API to be ready"
+    # Step 1: wait for kubectl to confirm the tunnel is bound.
+    # kubectl prints "Forwarding from 127.0.0.1:8080 -> ..." once it's ready.
+    echo -n "Waiting for port-forward to bind"
     local waited=0
+    until grep -q "Forwarding from" "$pf_log" 2>/dev/null; do
+        # Check the background process is still alive — if it died the grep
+        # will never match and we'd spin until timeout.
+        if ! kill -0 "$pf_pid" 2>/dev/null; then
+            echo -e "\n${RED}❌ kubectl port-forward exited unexpectedly${NC}"
+            echo "--- port-forward log ---"
+            cat "$pf_log"
+            echo "--- argocd-server pod status ---"
+            kubectl get pods -n argocd -l app.kubernetes.io/name=argocd-server
+            exit 1
+        fi
+        sleep 1
+        waited=$((waited + 1))
+        echo -n "."
+        if [ "$waited" -ge 30 ]; then
+            echo -e "\n${RED}❌ Timed out waiting for port-forward to bind${NC}"
+            echo "--- port-forward log ---"
+            cat "$pf_log"
+            kill "$pf_pid" 2>/dev/null || true
+            exit 1
+        fi
+    done
+    echo ""
+
+    # Step 2: poll /healthz until the HTTP server is actually serving.
+    echo -n "Waiting for argocd-server /healthz"
+    waited=0
     until curl -sf http://127.0.0.1:8080/healthz &>/dev/null; do
+        if ! kill -0 "$pf_pid" 2>/dev/null; then
+            echo -e "\n${RED}❌ kubectl port-forward died while waiting for /healthz${NC}"
+            cat "$pf_log"
+            exit 1
+        fi
         sleep 2
         waited=$((waited + 2))
         echo -n "."
         if [ "$waited" -ge 60 ]; then
             echo -e "\n${RED}❌ Timed out waiting for argocd-server /healthz${NC}"
+            echo "--- port-forward log ---"
+            cat "$pf_log"
+            echo "--- argocd-server pod logs (last 30 lines) ---"
+            kubectl logs -n argocd -l app.kubernetes.io/name=argocd-server --tail=30 2>/dev/null || true
             kill "$pf_pid" 2>/dev/null || true
             exit 1
         fi
