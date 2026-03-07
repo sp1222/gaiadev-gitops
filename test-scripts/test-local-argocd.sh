@@ -41,7 +41,13 @@ check_prerequisites() {
 
 setup_kind_cluster() {
     echo -e "\n${YELLOW}Setting up local k3s cluster...${NC}\n"
-    
+
+    if [ -z "$HOST_WORKSPACE" ]; then
+        echo -e "${RED}❌ HOST_WORKSPACE is not set. Cannot mount workspace into k3s.${NC}"
+        exit 1
+    fi
+    echo "Host workspace path: $HOST_WORKSPACE"
+
     if docker ps | grep -q "k3s-test"; then
         echo "k3s container already running"
     else
@@ -53,11 +59,11 @@ setup_kind_cluster() {
             -e K3S_KUBECONFIG_MODE=644 \
             -e K3S_KUBECONFIG_OUTPUT=/output/kubeconfig.yaml \
             -v /tmp/k3s:/output \
-            -v /workspace:/workspace \
+            -v "${HOST_WORKSPACE}":/workspace \
             --privileged \
             rancher/k3s:latest \
             server --disable=traefik
-        
+
         sleep 10
         echo -e "${GREEN}✓ k3s cluster started${NC}"
     fi
@@ -78,7 +84,7 @@ setup_kind_cluster() {
         echo "  attempt $i/30..."
         sleep 3
     done
-    
+
     echo -e "${GREEN}✓ k3s cluster ready${NC}"
 }
 
@@ -98,10 +104,15 @@ install_argocd() {
         --wait \
         --timeout 5m
 
-    # --wait only ensures pods are scheduled, not that controllers are reconciling.
-    # Wait until the application-controller is actually running.
-    echo "Waiting for ArgoCD application-controller..."
-    kubectl rollout status statefulset/argocd-application-controller -n argocd --timeout=5m
+    # Allow file:// repos (disabled by default in ArgoCD)
+    kubectl patch configmap argocd-cm -n argocd --type merge -p \
+        '{"data":{"repositories":"- url: file:///workspace\n  type: git"}}'
+
+    kubectl rollout status statefulset/argocd-application-controller -n argocd --timeout=3m
+    
+    # Restart repo-server to pick up the configmap change
+    kubectl rollout restart deployment/argocd-repo-server -n argocd
+    kubectl rollout status deployment/argocd-repo-server -n argocd --timeout=2m
     
     echo -e "${GREEN}✓ ArgoCD installed and ready${NC}"
 }
@@ -172,7 +183,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: /workspace
+    repoURL:  file:///workspace
     path: apps/$service
     targetRevision: HEAD
     helm:
@@ -206,9 +217,10 @@ verify_manifests() {
     for service in $services; do
         local app="${service}-test"
         echo -e "${YELLOW}Waiting for: $app${NC}"
+        MAX_ATTEMPTS=3
 
         local synced=false
-        for i in $(seq 1 40); do
+        for i in $(seq 1 $MAX_ATTEMPTS); do
             # Pull sync and health state directly from the Application resource
             local sync_status health_status
             sync_status=$(kubectl get application "$app" -n argocd \
@@ -216,7 +228,7 @@ verify_manifests() {
             health_status=$(kubectl get application "$app" -n argocd \
                 -o jsonpath='{.status.health.status}' 2>/dev/null)
 
-            echo "  attempt $i/40 — sync: ${sync_status:-pending}, health: ${health_status:-pending}"
+            echo "  attempt $i/$MAX_ATTEMPTS — sync: ${sync_status:-pending}, health: ${health_status:-pending}"
 
             if [ "$sync_status" = "Synced" ] && [ "$health_status" = "Healthy" ]; then
                 echo -e "  ${GREEN}✓ $app is Synced and Healthy${NC}\n"

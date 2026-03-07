@@ -38,6 +38,7 @@ endif
 		-v /var/run/docker.sock:/var/run/docker.sock \
 		-e DOCKER_HOST=unix:///var/run/docker.sock \
 		-e GIT_BRANCH=$(GIT_BRANCH) \
+		-e HOST_WORKSPACE=$$(pwd) \
 		gaiadev-gitops:latest \
 		bash -c "cd /workspace && ./test-scripts/test-local-argocd.sh"
 	@echo ""
