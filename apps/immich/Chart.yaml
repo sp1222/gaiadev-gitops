@@ -1,0 +1,6 @@
+apiVersion: v2
+name: immich
+description: Helm chart for Immich, a self-hosted photo management application in the gaiadev cluster
+type: application
+version: 1.0.0
+appVersion: "0.5.0"
