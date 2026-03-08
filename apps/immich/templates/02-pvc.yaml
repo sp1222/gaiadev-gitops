@@ -23,6 +23,7 @@ spec:
   resources:
     requests:
       storage: 10Gi
+  storageClassName: local-path
 
 ---
 apiVersion: v1

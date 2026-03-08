@@ -2,22 +2,10 @@
 # This file is referenced by the Immich ArgoCD Application
 # Image versions are centrally managed in versions.yaml (maintained by Renovate)
 
-replicaCount: 1
-
-resources:
-  requests:
-    cpu: 100m
-    memory: 256Mi
-  limits:
-    cpu: 500m
-    memory: 512Mi
-
 persistence:
   enabled: true
-  storage: 10Gi
-  storageClassName: local-path
 
 ingress:
   enabled: true
-  host: beszel.gaiadev
+  host: immich.gaiadev
   issuer: gaiadev-root-issuer

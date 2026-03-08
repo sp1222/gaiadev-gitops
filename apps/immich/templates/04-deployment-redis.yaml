@@ -17,11 +17,13 @@ spec:
     spec:
       containers:
         - name: redis
+        # TODO: extract app version to versions.yaml and reference it here
           image: redis:6.2-alpine
           ports:
             - containerPort: 6379
           volumeMounts:
             - name: redis-data
+            # TODO: validate paths
               mountPath: /data
           resources:
             requests:

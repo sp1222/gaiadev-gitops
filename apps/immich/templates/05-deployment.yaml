@@ -17,6 +17,7 @@ spec:
     spec:
       containers:
         - name: immich-server
+        # TODO: extract app version to versions.yaml and reference it here
           image: ghcr.io/immich-app/immich-server:release
           ports:
             - containerPort: 2283

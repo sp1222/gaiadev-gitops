@@ -17,6 +17,7 @@ spec:
     spec:
       containers:
         - name: postgres
+        # TODO: extract app version to versions.yaml and reference it here
           image: tensorchord/pgvecto-rs:pg14-v0.2.0
           ports:
             - containerPort: 5432
@@ -40,6 +41,7 @@ spec:
               value: "--data-checksums"
           volumeMounts:
             - name: postgres-data
+            # TODO: validate paths
               mountPath: /var/lib/postgresql/data
           resources:
             requests:
