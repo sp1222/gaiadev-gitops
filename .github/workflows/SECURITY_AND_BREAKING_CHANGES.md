@@ -7,15 +7,15 @@ Two new protection mechanisms have been added to catch bugs and security issues 
 ### 1. Image Vulnerability Scanning
 **Workflow:** `.github/workflows/image-security-scan.yml`
 
-Scans all Docker images in `versions-values.yaml` for known security vulnerabilities using Trivy.
+Scans all Docker images in `versions.yaml` for known security vulnerabilities using Trivy.
 
 **When it runs:**
-- On every PR that modifies `versions-values.yaml`
+- On every PR that modifies `versions.yaml`
 - Daily at 2 AM UTC (scheduled scan of all images)
 - Manually via workflow_dispatch
 
 **What it does:**
-- Extracts all Docker images from `versions-values.yaml`
+- Extracts all Docker images from `versions.yaml`
 - Scans each image with Trivy vulnerability scanner
 - Fails if HIGH or CRITICAL vulnerabilities are found
 - Generates a detailed vulnerability report
@@ -129,7 +129,7 @@ In `renovate.json`:
 ## Workflow: How It All Works Together
 
 ```
-Developer Updates versions-values.yaml
+Developer Updates versions.yaml
              ↓
 PR triggers GitHub Actions:
   1. helm-validate.yml (existing)
@@ -308,7 +308,7 @@ Configure GitHub to notify you when:
 ### Security scan stuck/missing
 **Common issues:**
 1. Image registry is down (try again later)
-2. Image doesn't exist (typo in versions-values.yaml)
+2. Image doesn't exist (typo in versions.yaml)
 3. Trivy database needs update (happens automatically)
 
 ---

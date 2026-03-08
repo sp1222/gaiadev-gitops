@@ -1,6 +1,6 @@
 # Gotify Values
 # This file is referenced by the Gotify ArgoCD Application
-# Image versions are centrally managed in versions-values.yaml (maintained by Renovate)
+# Image versions are centrally managed in versions.yaml (maintained by Renovate)
 
 replicaCount: 1
 
