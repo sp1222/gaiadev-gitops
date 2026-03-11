@@ -22,7 +22,7 @@ jobs:
           version: 'latest'
       
       - name: Install kubectl
-        uses: azure/setup-kubectl@v3
+        uses: azure/setup-kubectl@v4
       
       - name: Run ArgoCD integration test
         env:
