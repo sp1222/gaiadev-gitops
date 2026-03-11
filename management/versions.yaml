@@ -14,7 +14,7 @@ images:
 
   uptimeKuma:
     repository: louislam/uptime-kuma
-    tag: "2.2.0"
+    tag: "2.2.1"
 
   beszel:
     repository: henrygd/beszel
