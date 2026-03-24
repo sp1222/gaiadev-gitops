@@ -27,3 +27,7 @@ images:
   bitnamiKubectl:
     repository: bitnami/kubectl
     tag: "latest"
+
+  pithos:
+    repository: registry
+    tag: "2"
