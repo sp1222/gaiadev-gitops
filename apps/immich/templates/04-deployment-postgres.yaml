@@ -17,8 +17,7 @@ spec:
     spec:
       containers:
         - name: postgres
-        # TODO: extract app version to versions.yaml and reference it here
-          image: tensorchord/pgvecto-rs:pg14-v0.2.0
+          image: {{ .Values.images.immichPostgres.repository }}:{{ .Values.images.immichPostgres.tag }}
           ports:
             - containerPort: 5432
           env:
@@ -41,7 +40,6 @@ spec:
               value: "--data-checksums"
           volumeMounts:
             - name: postgres-data
-            # TODO: validate paths
               mountPath: /var/lib/postgresql/data
           resources:
             requests:
@@ -50,6 +48,22 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
+          livenessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - immich
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - immich
+            initialDelaySeconds: 10
+            periodSeconds: 5
       volumes:
         - name: postgres-data
           persistentVolumeClaim:
@@ -61,9 +75,14 @@ kind: Service
 metadata:
   name: immich-postgres
   namespace: immich
-spec:
-  selector:
+  labels:
     app: immich-postgres
+spec:
+  type: ClusterIP
   ports:
     - port: 5432
       targetPort: 5432
+      protocol: TCP
+      name: postgres
+  selector:
+    app: immich-postgres

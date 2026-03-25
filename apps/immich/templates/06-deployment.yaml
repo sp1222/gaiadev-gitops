@@ -15,10 +15,30 @@ spec:
       labels:
         app: immich-server
     spec:
+      initContainers:
+        - name: wait-for-postgres
+          image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z immich-postgres 5432; do
+                echo "Waiting for postgres...";
+                sleep 2;
+              done
+        - name: wait-for-redis
+          image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z immich-redis 6379; do
+                echo "Waiting for redis...";
+                sleep 2;
+              done
       containers:
         - name: immich-server
-        # TODO: extract app version to versions.yaml and reference it here
-          image: ghcr.io/immich-app/immich-server:release
+          image: {{ .Values.images.immichServer.repository }}:{{ .Values.images.immichServer.tag }}
           ports:
             - containerPort: 2283
           envFrom:
@@ -32,7 +52,6 @@ spec:
                   key: DB_PASSWORD
           volumeMounts:
             - name: library
-            # TODO, validate this path is correct
               mountPath: /usr/src/app/upload
           resources:
             requests:
@@ -57,16 +76,3 @@ spec:
         - name: library
           persistentVolumeClaim:
             claimName: immich-library
-
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: immich-server
-  namespace: immich
-spec:
-  selector:
-    app: immich-server
-  ports:
-    - port: 2283
-      targetPort: 2283

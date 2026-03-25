@@ -17,13 +17,11 @@ spec:
     spec:
       containers:
         - name: redis
-        # TODO: extract app version to versions.yaml and reference it here
-          image: redis:6.2-alpine
+          image: {{ .Values.images.immichRedis.repository }}:{{ .Values.images.immichRedis.tag }}
           ports:
             - containerPort: 6379
           volumeMounts:
             - name: redis-data
-            # TODO: validate paths
               mountPath: /data
           resources:
             requests:
@@ -32,6 +30,20 @@ spec:
             limits:
               cpu: 200m
               memory: 128Mi
+          livenessProbe:
+            exec:
+              command:
+                - redis-cli
+                - ping
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            exec:
+              command:
+                - redis-cli
+                - ping
+            initialDelaySeconds: 5
+            periodSeconds: 5
       volumes:
         - name: redis-data
           persistentVolumeClaim:
@@ -43,9 +55,15 @@ kind: Service
 metadata:
   name: immich-redis
   namespace: immich
-spec:
-  selector:
+  labels:
     app: immich-redis
+spec:
+  type: ClusterIP
   ports:
     - port: 6379
       targetPort: 6379
+      protocol: TCP
+      name: redis
+  selector:
+    app: immich-redis
+ 

@@ -7,5 +7,4 @@ persistence:
 
 ingress:
   enabled: true
-  host: immich.gaiadev
   issuer: gaiadev-root-issuer
