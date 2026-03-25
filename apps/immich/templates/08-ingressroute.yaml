@@ -13,5 +13,5 @@ spec:
       kind: Rule
       services:
         - name: immich-server
-          port: 3001
+          port: 80
   tls: {} # Empty brackets tell Traefik to use the default TLSStore certificate
