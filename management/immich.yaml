@@ -12,6 +12,7 @@ spec:
       helm:
         valueFiles:
           - $gitops/management/versions.yaml
+          - values.yaml
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
       targetRevision: HEAD
       ref: gitops
