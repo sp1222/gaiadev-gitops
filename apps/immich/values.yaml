@@ -1,0 +1,6 @@
+# apps/immich/values.yaml
+# Immich-specific configuration values
+
+persistence:
+  enabled: true
+  

@@ -27,3 +27,17 @@ images:
   bitnamiKubectl:
     repository: bitnami/kubectl
     tag: "latest"
+  
+  immichServer:
+    repository: ghcr.io/immich-app/immich-server
+    tag: "v2.6.2"
+ 
+  # database images
+  postgres:
+    repository: tensorchord/pgvecto-rs
+    tag: "pg14-v0.2.0"
+ 
+  redis:
+    repository: redis
+    tag: "6.2-alpine"
+ 

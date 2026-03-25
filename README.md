@@ -61,3 +61,9 @@ New to the TLS setup? Follow these steps:
 4. **Enjoy HTTPS**: Access `https://argocd.gaiadev` without warnings!
 
 For detailed instructions on certificate installation per device, see [TLS_SETUP_GUIDE.md](generated-docs/tls/TLS_SETUP_GUIDE.md).
+
+## Sealed Secrets
+
+use `kubeseal` to encrypt kubernetes secrets.  Get the .pem file from gaiadev.
+
+`kubeseal --cert ../secrets/pub-secret-sealer.pem  < apps/immich/templates/01-secret.yaml > apps/immich/templates/01-sealed-secret.yaml`
