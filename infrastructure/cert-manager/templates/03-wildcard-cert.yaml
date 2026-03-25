@@ -19,6 +19,7 @@ spec:
     - "beszel.gaiadev"
     - "vault.gaiadev"
     - "gotify.gaiadev"
+    - "immich.gaiadev"
   issuerRef:
     name: gaiadev-root-issuer
     kind: ClusterIssuer
