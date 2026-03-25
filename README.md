@@ -65,3 +65,5 @@ For detailed instructions on certificate installation per device, see [TLS_SETUP
 ## Sealed Secrets
 
 use `kubeseal` to encrypt kubernetes secrets.  Get the .pem file from gaiadev.
+
+`kubeseal --cert ../secrets/pub-secret-sealer.pem  < apps/immich/templates/01-secret.yaml > apps/immich/templates/01-sealed-secret.yaml`
