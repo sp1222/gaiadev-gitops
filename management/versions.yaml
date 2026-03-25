@@ -28,16 +28,16 @@ images:
     repository: bitnami/kubectl
     tag: "latest"
   
-  # Immich versions.
   immichServer:
     repository: ghcr.io/immich-app/immich-server
     tag: "v2.6.2"
  
-  immichPostgres:
+  # database images
+  postgres:
     repository: tensorchord/pgvecto-rs
     tag: "pg14-v0.2.0"
  
-  immichRedis:
+  redis:
     repository: redis
     tag: "6.2-alpine"
  

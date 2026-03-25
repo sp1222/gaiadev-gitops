@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: redis
-          image: {{ .Values.images.immichRedis.repository }}:{{ .Values.images.immichRedis.tag }}
+          image: {{ .Values.images.redis.repository }}:{{ .Values.images.redis.tag }}
           ports:
             - containerPort: 6379
           volumeMounts:
