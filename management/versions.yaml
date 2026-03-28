@@ -18,7 +18,7 @@ images:
 
   beszel:
     repository: henrygd/beszel
-    tag: "0.18.4"
+    tag: "0.18.5"
 
   vaultwardenServer:
     repository: vaultwarden/server
