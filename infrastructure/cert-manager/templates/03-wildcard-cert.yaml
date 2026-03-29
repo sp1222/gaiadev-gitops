@@ -20,6 +20,7 @@ spec:
     - "vault.gaiadev"
     - "gotify.gaiadev"
     - "immich.gaiadev"
+    - "home.gaiadev"
   issuerRef:
     name: gaiadev-root-issuer
     kind: ClusterIssuer

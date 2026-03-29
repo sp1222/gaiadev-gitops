@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: homarr-config
+  namespace: homarr
+data:
+  LOG_LEVEL: "info"
+  # Use external Redis rather than the bundled internal one
+  # Recommended approach for k3s deployments
+  REDIS_IS_EXTERNAL: "true"
+  REDIS_HOST: "homarr-redis"
+  REDIS_PORT: "6379"
