@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: redis
-          image: {{ .Values.images.homarrRedis.repository }}:{{ .Values.images.homarrRedis.tag }}
+          image: {{ .Values.images.redis.repository }}:{{ .Values.images.redis.tag }}
           ports:
             - containerPort: 6379
           resources:
