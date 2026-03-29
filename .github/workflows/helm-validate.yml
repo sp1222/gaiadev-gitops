@@ -39,8 +39,7 @@ jobs:
         run: |
           echo "Validating versions.yaml structure..."
           helm template test apps/gotify \
-            --values management/versions.yaml \
-            --values apps/gotify/values.yaml > /dev/null || {
+            --values management/versions.yaml > /dev/null || {
             echo "❌ ERROR: versions.yaml has syntax issues"
             #exit 1
           }

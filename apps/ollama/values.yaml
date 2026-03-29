@@ -1,6 +1,0 @@
-# redundant and will be removed later.
-
-images:
-  ollamaRocm:
-    repository: ghcr.io/sp1222/ollama-rocm-gfx-1010
-    tag: "ollama-0.18.2"

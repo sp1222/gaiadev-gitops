@@ -5,13 +5,13 @@ Your image version management system with GitHub Actions protection is now fully
 ## 📋 What's Been Implemented
 
 ### 1. **Centralized Version Management**
-- ✅ `infrastructure/variables/versions-values.yaml` - Single source of truth for all image versions
+- ✅ `infrastructure/variables/versions.yaml` - Single source of truth for all image versions
 - ✅ All Helm deployment templates updated to reference `{{ .Values.images.* }}`
 - ✅ All ArgoCD Applications configured to merge both version and app-specific values
 - ✅ Zero duplication - each version defined once
 
 ### 2. **Renovate Automation**
-- ✅ `renovate.json` configured to monitor `infrastructure/variables/versions-values.yaml`
+- ✅ `renovate.json` configured to monitor `infrastructure/variables/versions.yaml`
 - ✅ Automatic Docker image version detection and update PRs
 - ✅ Auto-merge enabled for minor/patch updates
 - ✅ Security vulnerability scanning enabled
@@ -66,7 +66,7 @@ Version Update Flow:
 1. New image version released (e.g., gotify 2.9.2)
    ↓
 2. Renovate detects update, creates PR updating 
-   infrastructure/variables/versions-values.yaml
+   infrastructure/variables/versions.yaml
    ↓
 3. GitHub Actions runs helm-validate.yml:
    ✓ Validates templates render correctly
@@ -89,14 +89,13 @@ Version Update Flow:
 └── README.md                  ← Workflow documentation
 
 infrastructure/variables/
-├── versions-values.yaml       ← Single version source (maintained by Renovate)
-└── *-values.yaml              ← App-specific config (no image versions)
+├── versions.yaml             ← Single version source (maintained by Renovate)
 
 management/
 ├── *.yaml                     ← ArgoCD Apps (reference both value files)
 
-infrastructure/*/templates/
-├── *.yaml                     ← Deployment templates (use {{ .Values.images.* }})
+apps/*/templates/
+├── *.yaml                     ← Deployment templates
 
 test-scripts/
 ├── test-helm-local.sh         ← Local testing script
@@ -134,7 +133,7 @@ $ ./test-scripts/test-helm-local.sh
 
 | File | Purpose |
 |------|---------|
-| `infrastructure/variables/versions-values.yaml` | Central image version store |
+| `infrastructure/variables/versions.yaml` | Central image version store |
 | `.github/workflows/helm-validate.yml` | CI/CD protection |
 | `renovate.json` | Renovate automation config |
 | `management/*.yaml` | ArgoCD Applications |
