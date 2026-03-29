@@ -9,8 +9,12 @@ spec:
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
       targetRevision: HEAD
       path: infrastructure/kube-system
-      directory:
-        recurse: true
+      helm:
+        valueFiles:
+          - $gitops/management/versions.yaml
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      targetRevision: HEAD
+      ref: gitops
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: kube-system
