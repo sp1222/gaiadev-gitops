@@ -23,21 +23,26 @@ images:
   vaultwardenServer:
     repository: vaultwarden/server
     tag: "1.35.4"
-
-  bitnamiKubectl:
-    repository: bitnami/kubectl
-    tag: "latest"
   
   immichServer:
     repository: ghcr.io/immich-app/immich-server
     tag: "v2.6.2"
+
+  ollamaRocm:
+    repository: ghcr.io/sp1222/ollama-rocm-gfx-1010
+    tag: "ollama-0.18.2"
  
-  # database images
+  # database images to use across applicable services
   postgres:
     repository: tensorchord/pgvecto-rs
     tag: "pg14-v0.2.0"
  
   redis:
     repository: redis
-    tag: "6.2-alpine"
+    tag: "8.6-alpine"
+
+  # kubectl image to use across applicable services
+  bitnamiKubectl:
+    repository: bitnami/kubectl
+    tag: "latest"
  
