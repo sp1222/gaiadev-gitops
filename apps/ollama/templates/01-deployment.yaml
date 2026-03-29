@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama
+  namespace: ollama
+  labels:
+    app: ollama
+spec:
+  replicas: 1
+  progressDeadlineSeconds: 600
+  selector:
+    matchLabels:
+      app: ollama
+  template:
+    metadata:
+      labels:
+        app: ollama
+    spec:
+      nodeSelector:
+        gpu-model: rx5700xt
+      containers:
+      - name: ollama
+        image: {{ .Values.images.ollamaRocm.repository }}:{{ .Values.images.ollamaRocm.tag }}
+        ports:
+        - containerPort: 11434
+          name: http
+        volumeMounts:
+        - name: ollama-models
+          mountPath: /root/.ollama
+        - name: ollama-cache
+          mountPath: /root/.cache
+        resources:
+          requests:
+            cpu: 500m
+            memory: 2Gi
+            amd.com/gpu: 1
+          limits:
+            cpu: 4000m
+            memory: 24Gi
+            amd.com/gpu: 1
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 11434
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          failureThreshold: 5
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 11434
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          failureThreshold: 3
+      volumes:
+      - name: ollama-models
+        hostPath:
+          path: /var/lib/docker/volumes/ollama-models/_data
+          type: Directory
+      - name: ollama-cache
+        hostPath:
+          path: /var/lib/docker/volumes/ollama-rocm-cache/_data
+          type: Directory
+      securityContext:
+        supplementalGroups:
+          - 44    # video group for AMD GPU access
+          - 110   # render group for read/write access to model and cache volumes
