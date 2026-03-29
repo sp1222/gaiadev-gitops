@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ollama
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      path: apps/ollama
+      targetRevision: HEAD
+      helm:
+        valueFiles:
+          - $gitops/management/versions.yaml
+          - values.yaml
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      targetRevision: HEAD
+      ref: gitops
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: ollama
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
