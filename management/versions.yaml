@@ -26,7 +26,7 @@ images:
   
   immichServer:
     repository: ghcr.io/immich-app/immich-server
-    tag: "v2.6.2"
+    tag: "v2.6.3"
 
   ollamaRocm:
     repository: ghcr.io/sp1222/ollama-rocm-gfx-1010
