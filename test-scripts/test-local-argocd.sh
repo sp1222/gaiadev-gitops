@@ -134,7 +134,6 @@ update_helm_rendering() {
         echo -e "${YELLOW}Testing: $service${NC}"
         helm template "$service" "apps/$service" \
             --values management/versions.yaml \
-            --values "apps/${service}/values.yaml" \
             > "/tmp/${service}-rendered.yaml"
         
         # Extract image references
@@ -178,7 +177,6 @@ spec:
       helm:
         valueFiles:
           - $gitops/management/versions.yaml
-          - values.yaml
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
       targetRevision: $target_revision
       ref: gitops

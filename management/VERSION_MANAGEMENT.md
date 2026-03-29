@@ -5,7 +5,7 @@ Complete setup for centralized, automated version management with GitHub Actions
 ## 🎯 Overview
 
 This project implements a **single source of truth** for all Docker image and Helm chart versions with:
-- ✅ Centralized version management (`versions-values.yaml`) 
+- ✅ Centralized version management (`versions.yaml`) 
 - ✅ Automated version updates via Renovate (both containers and charts)
 - ✅ Helm-based template rendering with merged values
 - ✅ GitHub Actions validation before merges
@@ -14,25 +14,13 @@ This project implements a **single source of truth** for all Docker image and He
 ## 📁 Architecture
 
 ```
-infrastructure/variables/
-├── versions-values.yaml          ← SINGLE SOURCE OF TRUTH
-│                                   - All Docker image versions
-│                                   - All Helm chart versions
-│                                   - Maintained by Renovate
-│
-├── gotify-values.yaml            ← App-specific config only
-├── vaultwarden-values.yaml       ← App-specific config only
-├── uptime-kuma-values.yaml       ← App-specific config only
-└── beszel-values.yaml            ← App-specific config only
 
 management/
-├── cert-manager.yaml             ← References versions-values.yaml
-├── gotify.yaml                   ← References both value files
-├── vaultwarden.yaml              ← References both value files
-├── uptime-kuma.yaml              ← References both value files
-└── beszel.yaml                   ← References both value files
+├── versions.yaml                 ← SINGLE SOURCE OF TRUTH
+│                                   - All Docker image versions
+│                                   - Maintained by Renovate
 
-renovate.json                      ← Monitors versions-values.yaml (Docker + Helm)
+renovate.json                     ← Monitors versions.yaml (Docker + Helm)
 
 .github/workflows/
 └── helm-validate.yml             ← CI/CD validation
@@ -41,7 +29,7 @@ renovate.json                      ← Monitors versions-values.yaml (Docker + H
 ## 📦 How It Works
 
 ### 1. **Single Versions File**
-`infrastructure/variables/versions-values.yaml` contains all versions:
+`infrastructure/variables/versions.yaml` contains all versions:
 
 ```yaml
 # Docker container image versions
@@ -67,8 +55,7 @@ spec:
     - path: infrastructure/gotify
       helm:
         valueFiles:
-          - ../variables/versions-values.yaml    # Shared versions
-          - ../variables/gotify-values.yaml      # App-specific config
+          - ../variables/versions.yaml    # Shared versions
 ```
 
 Deployment templates use Helm templating:
@@ -80,17 +67,17 @@ containers:
 ```
 
 ### 3. **Helm Chart Versions**
-Chart versions are stored in the same `versions-values.yaml`:
+Chart versions are stored in the same `versions.yaml`:
 
 ```yaml
 spec:
   sources:
     - repoURL: https://charts.jetstack.io
       chart: cert-manager
-      targetRevision: v1.14.0  # Manual sync with versions-values.yaml
+      targetRevision: v1.14.0  # Manual sync with versions.yaml
 ```
 
-**Note:** The `targetRevision` must be manually kept in sync with the version in `versions-values.yaml`. GitHub Actions validates this on every PR.
+**Note:** The `targetRevision` must be manually kept in sync with the version in `versions.yaml`. GitHub Actions validates this on every PR.
 
 ### 4. **Renovate Automation**
 `renovate.json` monitors both container images and Helm charts:
@@ -99,12 +86,12 @@ spec:
 {
   "customManagers": [
     {
-      "fileMatch": ["^infrastructure/variables/versions-values\\.yaml$"],
+      "fileMatch": ["^infrastructure/variables/versions\\.yaml$"],
       "matchStrings": ["repository:.*tag: \"(?<currentValue>.+?)\""],
       "datasourceTemplate": "docker"
     },
     {
-      "fileMatch": ["^infrastructure/variables/versions-values\\.yaml$"],
+      "fileMatch": ["^infrastructure/variables/versions\\.yaml$"],
       "matchStrings": ["name:.*version: \"(?<currentValue>.+?)\""],
       "datasourceTemplate": "helm"
     }
@@ -113,7 +100,7 @@ spec:
 ```
 
 When updates are available, Renovate:
-1. Creates a PR updating `versions-values.yaml`
+1. Creates a PR updating `versions.yaml`
 2. GitHub Actions validates the changes
 3. For Helm charts, also reminds to sync the `targetRevision` in the Application spec
 4. Once merged, ArgoCD syncs the new versions
@@ -121,7 +108,7 @@ When updates are available, Renovate:
 ### 5. **GitHub Actions Protection**
 The `helm-validate.yml` workflow verifies:
 - ✅ All Helm templates render correctly
-- ✅ All images come from `versions-values.yaml`
+- ✅ All images come from `versions.yaml`
 - ✅ Helm chart versions are in sync between files
 - ✅ No hardcoded `latest` tags
 - ✅ ArgoCD Applications are properly configured
@@ -155,13 +142,13 @@ The `helm-validate.yml` workflow verifies:
 
 ### Container Image Update (Automated)
 1. New image version available → Renovate creates PR
-2. Updates `versions-values.yaml` with new tag
+2. Updates `versions.yaml` with new tag
 3. GitHub Actions validates
 4. PR merged → ArgoCD syncs automatically
 
 ### Helm Chart Update (Semi-Automated)
 1. New chart version available → Renovate creates PR
-2. Updates `versions-values.yaml` with new version
+2. Updates `versions.yaml` with new version
 3. GitHub Actions warns: "Update targetRevision in cert-manager.yaml"
 4. Developer updates `management/cert-manager.yaml` targetRevision manually
 5. PR merged → ArgoCD syncs with new chart version
@@ -170,9 +157,8 @@ The `helm-validate.yml` workflow verifies:
 
 | File | Purpose | Who Updates |
 |------|---------|------------|
-| `infrastructure/variables/versions-values.yaml` | All versions (images + charts) | Renovate (automated) |
-| `infrastructure/variables/APP-values.yaml` | App config | Manual |
-| `infrastructure/APP/templates/*.yaml` | Deployment YAML | Manual |
+| `management/versions.yaml` | All versions (images + charts) | Renovate (automated) |
+| `apps/APP/templates/*.yaml` | Deployment YAML | Manual |
 | `management/cert-manager.yaml` | cert-manager Application | Manual (sync targetRevision) |
 | `management/APP.yaml` | Other Applications | Manual |
 | `renovate.json` | Renovate config | Manual (setup once) |
@@ -183,20 +169,20 @@ GitHub Actions validates:
 - [ ] All Helm templates render without errors
 - [ ] YAML syntax is valid
 - [ ] No hardcoded `latest` tags
-- [ ] cert-manager targetRevision matches versions-values.yaml
+- [ ] cert-manager targetRevision matches versions.yaml
 - [ ] All ArgoCD Applications reference both value files
 - [ ] Renovate is properly configured
 
 ## 🐛 Troubleshooting
 
 ### "Chart version mismatch" error
-Update `management/cert-manager.yaml` targetRevision to match the version in `versions-values.yaml`:
+Update `management/cert-manager.yaml` targetRevision to match the version in `versions.yaml`:
 
 ```yaml
 # In management/cert-manager.yaml
 - repoURL: https://charts.jetstack.io
   chart: cert-manager
-  targetRevision: v1.14.0  # Update this to match versions-values.yaml
+  targetRevision: v1.14.0  # Update this to match versions.yaml
 ```
 
 ### Renovate doesn't update chart versions
@@ -206,7 +192,7 @@ Update `management/cert-manager.yaml` targetRevision to match the version in `ve
 
 ## 🎯 Summary
 
-- **Single file**: `versions-values.yaml` manages all versions
+- **Single file**: `versions.yaml` manages all versions
 - **Automated updates**: Renovate keeps versions current
 - **Validated**: GitHub Actions ensures consistency
 - **Zero duplication**: Each version defined once

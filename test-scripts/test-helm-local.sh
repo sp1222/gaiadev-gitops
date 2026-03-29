@@ -54,7 +54,6 @@ for service in "${SERVICES[@]}"; do
     echo -e "${YELLOW}Rendering Helm templates...${NC}"
     helm template "$service" "apps/$service" \
         --values management/versions.yaml \
-        --values "apps/${service}/values.yaml" \
         > "test-output/${service}-rendered.yaml" 2>&1
     
     echo -e "${GREEN}✓ Templates rendered${NC}\n"
@@ -75,8 +74,7 @@ for service in "${SERVICES[@]}"; do
     # Validate YAML
     echo -e "${YELLOW}Validating YAML syntax...${NC}"
     if helm lint "apps/$service" \
-        --values management/versions.yaml \
-        --values "apps/${service}/values.yaml" &> /dev/null; then
+        --values management/versions.yaml &> /dev/null; then
         echo -e "${GREEN}✓ YAML is valid${NC}\n"
     else
         echo -e "${YELLOW}⚠ Lint warnings (check output above)${NC}\n"
