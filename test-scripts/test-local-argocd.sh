@@ -113,35 +113,31 @@ cleanup() {
     echo "To remove kubeconfig: rm ~/.kube/k3s-config.yaml"
 }
 
-# Discover services dynamically
-discover_services() {
-    local services=()
+# Discover apps dynamically
+discover_apps() {
+    local apps=()
     for dir in apps/*/; do
         if [ -f "${dir}Chart.yaml" ]; then
-            local service=$(basename "$dir")
-            # Skip cert-manager and other non-deployable charts
-            if [ "$service" != "cert-manager" ] && [ "$service" != "kube-system" ] && [ "$service" != "traefik" ] && [ "$service" != "variables" ]; then
-                services+=("$service")
-            fi
+            local app=$(basename "$dir")
+            apps+=("$app")
         fi
     done
-    echo "${services[@]}"
+    echo "${apps[@]}"
 }
 
 update_helm_rendering() {
     echo -e "\n${YELLOW}Testing Helm template rendering...${NC}\n"
     
-    local services=$(discover_services)
+    local apps=$(discover_apps)
     
-    for service in $services; do
-        echo -e "${YELLOW}Testing: $service${NC}"
-        helm template "$service" "apps/$service" \
+    for app in $apps; do
+        echo -e "${YELLOW}Testing: $app${NC}"
+        helm template "$app" "apps/$app" \
             --values management/versions.yaml \
-            --values "apps/${service}/values.yaml" \
-            > "/tmp/${service}-rendered.yaml"
+            > "/tmp/${app}-rendered.yaml"
         
         # Extract image references
-        images=$(grep -o "image: [^ ]*" "/tmp/${service}-rendered.yaml" | sort -u)
+        images=$(grep -o "image: [^ ]*" "/tmp/${app}-rendered.yaml" | sort -u)
         echo -e "  ${GREEN}Images:${NC}"
         echo "$images" | sed 's/^/    /'
         echo ""
@@ -160,20 +156,20 @@ create_applications() {
     fi
     echo -e "${YELLOW}Using local workspace at: /workspace${NC}"
     
-    local services=$(discover_services)
+    local apps=$(discover_apps)
     
-    for service in $services; do
+    for app in $apps; do
         cat <<EOF | kubectl apply -f -
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: $service-test
+  name: $app-test
   namespace: argocd
 spec:
   project: default
   source:
     repoURL: /workspace
-    path: apps/$service
+    path: apps/$app
     targetRevision: HEAD
     helm:
       valueFiles:
@@ -181,7 +177,7 @@ spec:
         - values.yaml
   destination:
     server: https://kubernetes.default.svc
-    namespace: $service
+    namespace: $app
   syncPolicy:
     automated:
       prune: false
@@ -189,7 +185,7 @@ spec:
     syncOptions:
       - CreateNamespace=true
 EOF
-        echo "Created Application: $service-test"
+        echo "Created Application: $app-test"
     done
     
     echo -e "${GREEN}✓ Applications created${NC}"
@@ -200,11 +196,11 @@ verify_manifests() {
     
     export KUBECONFIG=~/.kube/k3s-config.yaml
     
-    local services=$(discover_services)
+    local apps=$(discover_apps)
     local failed=()
 
-    for service in $services; do
-        local app="${service}-test"
+    for app in $apps; do
+        local app="${app}-test"
         echo -e "${YELLOW}Waiting for: $app${NC}"
 
         local synced=false
@@ -273,7 +269,7 @@ main() {
     echo -e "\n${BLUE}════════════════════════════════════════${NC}"
     echo -e "${BLUE}Setup & Test Infrastructure${NC}"
     echo -e "${BLUE}════════════════════════════════════════${NC}"
-    # TODO: Test creating infrastructure (cert-manager, kube-system, traefik) and verify they sync correctly before creating service apps
+    # TODO: Test creating infrastructure (cert-manager, kube-system, traefik) and verify they sync correctly before creating app apps
     
     echo -e "\n${BLUE}════════════════════════════════════════${NC}"
     echo -e "${BLUE}Setup & Test Services${NC}"
