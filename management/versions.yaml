@@ -31,7 +31,11 @@ images:
   ollamaRocm:
     repository: ghcr.io/sp1222/ollama-rocm-gfx-1010
     tag: "ollama-0.18.2"
- 
+
+  homarr:
+    repository: ghcr.io/homarr-labs/homarr
+    tag: "v1.57.1"
+
   # database images to use across applicable services
   postgres:
     repository: tensorchord/pgvecto-rs
