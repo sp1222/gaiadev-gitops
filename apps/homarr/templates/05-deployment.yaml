@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homarr
+  namespace: homarr
+  labels:
+    app: homarr
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: homarr
+  template:
+    metadata:
+      labels:
+        app: homarr
+    spec:
+      initContainers:
+        - name: wait-for-redis
+          image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z homarr-redis 6379; do
+                echo "Waiting for redis...";
+                sleep 2;
+              done
+      containers:
+        - name: homarr
+          image: {{ .Values.images.homarr.repository }}:{{ .Values.images.homarr.tag }}
+          ports:
+            - containerPort: 7575
+              name: http
+          envFrom:
+            - configMapRef:
+                name: homarr-config
+          env:
+            - name: SECRET_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: homarr-secret
+                  key: SECRET_ENCRYPTION_KEY
+          volumeMounts:
+            - name: appdata
+              mountPath: /appdata
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 7575
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 7575
+            initialDelaySeconds: 15
+            periodSeconds: 10
+      volumes:
+        - name: appdata
+          persistentVolumeClaim:
+            claimName: homarr-appdata

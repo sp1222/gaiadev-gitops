@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: label-metisdev
+  namespace: kube-system
+  labels:
+    app: node-labeler
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+spec:
+  template:
+    spec:
+      serviceAccountName: node-labeler-sa
+      restartPolicy: OnFailure
+      containers:
+      - name: kubectl
+        image: {{ .Values.images.bitnamiKubectl.repository }}:{{ .Values.images.bitnamiKubectl.tag }}
+        command:
+        - kubectl
+        - label
+        - node
+        - metisdev
+        - gpu=amd
+        - gpu-model=rx5700xt
+        - role=compute
+        - --overwrite

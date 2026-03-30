@@ -9,7 +9,7 @@ This GitHub Actions workflow validates all Helm templates and image version conf
 The workflow (`helm-validate.yml`) performs multiple validation checks:
 
 1. **Helm Template Rendering** - Validates that all Helm templates render correctly with merged values
-2. **Image Version Verification** - Ensures all image versions come from `versions-values.yaml` and no hardcoded `latest` tags exist
+2. **Image Version Verification** - Ensures all image versions come from `versions.yaml` and no hardcoded `latest` tags exist
 3. **Configuration Validation** - Verifies that ArgoCD Applications are properly configured to use `valueFiles`
 4. **Renovate Configuration** - Confirms Renovate is configured to monitor and update image versions
 
@@ -35,16 +35,16 @@ Tests each service's Helm templates with merged values files to ensure:
 #### 2. No Hardcoded Latest Tags
 Searches all YAML files for hardcoded `image:...:latest` tags and fails if found. This ensures all versions are centrally managed.
 
-#### 3. versions-values.yaml Format Check  
+#### 3. versions.yaml Format Check  
 Validates that the versions file is properly formatted and can be parsed by Helm.
 
 #### 4. ArgoCD Application Configuration
 Verifies that all ArgoCD Applications reference:
-- `versions-values.yaml` for shared image versions
+- `versions.yaml` for shared image versions
 - App-specific values files
 
 #### 5. Renovate Configuration  
-Confirms that `renovate.json` is configured to monitor `infrastructure/variables/versions-values.yaml` for version updates.
+Confirms that `renovate.json` is configured to monitor `infrastructure/variables/versions.yaml` for version updates.
 
 ### Artifacts
 
@@ -84,7 +84,7 @@ You can run the same validation locally before pushing:
 grep -r "image:.*:latest" infrastructure/ --include="*.yaml" --include="*.yml"
 
 # Validate renovate.json
-cat renovate.json | grep "versions-values"
+cat renovate.json | grep "versions"
 ```
 
 ### Troubleshooting
@@ -92,7 +92,7 @@ cat renovate.json | grep "versions-values"
 If the workflow fails:
 
 1. **Helm rendering errors** - Check that your templates use proper Helm syntax and `{{ .Values... }}` templates
-2. **'latest' tag found** - Update the image to use pinned versions from `versions-values.yaml`
+2. **'latest' tag found** - Update the image to use pinned versions from `versions.yaml`
 3. **valueFiles not found** - Verify the relative paths in ArgoCD Applications are correct
 4. **Renovate config error** - Check that the file path in `fileMatch` matches where your versions file is located
 

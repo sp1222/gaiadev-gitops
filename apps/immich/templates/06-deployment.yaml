@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: immich-server
+  namespace: immich
+  labels:
+    app: immich-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: immich-server
+  template:
+    metadata:
+      labels:
+        app: immich-server
+    spec:
+      initContainers:
+        - name: wait-for-postgres
+          image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z immich-postgres 5432; do
+                echo "Waiting for postgres...";
+                sleep 2;
+              done
+        - name: wait-for-redis
+          image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z immich-redis 6379; do
+                echo "Waiting for redis...";
+                sleep 2;
+              done
+      containers:
+        - name: immich-server
+          image: {{ .Values.images.immichServer.repository }}:{{ .Values.images.immichServer.tag }}
+          ports:
+            - containerPort: 2283
+          envFrom:
+            - configMapRef:
+                name: immich-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: immich-secret
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: library
+              mountPath: /usr/src/app/upload
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+          livenessProbe:
+            httpGet:
+              path: /api/server/ping
+              port: 2283
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /api/server/ping
+              port: 2283
+            initialDelaySeconds: 30
+            periodSeconds: 10
+      volumes:
+        - name: library
+          persistentVolumeClaim:
+            claimName: immich-library

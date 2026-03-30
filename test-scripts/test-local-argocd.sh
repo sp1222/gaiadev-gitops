@@ -167,14 +167,16 @@ metadata:
   namespace: argocd
 spec:
   project: default
-  source:
-    repoURL: /workspace
-    path: apps/$app
-    targetRevision: HEAD
-    helm:
-      valueFiles:
-        - /workspace/management/versions.yaml
-        - values.yaml
+  sources:
+    - repoURL: git@github.com:sp1222/gaiadev-gitops.git
+      path: apps/$app
+      targetRevision: $target_revision
+      helm:
+        valueFiles:
+          - $gitops/management/versions.yaml
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      targetRevision: $target_revision
+      ref: gitops
   destination:
     server: https://kubernetes.default.svc
     namespace: $app
