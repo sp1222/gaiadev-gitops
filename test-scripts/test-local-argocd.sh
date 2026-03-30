@@ -158,6 +158,7 @@ create_applications() {
     
     local apps=$(discover_apps)
     
+    # TODO: refactor to read the files for each app instead of this?
     for app in $apps; do
         cat <<EOF | kubectl apply -f -
 apiVersion: argoproj.io/v1alpha1
@@ -272,6 +273,7 @@ main() {
     echo -e "${BLUE}Setup & Test Infrastructure${NC}"
     echo -e "${BLUE}════════════════════════════════════════${NC}"
     # TODO: Test creating infrastructure (cert-manager, kube-system, traefik) and verify they sync correctly before creating app apps
+    # TODO: document the discrepancies, the commands that ran on the server and are excluded in this repo.
     
     echo -e "\n${BLUE}════════════════════════════════════════${NC}"
     echo -e "${BLUE}Setup & Test Services${NC}"

@@ -1,3 +1,4 @@
+# TODO: consider moving ollama to infrastructure?
 apiVersion: v2
 name: ollama
 description: Ollama GPU inference server on metisdev
