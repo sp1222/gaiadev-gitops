@@ -47,4 +47,10 @@ spec:
                   kubectl delete secret gaiadev-wildcard-bundle -n kube-system --ignore-not-found
                   kubectl create secret tls gaiadev-wildcard-bundle -n kube-system --cert=bundled.crt --key=leaf.key
                   echo "Certificate bundle updated successfully"
+
+                  # Store root CA for cert-server download in cert-server namespace
+                  kubectl delete secret gaiadev-root-ca -n cert-server --ignore-not-found
+                  kubectl create secret generic gaiadev-root-ca -n cert-server \
+                    --from-file=gaiadev-root-ca.crt=root.crt
+                  echo "Root CA secret updated in cert-server namespace"
           restartPolicy: OnFailure
