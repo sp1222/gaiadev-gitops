@@ -7,7 +7,7 @@ spec:
   project: default
   sources:
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
-      path: apps/cert-server
+      path: infrastructure/cert-server
       targetRevision: HEAD
       helm:
         valueFiles:
