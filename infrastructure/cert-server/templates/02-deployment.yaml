@@ -26,7 +26,7 @@ spec:
             - name: cert-html
               mountPath: /usr/share/nginx/html
             - name: nginx-config
-              mountPath: /etc/nginx/conf.d
+              mountPath: /etc/nginx/conf.d/default.conf
               subPath: default.conf
           resources:
             requests:
