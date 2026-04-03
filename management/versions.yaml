@@ -36,6 +36,10 @@ images:
     repository: ghcr.io/homarr-labs/homarr
     tag: "v1.57.1"
 
+  nginx:
+    repository: nginx
+    tag: "1.27.3-alpine"
+
   # database images to use across applicable services
   postgres:
     repository: tensorchord/pgvecto-rs

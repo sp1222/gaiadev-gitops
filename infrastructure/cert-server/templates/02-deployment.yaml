@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cert-server
+  namespace: cert-server
+  labels:
+    app: cert-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cert-server
+  template:
+    metadata:
+      labels:
+        app: cert-server
+    spec:
+      containers:
+        - name: nginx
+          image: {{ .Values.images.nginx.repository }}:{{ .Values.images.nginx.tag }}
+          ports:
+            - containerPort: 80
+              name: http
+          volumeMounts:
+            # Secret created and kept fresh by cert-bundler CronJob (nightly at 2am)
+            - name: cert-html
+              mountPath: /usr/share/nginx/html
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        # Mounted directly from secret created by cert-bundler CronJob
+        - name: cert-html
+          secret:
+            secretName: gaiadev-root-ca
+        - name: nginx-config
+          configMap:
+            name: cert-server-nginx-config
