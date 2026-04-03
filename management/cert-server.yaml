@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-server
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      path: apps/cert-server
+      targetRevision: HEAD
+      helm:
+        valueFiles:
+          - $gitops/management/versions.yaml
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      targetRevision: HEAD
+      ref: gitops
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: cert-server
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
