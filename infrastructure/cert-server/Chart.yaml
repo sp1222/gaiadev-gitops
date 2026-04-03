@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cert-server
+description: Helm chart for serving the gaiadev root CA certificate for download
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
