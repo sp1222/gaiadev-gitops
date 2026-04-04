@@ -19,9 +19,9 @@ spec:
         # Copy nginx config to a writable emptyDir so nginx init scripts
         # can modify it freely without read-only filesystem errors
         - name: copy-config
-        image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
+          image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
           command:
-            - sh
+            - shs
             - -c
             - cp /tmp/nginx-config/default.conf /etc/nginx/conf.d/default.conf
           volumeMounts:
