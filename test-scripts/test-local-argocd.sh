@@ -207,7 +207,7 @@ verify_manifests() {
         echo -e "${YELLOW}Waiting for: $app${NC}"
 
         local synced=false
-        for i in $(seq 1 40); do
+        for i in $(seq 1 5); do
             # Pull sync and health state directly from the Application resource
             local sync_status health_status
             sync_status=$(kubectl get application "$app" -n argocd \
@@ -215,7 +215,7 @@ verify_manifests() {
             health_status=$(kubectl get application "$app" -n argocd \
                 -o jsonpath='{.status.health.status}' 2>/dev/null)
 
-            echo "  attempt $i/40 — sync: ${sync_status:-pending}, health: ${health_status:-pending}"
+            echo "  attempt $i/5 — sync: ${sync_status:-pending}, health: ${health_status:-pending}"
 
             if [ "$sync_status" = "Synced" ] && [ "$health_status" = "Healthy" ]; then
                 echo -e "  ${GREEN}✓ $app is Synced and Healthy${NC}\n"
@@ -223,7 +223,7 @@ verify_manifests() {
                 break
             fi
 
-            # Surface any error message early so you don't wait 40 rounds blind
+            # Surface any error message early so you don't wait 5 rounds blind
             local message
             message=$(kubectl get application "$app" -n argocd \
                 -o jsonpath='{.status.conditions[0].message}' 2>/dev/null)
