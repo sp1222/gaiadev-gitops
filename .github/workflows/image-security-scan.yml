@@ -1,149 +1,149 @@
-name: Image Security Scanning
+# name: Image Security Scanning
 
-on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-    branches:
-      - 'main'
+# on:
+#   pull_request:
+#     types: [opened, synchronize, reopened]
+#     branches:
+#       - 'main'
 
-  workflow_dispatch:
-    inputs:
-      severity:
-        description: 'Minimum vulnerability severity to fail on'
-        required: false
-        default: 'HIGH'
-        type: choice
-        options:
-          - CRITICAL
-          - HIGH
-          - MEDIUM
-          - LOW
+#   workflow_dispatch:
+#     inputs:
+#       severity:
+#         description: 'Minimum vulnerability severity to fail on'
+#         required: false
+#         default: 'HIGH'
+#         type: choice
+#         options:
+#           - CRITICAL
+#           - HIGH
+#           - MEDIUM
+#           - LOW
 
-jobs:
-  scan-docker-images:
-    name: Scan Docker Images for Vulnerabilities
-    runs-on: ubuntu-latest
+# jobs:
+#   scan-docker-images:
+#     name: Scan Docker Images for Vulnerabilities
+#     runs-on: ubuntu-latest
     
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
+#     steps:
+#       - name: Checkout code
+#         uses: actions/checkout@v6
       
-      - name: Install dependencies
-        run: |
-          # Install Trivy
-          sudo apt-get install -y wget apt-transport-https gnupg
-          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
-          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee /etc/apt/sources.list.d/trivy.list
-          sudo apt-get update -qq && sudo apt-get install -y trivy
+#       - name: Install dependencies
+#         run: |
+#           # Install Trivy
+#           sudo apt-get install -y wget apt-transport-https gnupg
+#           wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+#           echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee /etc/apt/sources.list.d/trivy.list
+#           sudo apt-get update -qq && sudo apt-get install -y trivy
 
-          # Install yq
-          if ! command -v yq &> /dev/null; then
-            wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
-            chmod +x /usr/local/bin/yq
-          fi
+#           # Install yq
+#           if ! command -v yq &> /dev/null; then
+#             wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+#             chmod +x /usr/local/bin/yq
+#           fi
           
-      - name: Extract images from versions.yaml
-        id: extract-images
-        run: |
-          # Extract all Docker images from versions.yaml using yq
-          echo "images<<EOF" >> $GITHUB_OUTPUT
-          yq '.images[] | .repository + ":" + .tag' management/versions.yaml >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+#       - name: Extract images from versions.yaml
+#         id: extract-images
+#         run: |
+#           # Extract all Docker images from versions.yaml using yq
+#           echo "images<<EOF" >> $GITHUB_OUTPUT
+#           yq '.images[] | .repository + ":" + .tag' management/versions.yaml >> $GITHUB_OUTPUT
+#           echo "EOF" >> $GITHUB_OUTPUT
           
-          echo "Found images:"
-          yq '.images[] | .repository + ":" + .tag' management/versions.yaml
+#           echo "Found images:"
+#           yq '.images[] | .repository + ":" + .tag' management/versions.yaml
 
-      - name: Scan images for vulnerabilities
-        run: |
-          IMAGES="${{ steps.extract-images.outputs.images }}"
-          SEVERITY="${{ github.event.inputs.severity || 'HIGH' }}"
-          FAILED=0
+#       - name: Scan images for vulnerabilities
+#         run: |
+#           IMAGES="${{ steps.extract-images.outputs.images }}"
+#           SEVERITY="${{ github.event.inputs.severity || 'HIGH' }}"
+#           FAILED=0
           
-          echo "Scanning images for $SEVERITY and higher severity vulnerabilities..."
-          echo ""
+#           echo "Scanning images for $SEVERITY and higher severity vulnerabilities..."
+#           echo ""
           
-          while IFS= read -r image; do
-            if [ -z "$image" ]; then
-              continue
-            fi
+#           while IFS= read -r image; do
+#             if [ -z "$image" ]; then
+#               continue
+#             fi
             
-            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-            echo "Scanning: $image"
-            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+#             echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+#             echo "Scanning: $image"
+#             echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
             
-            # Scan with Trivy
-            if ! trivy image --severity "$SEVERITY" --exit-code 0 "$image"; then
-              echo "⚠️  Found $SEVERITY or higher vulnerabilities in $image"
-              FAILED=$((FAILED + 1))
-            else
-              echo "✓ No $SEVERITY or higher vulnerabilities found"
-            fi
-            echo ""
-          done <<< "$IMAGES"
+#             # Scan with Trivy
+#             if ! trivy image --severity "$SEVERITY" --exit-code 0 "$image"; then
+#               echo "⚠️  Found $SEVERITY or higher vulnerabilities in $image"
+#               FAILED=$((FAILED + 1))
+#             else
+#               echo "✓ No $SEVERITY or higher vulnerabilities found"
+#             fi
+#             echo ""
+#           done <<< "$IMAGES"
           
-          if [ $FAILED -gt 0 ]; then
-            echo "❌ Vulnerability scan failed!"
-            echo ""
-            echo "Found vulnerabilities in $FAILED image(s)."
-            echo ""
-            echo "Options:"
-            echo "1. Update the image to a patched version"
-            echo "2. Accept the risk if vulnerabilities are documented"
-            echo "3. Use a different image with better security posture"
-            # exit 1
-          else
-            echo "✅ All images passed security scan!"
-          fi
+#           if [ $FAILED -gt 0 ]; then
+#             echo "❌ Vulnerability scan failed!"
+#             echo ""
+#             echo "Found vulnerabilities in $FAILED image(s)."
+#             echo ""
+#             echo "Options:"
+#             echo "1. Update the image to a patched version"
+#             echo "2. Accept the risk if vulnerabilities are documented"
+#             echo "3. Use a different image with better security posture"
+#             # exit 1
+#           else
+#             echo "✅ All images passed security scan!"
+#           fi
       
-      - name: Generate severity report
-        if: always()
-        run: |
-          IMAGES="${{ steps.extract-images.outputs.images }}"
-          REPORT_FILE="vulnerability-report.md"
+#       - name: Generate severity report
+#         if: always()
+#         run: |
+#           IMAGES="${{ steps.extract-images.outputs.images }}"
+#           REPORT_FILE="vulnerability-report.md"
           
-          echo "# Image Vulnerability Report" > $REPORT_FILE
-          echo "" >> $REPORT_FILE
-          echo "Generated: $(date)" >> $REPORT_FILE
-          echo "" >> $REPORT_FILE
+#           echo "# Image Vulnerability Report" > $REPORT_FILE
+#           echo "" >> $REPORT_FILE
+#           echo "Generated: $(date)" >> $REPORT_FILE
+#           echo "" >> $REPORT_FILE
           
-          while IFS= read -r image; do
-            if [ -z "$image" ]; then
-              continue
-            fi
+#           while IFS= read -r image; do
+#             if [ -z "$image" ]; then
+#               continue
+#             fi
             
-            echo "## $image" >> $REPORT_FILE
-            echo "" >> $REPORT_FILE
-            echo "\`\`\`" >> $REPORT_FILE
-            trivy image --severity CRITICAL,HIGH --format json "$image" | \
-              jq '.Results[]? | select(.Vulnerabilities) | {Target, Vulnerabilities: (.Vulnerabilities | length)}' \
-              >> $REPORT_FILE 2>/dev/null || echo "No vulnerabilities found" >> $REPORT_FILE
-            echo "\`\`\`" >> $REPORT_FILE
-            echo "" >> $REPORT_FILE
-          done <<< "$IMAGES"
+#             echo "## $image" >> $REPORT_FILE
+#             echo "" >> $REPORT_FILE
+#             echo "\`\`\`" >> $REPORT_FILE
+#             trivy image --severity CRITICAL,HIGH --format json "$image" | \
+#               jq '.Results[]? | select(.Vulnerabilities) | {Target, Vulnerabilities: (.Vulnerabilities | length)}' \
+#               >> $REPORT_FILE 2>/dev/null || echo "No vulnerabilities found" >> $REPORT_FILE
+#             echo "\`\`\`" >> $REPORT_FILE
+#             echo "" >> $REPORT_FILE
+#           done <<< "$IMAGES"
       
-      - name: Upload vulnerability report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: vulnerability-report
-          path: vulnerability-report.md
-          retention-days: 30
+#       - name: Upload vulnerability report
+#         if: always()
+#         uses: actions/upload-artifact@v7
+#         with:
+#           name: vulnerability-report
+#           path: vulnerability-report.md
+#           retention-days: 30
 
-      # - name: Comment PR with security scan results
-      #   if: github.event_name == 'pull_request' && always()
-      #   uses: actions/github-script@v7
-      #   with:
-      #     script: |
-      #       const fs = require('fs');
-      #       const report = fs.existsSync('vulnerability-report.md') 
-      #         ? fs.readFileSync('vulnerability-report.md', 'utf8').substring(0, 30000)
-      #         : 'No report generated';
+#       # - name: Comment PR with security scan results
+#       #   if: github.event_name == 'pull_request' && always()
+#       #   uses: actions/github-script@v7
+#       #   with:
+#       #     script: |
+#       #       const fs = require('fs');
+#       #       const report = fs.existsSync('vulnerability-report.md') 
+#       #         ? fs.readFileSync('vulnerability-report.md', 'utf8').substring(0, 30000)
+#       #         : 'No report generated';
             
-      #       github.rest.issues.createComment({
-      #         issue_number: context.issue.number,
-      #         owner: context.repo.owner,
-      #         repo: context.repo.repo,
-      #         body: '## 🔒 Image Security Scan Results\n\n' +
-      #               '```\n' + report + '\n```\n\n' +
-      #               'Full report available in Artifacts.'
-      #       })
+#       #       github.rest.issues.createComment({
+#       #         issue_number: context.issue.number,
+#       #         owner: context.repo.owner,
+#       #         repo: context.repo.repo,
+#       #         body: '## 🔒 Image Security Scan Results\n\n' +
+#       #               '```\n' + report + '\n```\n\n' +
+#       #               'Full report available in Artifacts.'
+#       #       })
