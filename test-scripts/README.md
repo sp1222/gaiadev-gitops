@@ -89,7 +89,7 @@ docker rm k3s-test 2>/dev/null || true
 
 ### Test output files not visible on host
 
-Test outputs are written to `test-output/` directory which is mounted from the container.
+Test outputs are written to `test-scripts/test-output/` directory which is mounted from the container.
 
 ### Docker socket permission denied
 
@@ -117,7 +117,7 @@ To use in GitHub Actions or other CI systems:
 
 - The Helm test (`test-scripts/test-helm-local.sh`) runs completely within the container and requires no host tools
 - The ArgoCD test (`test-scripts/test-local-argocd.sh`) optionally sets up a full k3s + ArgoCD stack, which requires Docker socket access
-- All test outputs are preserved in the `test-output/` directory
+- All test outputs are preserved in the `test-scripts/test-output/` directory
 
 # Quick Docker Testing Reference
 
@@ -182,7 +182,7 @@ docker run --rm -it -v $(pwd):/workspace \
 
 ## Test Outputs
 
-All test outputs are saved to `test-output/` directory:
+All test outputs are saved to `test-scripts/test-output/` directory:
 - `gotify-rendered.yaml`
 - `vaultwarden-rendered.yaml`
 - `uptime-kuma-rendered.yaml`
@@ -215,4 +215,3 @@ docker-compose run --rm test
 - **run-tests-docker.sh** - Helper script for running tests
 - **Makefile** - Convenient make targets
 - **.dockerignore** - Optimize build context
-- **DOCKER_TESTING.md** - Detailed documentation
