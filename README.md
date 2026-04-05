@@ -2,6 +2,21 @@
 
 This project contains the gitops files for the GaiaDev server.
 
+## 📖 Documentation
+
+Quick links to key documentation:
+
+- **[Bootstrap](bootstrap/README.md)** - Manual seed files and ArgoCD bootstrap process
+- **[Infrastructure](infrastructure/README.md)** - Cluster-wide services, TLS setup, and architecture
+  - [Cert-Manager](infrastructure/cert-manager/README.md) - Certificate automation configuration
+  - [Traefik](infrastructure/traefik/README.md) - Ingress controller setup
+  - [ArgoCD](infrastructure/argocd/README.md) - ArgoCD self-management
+  - [Storage Classes](infrastructure/storage-class/README.md) - Persistent volume provisioning
+- **[Management](management/README.md)** - ArgoCD Application manifests, version management, and Renovate automation
+- **[Applications](apps/README.md)** - Workload applications deployed to the cluster
+- **[Server Scripts](server/scripts/README.md)** - Backup and network automation scripts
+- **[GitHub Workflows](.github/workflows/README.md)** - CI/CD pipeline documentation
+
 ## Project Structure
 
 The project structure, subject to change.
@@ -29,38 +44,31 @@ The project structure, subject to change.
 │   └── plex/
 │   └── vaultwarden/
 │
-├── generated-docs/                     # Helpful documentation
-│
-├── scripts/                            # Supporting shell scrips
+├── scripts/                            # Supporting shell scripts
 │
 └── test-scripts/                       # Ensure new state is solid
 ```
 
 ## 🔐 TLS/SSL Setup
 
-Gaiadev now has self-signed TLS certificates configured! 
-
-**Quick Links:**
-- 📖 [Quick Start Guide](generated-docs/tls/QUICK_START_TLS.md) - Get TLS running in 5 minutes
-- 📋 [Complete Setup Guide](generated-docs/tls/TLS_SETUP_GUIDE.md) - Detailed deployment & troubleshooting
-- 🏗️ [Architecture Overview](generated-docs/tls/TLS_ARCHITECTURE.md) - How TLS is organized
+Gaiadev uses **cert-manager** with a self-signed root CA for automatic certificate management.
 
 **Key Features:**
 - ✅ Self-signed root CA (10-year validity)
 - ✅ Wildcard certificate for `*.gaiadev` (90-day validity, auto-renewed)
 - ✅ Zero-warning HTTPS access after trusting the CA
-- ✅ Automatic certificate management via cert-manager
+- ✅ Automatic certificate renewal via cert-manager
 
-### Getting Started with TLS
+**Getting Started:**
+1. See [infrastructure/README.md](infrastructure/README.md#tlsssl-setup) for overview and quick commands
+2. See [infrastructure/cert-manager/README.md](infrastructure/cert-manager/README.md) for cert-manager architecture details
+3. Check [management/VERSION_MANAGEMENT.md](management/VERSION_MANAGEMENT.md) for image version management
 
-New to the TLS setup? Follow these steps:
-
-1. **Read the Quick Start**: [QUICK_START_TLS.md](generated-docs/tls/QUICK_START_TLS.md) (5 min read)
-2. **Deploy with Git**: Push changes and let ArgoCD sync
-3. **Trust the CA**: Export and add the certificate to your devices
-4. **Enjoy HTTPS**: Access `https://argocd.gaiadev` without warnings!
-
-For detailed instructions on certificate installation per device, see [TLS_SETUP_GUIDE.md](generated-docs/tls/TLS_SETUP_GUIDE.md).
+To trust the CA certificate on your devices:
+- **Linux**: `sudo cp gaiadev-ca.crt /usr/local/share/ca-certificates/ && sudo update-ca-certificates`
+- **macOS**: `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain gaiadev-ca.crt`
+- **Windows**: `certmgr.msc` → Trusted Root Certification Authorities → Import
+- **Firefox**: Preferences → Privacy & Security → Certificates → Authorities → Import
 
 ## Sealed Secrets
 

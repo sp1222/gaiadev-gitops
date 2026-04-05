@@ -31,6 +31,16 @@
       "depNameTemplate": "cert-manager",
       "packageNameTemplate": "https://charts.jetstack.io",
       "datasourceTemplate": "helm"
+    },
+    {
+      "customType": "regex",
+      "fileMatch": ["^management/.*\\.yaml$"],
+      "matchStrings": [
+        "targetRevision:\\s*[\"']?(?<currentValue>[^\"'\\s]+)"
+      ],
+      "depNameTemplate": "nfs-csi",
+      "packageNameTemplate": "https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/master/charts",
+      "datasourceTemplate": "helm"
     }
   ],
   "packageRules": [

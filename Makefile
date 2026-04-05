@@ -48,7 +48,7 @@ shell: build
 	docker-compose run --rm test
 
 clean:
-	rm -rf test-output/
+	rm -rf test-scripts/test-output/
 	docker stop k3s-test 2>/dev/null || true
 	docker rm k3s-test 2>/dev/null || true
 	rm -f .kubeconfig

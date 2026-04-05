@@ -9,5 +9,5 @@ node_modules
 *.swo
 *~
 .kubeconfig
-test-output/
+test-scripts/test-output/
 .k3s

@@ -48,24 +48,24 @@ for service in "${SERVICES[@]}"; do
     echo -e "${YELLOW}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}\n"
     
     # Create output directory
-    mkdir -p test-output
+    mkdir -p test-scripts/test-output
     
     # Render templates
     echo -e "${YELLOW}Rendering Helm templates...${NC}"
     helm template "$service" "apps/$service" \
         --values management/versions.yaml \
-        > "test-output/${service}-rendered.yaml" 2>&1
+        > "test-scripts/test-output/${service}-rendered.yaml" 2>&1
     
     echo -e "${GREEN}✓ Templates rendered${NC}\n"
     
     # Extract image lines
     echo -e "${YELLOW}Image references in rendered manifest:${NC}"
-    if grep -E "^\s+image:" "test-output/${service}-rendered.yaml"; then
+    if grep -E "^\s+image:" "test-scripts/test-output/${service}-rendered.yaml"; then
         echo ""
     fi
     
     # Check if versions are pinned (not 'latest')
-    if grep -q "image:.*:latest" "test-output/${service}-rendered.yaml"; then
+    if grep -q "image:.*:latest" "test-scripts/test-output/${service}-rendered.yaml"; then
         echo -e "${YELLOW}⚠ WARNING: Found 'latest' tag!${NC}\n"
     else
         echo -e "${GREEN}✓ All images are pinned (no 'latest' tags)${NC}\n"
@@ -108,10 +108,10 @@ echo -e "${BLUE}═════════════════════�
 
 echo ""
 
-echo -e "${YELLOW}Rendered manifests saved to: test-output/${NC}\n"
+echo -e "${YELLOW}Rendered manifests saved to: test-scripts/test-output/${NC}\n"
 
 echo -e "To inspect a specific service's rendered output:"
-echo -e "  ${BLUE}cat test-output/gotify-rendered.yaml${NC}\n"
+echo -e "  ${BLUE}cat test-scripts/test-output/gotify-rendered.yaml${NC}\n"
 
 echo -e "To verify all images came from versions.yaml:"
-echo -e "  ${BLUE}grep 'image:' test-output/*-rendered.yaml${NC}\n"
+echo -e "  ${BLUE}grep 'image:' test-scripts/test-output/*-rendered.yaml${NC}\n"
