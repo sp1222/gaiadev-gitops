@@ -6,7 +6,7 @@ metadata:
   labels:
     app: homarr
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: homarr
@@ -66,4 +66,4 @@ spec:
       volumes:
         - name: appdata
           persistentVolumeClaim:
-            claimName: homarr-appdata
+            claimName: homarr-pvc
