@@ -38,7 +38,7 @@ images:
 
   nginx:
     repository: nginx
-    tag: "1.27.3-alpine"
+    tag: "1.29.7-alpine"
 
   # database images to use across applicable services
   postgres:
