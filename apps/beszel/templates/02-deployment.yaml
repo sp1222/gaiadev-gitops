@@ -6,7 +6,7 @@ metadata:
   labels:
     app: beszel
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: beszel
@@ -56,4 +56,4 @@ spec:
       volumes:
       - name: data
         persistentVolumeClaim:
-          claimName: beszel-storage
+          claimName: beszel-pvc
