@@ -6,7 +6,7 @@ metadata:
   labels:
     app: vaultwarden
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: vaultwarden
@@ -58,4 +58,4 @@ spec:
       volumes:
       - name: data
         persistentVolumeClaim:
-          claimName: vaultwarden-data
+          claimName: vaultwarden-pvc
