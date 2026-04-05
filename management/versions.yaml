@@ -34,7 +34,7 @@ images:
 
   homarr:
     repository: ghcr.io/homarr-labs/homarr
-    tag: "v1.57.1"
+    tag: "v1.58.1"
 
   nginx:
     repository: nginx
