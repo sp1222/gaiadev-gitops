@@ -6,7 +6,7 @@ metadata:
   labels:
     app: immich-server
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: immich-server
@@ -75,4 +75,4 @@ spec:
       volumes:
         - name: library
           persistentVolumeClaim:
-            claimName: immich-library
+            claimName: immich-library-pvc

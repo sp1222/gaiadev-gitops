@@ -6,7 +6,7 @@ metadata:
   labels:
     app: immich-postgres
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: immich-postgres
@@ -67,7 +67,7 @@ spec:
       volumes:
         - name: postgres-data
           persistentVolumeClaim:
-            claimName: immich-postgres
+            claimName: immich-postgres-pvc
 
 ---
 apiVersion: v1

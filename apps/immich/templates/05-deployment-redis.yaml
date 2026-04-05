@@ -6,7 +6,7 @@ metadata:
   labels:
     app: immich-redis
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: immich-redis
@@ -47,7 +47,7 @@ spec:
       volumes:
         - name: redis-data
           persistentVolumeClaim:
-            claimName: immich-redis
+            claimName: immich-redis-pvc
 
 ---
 apiVersion: v1
