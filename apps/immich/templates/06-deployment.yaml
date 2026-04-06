@@ -55,11 +55,11 @@ spec:
               mountPath: /usr/src/app/upload
           resources:
             requests:
-              cpu: 200m
-              memory: 512Mi
+              cpu: 500m
+              memory: 4Gi
             limits:
               cpu: 1000m
-              memory: 1Gi
+              memory: 8Gi
           livenessProbe:
             httpGet:
               path: /api/server/ping
