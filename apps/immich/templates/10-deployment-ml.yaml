@@ -21,6 +21,10 @@ spec:
         gpu-model: rx5700xt
       containers:
         - name: immich-machine-learning
+          securityContext:
+            privileged: false # Keep it secure, but...
+            capabilities:
+              add: ["SYS_PTRACE"] # Sometimes needed for ROCm performance profiling
           image: {{ .Values.images.immichMachineLearning.repository }}:{{ .Values.images.immichMachineLearning.tag }}
           ports:
             - containerPort: 3003
