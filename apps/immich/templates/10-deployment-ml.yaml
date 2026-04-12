@@ -19,6 +19,17 @@ spec:
     spec:
       nodeSelector:
         gpu-model: rx5700xt
+      initContainers:
+        - name: fix-rocm-libs
+          image: {{ .Values.images.immichMachineLearning.repository }}:{{ .Values.images.immichMachineLearning.tag }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              # Create symlink for gfx1010 to use gfx1030 library
+              ln -sf /opt/rocm-7.2.0/lib/rocblas/library/TensileLibrary_lazy_gfx1030.dat \
+                     /opt/rocm-7.2.0/lib/rocblas/library/TensileLibrary_lazy_gfx1010.dat
+          # This assumes you are mounting a shared emptyDir for /opt/rocm-7.2.0/lib/rocblas/library
+          # but an easier way is to just do it in a custom image like the Ollama one.
       containers:
         - name: immich-machine-learning
           securityContext:
@@ -41,6 +52,9 @@ spec:
               value: "0"
             - name: HSA_USE_SVM
               value: "0" 
+            # ONNX Runtime settings to skip MIGraphX which has issues with gfx1010 and ROCm versions I think..
+            - name: ONNXRUNTIME_EXECUTION_PROVIDERS
+              value: "ROCMExecutionProvider,CPUExecutionProvider"
             - name: MACHINE_LEARNING_MODEL_TTL
               value: "120" # Unloads models from memory after 2 minutes of inactivity
           volumeMounts:
@@ -50,6 +64,8 @@ spec:
               mountPath: /dev/kfd
             - name: dev-dri
               mountPath: /dev/dri
+            - name: dshm
+              mountPath: /dev/shm
           resources:
             requests:
               # amd.com/gpu: 1
@@ -83,8 +99,11 @@ spec:
         - name: dev-dri
           hostPath:
             path: /dev/dri
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 2Gi # Essential for compilation and runtime of ML models, adjust as needed
       securityContext:
         supplementalGroups:
           - 44    # video group for AMD GPU access
-          - 110   # render group for read/write access to cache volume
-          - 109   # render group for read/write access to model and cache volumes (I don't know why but just maybe)
+          - 109   # render group for read/write access to model and cache volumes (a decision 2023 me made I guess..)
