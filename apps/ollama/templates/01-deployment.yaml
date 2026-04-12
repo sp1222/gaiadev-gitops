@@ -64,4 +64,4 @@ spec:
       securityContext:
         supplementalGroups:
           - 44    # video group for AMD GPU access
-          - 110   # render group for read/write access to model and cache volumes
+          - 109   # render group for read/write access to model and cache volumes
