@@ -7,6 +7,8 @@ metadata:
     app: ollama
 spec:
   replicas: 1
+  strategy:
+    type: Recreate   # Required - prevents two ML pods mounting cache simultaneously
   progressDeadlineSeconds: 600
   selector:
     matchLabels:
