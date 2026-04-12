@@ -22,7 +22,9 @@ spec:
       containers:
         - name: immich-machine-learning
           securityContext:
-            privileged: false # Keep it secure, but...
+            privileged: true # Keep it secure, but...
+            runAsUser: 0
+            runAsGroup: 0
             capabilities:
               add: ["SYS_PTRACE"] # Sometimes needed for ROCm performance profiling
           image: {{ .Values.images.immichMachineLearning.repository }}:{{ .Values.images.immichMachineLearning.tag }}
@@ -84,4 +86,5 @@ spec:
       securityContext:
         supplementalGroups:
           - 44    # video group for AMD GPU access
-          - 109   # render group for read/write access to model and cache volumes
+          - 110   # render group for read/write access to cache volume
+          - 109   # render group for read/write access to model and cache volumes (I don't know why but just maybe)
