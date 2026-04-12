@@ -53,6 +53,10 @@ spec:
             - name: HSA_USE_SVM
               value: "0" 
             # ONNX Runtime settings to skip MIGraphX which has issues with gfx1010 and ROCm versions I think..
+            - name: ORT_MIGRAPHX_DISABLE_REPRODUCE
+              value: "1"
+            - name: ORT_MIGRAPHX_FP16
+              value: "0" # Disable FP16 which often causes Navi 10 segfaults during compile
             - name: ONNXRUNTIME_EXECUTION_PROVIDERS
               value: "ROCMExecutionProvider,CPUExecutionProvider"
             - name: MACHINE_LEARNING_MODEL_TTL
@@ -102,7 +106,7 @@ spec:
         - name: dshm
           emptyDir:
             medium: Memory
-            sizeLimit: 2Gi # Essential for compilation and runtime of ML models, adjust as needed
+            sizeLimit: 4Gi # Essential for compilation and runtime of ML models, adjust as needed
       securityContext:
         supplementalGroups:
           - 44    # video group for AMD GPU access
