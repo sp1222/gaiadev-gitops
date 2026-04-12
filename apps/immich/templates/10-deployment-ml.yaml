@@ -37,6 +37,8 @@ spec:
               value: "10.1.0"
             - name: HSA_ENABLE_SDMA
               value: "0"
+            - name: HSA_USE_SVM
+              value: "0" 
             - name: MACHINE_LEARNING_MODEL_TTL
               value: "120" # Unloads models from memory after 2 minutes of inactivity
           volumeMounts:
