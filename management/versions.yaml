@@ -27,6 +27,10 @@ images:
   immichServer:
     repository: ghcr.io/immich-app/immich-server
     tag: "v2.6.3"
+  
+  immichMachineLearning:
+    repository: ghcr.io/immich-app/immich-machine-learning
+    tag: "pr-26970-rocm"
 
   ollamaRocm:
     repository: ghcr.io/sp1222/ollama-rocm-gfx-1010
