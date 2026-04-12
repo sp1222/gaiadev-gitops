@@ -137,4 +137,3 @@ The `helm-validate.yml` workflow verifies:
 | `management/cert-manager.yaml` | cert-manager Application | Manual (sync targetRevision) |
 | `management/APP.yaml` | Other Applications | Manual |
 | `renovate.json` | Renovate config | Manual (setup once) |
-
