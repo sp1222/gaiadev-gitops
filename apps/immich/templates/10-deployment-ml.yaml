@@ -33,6 +33,8 @@ spec:
               value: "10.1.0"
             - name: HSA_ENABLE_SDMA
               value: "0"
+            - name: MACHINE_LEARNING_MODEL_TTL
+              value: "120" # Unloads models from memory after 2 minutes of inactivity
           volumeMounts:
             - name: ml-cache
               mountPath: /cache
@@ -42,11 +44,11 @@ spec:
               mountPath: /dev/dri
           resources:
             requests:
-              amd.com/gpu: 1
+              # amd.com/gpu: 1
               cpu: 200m
               memory: 2Gi
             limits:
-              amd.com/gpu: 1
+              # amd.com/gpu: 1
               cpu: 4000m
               memory: 8Gi
           livenessProbe:
