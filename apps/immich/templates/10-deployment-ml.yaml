@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: immich-machine-learning
+  namespace: immich
+  labels:
+    app: immich-machine-learning
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate   # Required - prevents two ML pods mounting cache simultaneously
+  selector:
+    matchLabels:
+      app: immich-machine-learning
+  template:
+    metadata:
+      labels:
+        app: immich-machine-learning
+    spec:
+      nodeSelector:
+        gpu-model: rx5700xt
+      containers:
+        - name: immich-machine-learning
+          image: {{ .Values.images.immichMachineLearning.repository }}:{{ .Values.images.immichMachineLearning.tag }}
+          ports:
+            - containerPort: 3003
+              name: http
+          env:
+            - name: MACHINE_LEARNING_CACHE_FOLDER
+              value: /cache
+            # ROCm AMD GPU settings, may need to revisit..
+            - name: HSA_OVERRIDE_GFX_VERSION
+              value: "10.1.0"
+            - name: HSA_ENABLE_SDMA
+              value: "0"
+          volumeMounts:
+            - name: ml-cache
+              mountPath: /cache
+            - name: dev-kfd
+              mountPath: /dev/kfd
+            - name: dev-dri
+              mountPath: /dev/dri
+          resources:
+            requests:
+              amd.com/gpu: 1
+              cpu: 200m
+              memory: 2Gi
+            limits:
+              amd.com/gpu: 1
+              cpu: 4000m
+              memory: 8Gi
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: 3003
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: 3003
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 5
+      volumes:
+        - name: ml-cache
+          persistentVolumeClaim:
+            claimName: immich-ml-cache
+        - name: dev-kfd
+          hostPath:
+            path: /dev/kfd
+        - name: dev-dri
+          hostPath:
+            path: /dev/dri
+      securityContext:
+        supplementalGroups:
+          - 44    # video group for AMD GPU access
+          - 109   # render group for read/write access to model and cache volumes
