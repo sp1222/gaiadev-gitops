@@ -25,10 +25,6 @@ spec:
         image: rocm/k8s-device-plugin:latest
         securityContext:
           privileged: true
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop:
-            - ALL
         volumeMounts:
         - name: dp
           mountPath: /var/lib/kubelet/device-plugins
