@@ -16,13 +16,9 @@ spec:
     spec:
       nodeSelector:
         gpu: amd
-      tolerations:
-      - key: nvidia.com/gpu
-        operator: Exists
-        effect: NoSchedule
       containers:
       - name: amd-gpu-device-plugin
-        image: rocm/k8s-device-plugin:latest
+        image: {{ .Values.images.amdGpuPlugin.repository }}:{{ .Values.images.amdGpuPlugin.tag }}
         securityContext:
           privileged: true
         volumeMounts:

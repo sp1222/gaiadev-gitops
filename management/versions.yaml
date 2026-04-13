@@ -4,6 +4,15 @@
 
 # Docker container image versions
 images:
+  
+  amdGpuPlugin:
+    repository: rocm/k8s-device-plugin
+    tag: "1.31.0.9"
+
+  beszel:
+    repository: henrygd/beszel
+    tag: "0.18.6"
+
   busybox:
     repository: busybox
     tag: "1.37.0-glibc"
@@ -12,37 +21,33 @@ images:
     repository: gotify/server
     tag: "2.9.1"
 
-  uptimeKuma:
-    repository: louislam/uptime-kuma
-    tag: "2.2.1"
-
-  beszel:
-    repository: henrygd/beszel
-    tag: "0.18.6"
-
-  vaultwardenServer:
-    repository: vaultwarden/server
-    tag: "1.35.4"
-  
-  immichServer:
-    repository: ghcr.io/immich-app/immich-server
-    tag: "v2.6.3"
+  homarr:
+    repository: ghcr.io/homarr-labs/homarr
+    tag: "v1.58.1"
   
   immichMachineLearning:
     repository: ghcr.io/immich-app/immich-machine-learning
     tag: "pr-26970-rocm"
+  
+  immichServer:
+    repository: ghcr.io/immich-app/immich-server
+    tag: "v2.6.3"
+
+  nginx:
+    repository: nginx
+    tag: "1.29.8-alpine"
 
   ollamaRocm:
     repository: ghcr.io/sp1222/ollama-rocm-gfx-1010
     tag: "ollama-0.18.2"
 
-  homarr:
-    repository: ghcr.io/homarr-labs/homarr
-    tag: "v1.58.1"
+  uptimeKuma:
+    repository: louislam/uptime-kuma
+    tag: "2.2.1"
 
-  nginx:
-    repository: nginx
-    tag: "1.29.8-alpine"
+  vaultwardenServer:
+    repository: vaultwarden/server
+    tag: "1.35.4"
 
   # database images to use across applicable services
   postgres:
