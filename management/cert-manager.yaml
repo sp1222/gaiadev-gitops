@@ -17,8 +17,6 @@ spec:
               namespace: cert-manager
           serviceAccount:
             create: true
-        valueFiles:
-          - $gitops/infrastructure/cert-manager/values.yaml
     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
       path: infrastructure/cert-manager
       targetRevision: HEAD
