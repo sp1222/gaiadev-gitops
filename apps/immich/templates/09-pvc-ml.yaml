@@ -1,4 +1,19 @@
 apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: immich-ml-pv
+spec:
+  capacity:
+    storage: 20Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs
+  nfs:
+    server: 192.168.0.99
+    path: /mnt/vol1/nfs/immich-ml
+---
+apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: immich-ml-cache
@@ -7,6 +22,7 @@ spec:
   accessModes:
     - ReadWriteMany
   storageClassName: nfs
+  volumeName: immich-ml-pv
   resources:
     requests:
-      storage: 20Gi   # Models are large - ROCm models especially so
+      storage: 20Gi
