@@ -8,7 +8,7 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate   # Required - prevents two ML pods mounting cache simultaneously
+    type: Recreate
   progressDeadlineSeconds: 600
   selector:
     matchLabels:
@@ -35,11 +35,9 @@ spec:
           requests:
             cpu: 500m
             memory: 2Gi
-            # amd.com/gpu: 1
           limits:
             cpu: 4000m
             memory: 24Gi
-            # amd.com/gpu: 1
         livenessProbe:
           httpGet:
             path: /
