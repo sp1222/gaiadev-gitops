@@ -20,6 +20,6 @@ sudo install -m 755 kubeseal /usr/local/bin/kubeseal
 
 Get the `KUBESEAL_VERSION` and `.pem` file from gaiadev.
 
-`kubeseal --cert ../secrets/pub-secret-sealer.pem  < apps/immich/templates/01-secret.yaml > apps/immich/templates/01-sealed-secret.yaml`
+`kubeseal --cert ../secrets/pub-secret-sealer.pem  < apps/APP/templates/01-secret.yaml > apps/APP/templates/01-sealed-secret.yaml && rm apps/APP/templates/01-secret.yaml`
 
 And remove the secret that has been sealed from the project.

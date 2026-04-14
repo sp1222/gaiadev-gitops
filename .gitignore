@@ -1,1 +1,3 @@
 test-scripts/test-output/
+*-secret.yaml
+!*-sealed-secret.yaml
