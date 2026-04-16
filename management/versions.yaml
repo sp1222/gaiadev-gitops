@@ -47,7 +47,7 @@ images:
 
   vaultwardenServer:
     repository: vaultwarden/server
-    tag: "1.35.4"
+    tag: "1.35.7"
 
   # database images to use across applicable services
   postgres:
