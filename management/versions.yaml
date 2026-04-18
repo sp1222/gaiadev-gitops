@@ -31,7 +31,7 @@ images:
   
   immichServer:
     repository: ghcr.io/immich-app/immich-server
-    tag: "v2.6.3"
+    tag: "v2.7.5"
 
   nginx:
     repository: nginx
