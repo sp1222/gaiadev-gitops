@@ -33,7 +33,7 @@ spec:
       containers:
         - name: immich-machine-learning
           securityContext:
-            privileged: true # Keep it secure, but...
+            privileged: true
             runAsUser: 0
             runAsGroup: 0
             capabilities:
