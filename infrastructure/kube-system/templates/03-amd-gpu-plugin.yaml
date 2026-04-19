@@ -33,3 +33,13 @@ spec:
       - name: sys
         hostPath:
           path: /sys
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: amdgpu-device-plugin-config
+  namespace: kube-system
+data:
+  config.yaml: |
+    gpu:
+      sharedDevicesPerGPU: 4
