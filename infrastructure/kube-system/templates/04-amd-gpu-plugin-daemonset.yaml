@@ -21,12 +21,20 @@ spec:
         image: {{ .Values.images.amdGpuPlugin.repository }}:{{ .Values.images.amdGpuPlugin.tag }}
         securityContext:
           privileged: true
+        env:
+          - name: CONFIG_FILE_PATH
+            value: "/etc/amdgpu/config.yaml"
         volumeMounts:
+        - name: config-volume
+          mountPath: /etc/amdgpu
         - name: dp
           mountPath: /var/lib/kubelet/device-plugins
         - name: sys
           mountPath: /sys
       volumes:
+      - name: config-volume
+        configMap:
+          name: amdgpu-device-plugin-config
       - name: dp
         hostPath:
           path: /var/lib/kubelet/device-plugins
