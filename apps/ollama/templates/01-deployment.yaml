@@ -65,6 +65,12 @@ spec:
         hostPath:
           path: /var/lib/docker/volumes/ollama-rocm-cache/_data
           type: Directory
+      - name: kfd
+        hostPath:
+          path: /dev/kfd
+      - name: dri
+        hostPath:
+          path: /dev/dri
       securityContext:
         supplementalGroups:
           - 44    # video group for AMD GPU access
