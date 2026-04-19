@@ -28,9 +28,6 @@ spec:
           name: http
         securityContext:
           privileged: true
-          # allowPrivilegeEscalation: false
-          # seccompProfile:
-          #   type: Unconfined
         volumeMounts:
         - name: ollama-models
           mountPath: /root/.ollama
