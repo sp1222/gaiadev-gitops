@@ -64,19 +64,17 @@ spec:
           volumeMounts:
             - name: ml-cache
               mountPath: /cache
-            - name: dev-kfd
+            - name: kfd
               mountPath: /dev/kfd
-            - name: dev-dri
+            - name: dri
               mountPath: /dev/dri
             - name: dshm
               mountPath: /dev/shm
           resources:
             requests:
-              # amd.com/gpu: 1
               cpu: 200m
               memory: 2Gi
             limits:
-              # amd.com/gpu: 1
               cpu: 4000m
               memory: 8Gi
           livenessProbe:
@@ -97,10 +95,10 @@ spec:
         - name: ml-cache
           persistentVolumeClaim:
             claimName: immich-ml-cache
-        - name: dev-kfd
+        - name: kfd
           hostPath:
             path: /dev/kfd
-        - name: dev-dri
+        - name: dri
           hostPath:
             path: /dev/dri
         - name: dshm

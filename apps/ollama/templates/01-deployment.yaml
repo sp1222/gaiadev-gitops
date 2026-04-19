@@ -31,13 +31,15 @@ spec:
           mountPath: /root/.ollama
         - name: ollama-cache
           mountPath: /root/.cache
+        - mountPath: /dev/kfd
+          name: kfd
+        - mountPath: /dev/dri
+          name: dri
         resources:
           requests:
-            amd.com/gpu: 1
             cpu: 500m
             memory: 2Gi
           limits:
-            amd.com/gpu: 1
             cpu: 4000m
             memory: 24Gi
         livenessProbe:
