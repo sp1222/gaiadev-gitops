@@ -27,10 +27,10 @@ spec:
         - containerPort: 11434
           name: http
         securityContext:
-          privileged: false
-          allowPrivilegeEscalation: false
-          seccompProfile:
-            type: Unconfined
+          privileged: true
+          # allowPrivilegeEscalation: false
+          # seccompProfile:
+          #   type: Unconfined
         volumeMounts:
         - name: ollama-models
           mountPath: /root/.ollama
