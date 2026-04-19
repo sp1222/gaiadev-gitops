@@ -33,9 +33,11 @@ spec:
           mountPath: /root/.cache
         resources:
           requests:
+            amd.com/gpu: 1
             cpu: 500m
             memory: 2Gi
           limits:
+            amd.com/gpu: 1
             cpu: 4000m
             memory: 24Gi
         livenessProbe:
