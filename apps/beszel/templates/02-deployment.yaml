@@ -31,6 +31,9 @@ spec:
         env:
         - name: DATA_DIR
           value: /beszel_data
+          env:
+        - name: GPU_COLLECTOR
+          value: amd_sysfs
         volumeMounts:
         - name: data
           mountPath: /beszel_data
