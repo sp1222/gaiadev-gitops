@@ -25,7 +25,7 @@ HOMARR_PVC="$PVC_BASE/pvc-3bbb119b-9040-44c3-a33d-e677e600222c"
 IMMICH_LIBRARY_PVC="$PVC_BASE/pvc-139cbaa8-6c02-441c-8ae2-709363c901ca"
 
 # Clean up old logs, keeps about 2 weeks of history
-tail -n 2000 /var/log/your_log_file > /var/log/your_log_file.tmp && mv /var/log/your_log_file.tmp /var/log/your_log_file
+tail -n 2000 /var/log/restic_backup.log > /var/log/restic_backup.log.tmp && mv /var/log/restic_backup.log.tmp /var/log/restic_backup.log
 
 # Prevent overlapping backup jobs
 LOCKFILE="/tmp/restic-backup.lock"
@@ -66,15 +66,17 @@ backup_sqlite() {
   local SRC="$1"
   local DST="$2"
   echo "--- Backing up $SRC ---" >> $LOG
-  # Uses WAL checkpoint + cp for NFS-mounted databases to avoid locking issues
-  # Falls back gracefully if checkpoint fails (db may not be in WAL mode)
-  # Attempt WAL checkpoint to flush any pending writes
-  sqlite3 "$SRC" "PRAGMA wal_checkpoint(TRUNCATE);" >> $LOG 2>&1 || true
-  # Copy the database file
-  cp "$SRC" "$DST" >> $LOG 2>&1
+
+  # Use SQLite's Online Backup API — safe for live, actively-written databases.
+  # This coordinates with the WAL and handles concurrent writes correctly.
+  sqlite3 "$SRC" ".backup '$DST'" >> $LOG 2>&1
+
   if [ $? -ne 0 ]; then
     echo "!!! WARNING: Failed to backup $SRC" >> $LOG
     ERRORS+=("$SRC")
+  else
+    # Verify the backup is not corrupt
+    sqlite3 "$DST" "PRAGMA integrity_check;" >> $LOG 2>&1
   fi
 }
 
