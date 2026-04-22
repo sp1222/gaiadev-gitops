@@ -35,7 +35,7 @@ images:
 
   nginx:
     repository: nginx
-    tag: "1.29.8-alpine"
+    tag: "1.30.0-alpine"
 
   ollamaRocm:
     repository: ghcr.io/sp1222/ollama-rocm-gfx-1010
