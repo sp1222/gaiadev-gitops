@@ -11,7 +11,7 @@ spec:
   storageClassName: nfs
   nfs:
     server: 192.168.0.99
-    path: /mnt/vol1/nfs/calibre/library
+    path: /mnt/vol1/nfs/calibre-library
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -40,7 +40,7 @@ spec:
   storageClassName: nfs
   nfs:
     server: 192.168.0.99
-    path: /mnt/vol1/nfs/calibre/config
+    path: /mnt/vol1/nfs/calibre-config
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -69,7 +69,7 @@ spec:
   storageClassName: nfs
   nfs:
     server: 192.168.0.99
-    path: /mnt/vol1/nfs/calibre/ingest
+    path: /mnt/vol1/nfs/calibre-ingest
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
