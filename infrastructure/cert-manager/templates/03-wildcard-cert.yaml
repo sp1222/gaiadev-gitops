@@ -22,6 +22,7 @@ spec:
     - "immich.gaiadev"
     - "home.gaiadev"
     - "certs.gaiadev"
+    - "calibre.gaiadev"
   issuerRef:
     name: gaiadev-root-issuer
     kind: ClusterIssuer

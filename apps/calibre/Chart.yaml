@@ -1,0 +1,6 @@
+apiVersion: v2
+name: calibre
+description: Helm chart for Calibre-Web-Automated ebook library automation in the gaiadev cluster
+type: application
+version: 1.0.0
+appVersion: "4.0.6"

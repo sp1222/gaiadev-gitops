@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: calibre
+  namespace: calibre
+  labels:
+    app: calibre
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: calibre
+  template:
+    metadata:
+      labels:
+        app: calibre
+    spec:
+      containers:
+      - name: calibre
+        image: {{ .Values.images.calibreWebAutomated.repository }}:{{ .Values.images.calibreWebAutomated.tag }}
+        ports:
+        - containerPort: 8083
+          name: http
+        env:
+        - name: PUID
+          value: "1000"
+        - name: PGID
+          value: "1000"
+        - name: TZ
+          value: UTC
+        - name: NETWORK_SHARE_MODE
+          value: "true"
+        volumeMounts:
+        - name: library
+          mountPath: /calibre-library
+        - name: config
+          mountPath: /config
+        - name: ingest
+          mountPath: /cwa-book-ingest
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+          limits:
+            cpu: 2000m
+            memory: 4Gi
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8083
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8083
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+      volumes:
+      - name: library
+        persistentVolumeClaim:
+          claimName: calibre-library-pvc
+      - name: config
+        persistentVolumeClaim:
+          claimName: calibre-config-pvc
+      - name: ingest
+        persistentVolumeClaim:
+          claimName: calibre-ingest-pvc
