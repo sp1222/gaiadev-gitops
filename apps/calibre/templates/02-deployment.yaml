@@ -15,6 +15,15 @@ spec:
       labels:
         app: calibre
     spec:
+      initContainers:
+      - name: init-calibre-dirs
+        image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
+        command:
+          - sh
+          - -c
+          - |
+            mkdir -p /calibre-library /config /cwa-book-ingest
+            chmod 755 /calibre-library /config /cwa-book-ingest
       containers:
       - name: calibre
         image: {{ .Values.images.calibreWebAutomated.repository }}:{{ .Values.images.calibreWebAutomated.tag }}
