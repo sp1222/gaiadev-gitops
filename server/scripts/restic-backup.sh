@@ -17,23 +17,22 @@ PVC_BASE="/mnt/vol1/nfs"
 
 # PVC directories - mapped by PVC ID to service
 # Add new PVCs here for backup
-VAULTWARDEN_PVC="$PVC_BASE/pvc-3860dc73-16ef-4945-bfe2-b916979f4e23"
-UPTIME_KUMA_PVC="$PVC_BASE/pvc-1b54795b-50ba-4b78-8e09-ae9a8479e364"
-GOTIFY_PVC="$PVC_BASE/pvc-b590e768-c263-413c-aa1f-917607aee6e4"
-BESZEL_PVC="$PVC_BASE/pvc-0028d3e7-8a8c-4331-b3ba-9cf8fe36d017"
-HOMARR_PVC="$PVC_BASE/pvc-3bbb119b-9040-44c3-a33d-e677e600222c"
-IMMICH_LIBRARY_PVC="$PVC_BASE/pvc-139cbaa8-6c02-441c-8ae2-709363c901ca"
+BESZEL_PVC="$PVC_BASE/beszel"
+GOTIFY_PVC="$PVC_BASE/gotify"
+HOMARR_PVC="$PVC_BASE/homarr"
+IMMICH_LIBRARY_PVC="$PVC_BASE/immich-library"
+UPTIME_KUMA_PVC="$PVC_BASE/uptime-kuma"
+VAULTWARDEN_PVC="$PVC_BASE/vaultwarden"
 
-# Clean up old logs, keeps about 2 weeks of history
-tail -n 2000 /var/log/restic_backup.log > /var/log/restic_backup.log.tmp && mv /var/log/restic_backup.log.tmp /var/log/restic_backup.log
+tail -n 2000 "$LOG" > "${LOG}.tmp" && mv "${LOG}.tmp" "$LOG"
 
 # Prevent overlapping backup jobs
 LOCKFILE="/tmp/restic-backup.lock"
 if [ -f "$LOCKFILE" ]; then
-  echo "=== Backup already running, exiting ===" >> $LOG
+  echo "=== Backup already running, exiting ===" >> "$LOG"
   exit 1
 fi
-touch $LOCKFILE
+touch "$LOCKFILE"
 
 # Temp directory for safe SQLite snapshots
 SQLITE_TMP="/tmp/sqlite-backups"
@@ -45,45 +44,51 @@ cleanup() {
     curl -k -s -X POST "$GOTIFY_URL/message?token=$GOTIFY_TOKEN" \
       -H "Content-Type: application/json" \
       -d "{\"title\": \"✅ Backup Succeeded\", \"message\": \"Completed on $(date).\", \"priority\": 3}" \
-      >> $LOG 2>&1
+      >> "$LOG" 2>&1
   else
     ERROR_LIST=$(printf '* %s ' "${ERRORS[@]}")
     curl -k -s -X POST "$GOTIFY_URL/message?token=$GOTIFY_TOKEN" \
       -H "Content-Type: application/json" \
       -d "{\"title\": \"❌ Backup Failed\", \"message\": \"Errors: $ERROR_LIST\", \"priority\": 8}" \
-      >> $LOG 2>&1
+      >> "$LOG" 2>&1
   fi
-  rm -f $LOCKFILE
-  rm -rf $SQLITE_TMP
+  rm -f "$LOCKFILE"
+  rm -rf "$SQLITE_TMP"
 }
 trap cleanup EXIT
 
-echo -e "\n\n" >> $LOG
-echo "=== Backup started: $(date) ===" >> $LOG
+echo -e "\n\n" >> "$LOG"
+echo "=== Backup started: $(date) ===" >> "$LOG"
 
 # SQLite backup function
 backup_sqlite() {
   local SRC="$1"
   local DST="$2"
-  echo "--- Backing up $SRC ---" >> $LOG
+  echo "--- Backing up $SRC ---" >> "$LOG"
 
   # Use SQLite's Online Backup API — safe for live, actively-written databases.
   # This coordinates with the WAL and handles concurrent writes correctly.
-  sqlite3 "$SRC" ".backup '$DST'" >> $LOG 2>&1
-
+  sqlite3 "$SRC" ".backup '$DST'" >> "$LOG" 2>&1
   if [ $? -ne 0 ]; then
-    echo "!!! WARNING: Failed to backup $SRC" >> $LOG
+    echo "!!! WARNING: Failed to backup $SRC" >> "$LOG"
     ERRORS+=("$SRC")
-  else
-    # Verify the backup is not corrupt
-    sqlite3 "$DST" "PRAGMA integrity_check;" >> $LOG 2>&1
+    return
+  fi
+
+  # Verify the backup is not corrupt.
+  local INTEGRITY
+  INTEGRITY=$(sqlite3 "$DST" "PRAGMA integrity_check;" 2>&1)
+  echo "$INTEGRITY" >> "$LOG"
+  if [ "$INTEGRITY" != "ok" ]; then
+    echo "!!! WARNING: Integrity check failed for backup of $SRC" >> "$LOG"
+    ERRORS+=("$SRC (integrity check failed)")
   fi
 }
 
 # k3s SQLite — local filesystem, use native `.backup` API
-echo "--- Backing up k3s SQLite database ---" >> $LOG
+echo "--- Backing up k3s SQLite database ---" >> "$LOG"
 sqlite3 /var/lib/rancher/k3s/server/db/state.db \
-  ".backup '$SQLITE_TMP/k3s-state.db'" >> $LOG 2>&1
+  ".backup '$SQLITE_TMP/k3s-state.db'" >> "$LOG" 2>&1
 if [ $? -ne 0 ]; then
   ERRORS+=("k3s state database")
 fi
@@ -105,9 +110,9 @@ backup_sqlite "$HOMARR_PVC/db/db.sqlite"             "$SQLITE_TMP/homarr.db"
 # Includes safe SQLite snapshots from `/tmp/sqlite-backups`
 # Includes Immich native `pg_dump` files from the library PVC backups directory
 # Excludes live `.db` files and WAL sidecars to avoid inconsistent captures
-echo "--- Running restic backup ---" >> $LOG
-restic -r $REPO \
-  --password-file $PASSWORD_FILE \
+echo "--- Running restic backup ---" >> "$LOG"
+restic -r "$REPO" \
+  --password-file "$PASSWORD_FILE" \
   --verbose \
   backup \
     / \
@@ -140,21 +145,20 @@ restic -r $REPO \
   --exclude="$BESZEL_PVC/auxiliary.db-shm" \
   --exclude="$BESZEL_PVC/auxiliary.db-wal" \
   --exclude="$HOMARR_PVC/db/db.sqlite" \
-  >> $LOG 2>&1
-
+  >> "$LOG" 2>&1
 RESTIC_RESULT=$?
 if [ $RESTIC_RESULT -ne 0 ]; then
   ERRORS+=("restic backup (exit code $RESTIC_RESULT)")
 fi
 
 # Prune old snapshots
-echo "--- Pruning old snapshots ---" >> $LOG
-restic -r $REPO \
-  --password-file $PASSWORD_FILE \
+echo "--- Pruning old snapshots ---" >> "$LOG"
+restic -r "$REPO" \
+  --password-file "$PASSWORD_FILE" \
   forget --keep-daily 7 --keep-weekly 4 --keep-monthly 3 --prune \
-  >> $LOG 2>&1
+  >> "$LOG" 2>&1
 if [ $? -ne 0 ]; then
   ERRORS+=("restic prune")
 fi
 
-echo "=== Backup finished: $(date) ===" >> $LOG
+echo "=== Backup finished: $(date) ===" >> "$LOG"
