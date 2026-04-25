@@ -18,6 +18,8 @@ PVC_BASE="/mnt/vol1/nfs"
 # PVC directories - mapped by PVC ID to service
 # Add new PVCs here for backup
 BESZEL_PVC="$PVC_BASE/beszel"
+CALIBRE_CONFIG_PVC="$PVC_BASE/calibre-config"
+CALIBRE_LIBRARY_PVC="$PVC_BASE/calibre-library"
 GOTIFY_PVC="$PVC_BASE/gotify"
 HOMARR_PVC="$PVC_BASE/homarr"
 IMMICH_LIBRARY_PVC="$PVC_BASE/immich-library"
@@ -94,12 +96,15 @@ if [ $? -ne 0 ]; then
 fi
 
 # Application SQLite databases — NFS mounted
-backup_sqlite "$VAULTWARDEN_PVC/db.sqlite3"          "$SQLITE_TMP/vaultwarden.db"
-backup_sqlite "$UPTIME_KUMA_PVC/kuma.db"             "$SQLITE_TMP/uptime-kuma.db"
-backup_sqlite "$GOTIFY_PVC/gotify.db"                "$SQLITE_TMP/gotify.db"
-backup_sqlite "$BESZEL_PVC/data.db"                  "$SQLITE_TMP/beszel-data.db"
 backup_sqlite "$BESZEL_PVC/auxiliary.db"             "$SQLITE_TMP/beszel-auxiliary.db"
+backup_sqlite "$BESZEL_PVC/data.db"                  "$SQLITE_TMP/beszel-data.db"
+backup_sqlite "$CALIBRE_CONFIG_PVC/app.db"           "$SQLITE_TMP/calibre-app.db"
+backup_sqlite "$CALIBRE_CONFIG_PVC/cwa.db"           "$SQLITE_TMP/calibre-cwa.db"
+backup_sqlite "$CALIBRE_LIBRARY_PVC/metadata.db"     "$SQLITE_TMP/calibre-metadata.db"
+backup_sqlite "$GOTIFY_PVC/gotify.db"                "$SQLITE_TMP/gotify.db"
 backup_sqlite "$HOMARR_PVC/db/db.sqlite"             "$SQLITE_TMP/homarr.db"
+backup_sqlite "$UPTIME_KUMA_PVC/kuma.db"             "$SQLITE_TMP/uptime-kuma.db"
+backup_sqlite "$VAULTWARDEN_PVC/db.sqlite3"          "$SQLITE_TMP/vaultwarden.db"
 
 # Note: Immich PostgreSQL database is backed up natively by Immich itself
 # Daily compressed SQL dumps are written to:
@@ -129,22 +134,32 @@ restic -r "$REPO" \
   --exclude=/var/lib/rancher/k3s/server/db/state.db-shm \
   --exclude=/var/lib/rancher/k3s/server/db/state.db-wal \
   --exclude=/var/lib/rancher/k3s/agent/containerd \
-  --exclude="$VAULTWARDEN_PVC/db.sqlite3" \
-  --exclude="$VAULTWARDEN_PVC/db.sqlite3-shm" \
-  --exclude="$VAULTWARDEN_PVC/db.sqlite3-wal" \
-  --exclude="$UPTIME_KUMA_PVC/kuma.db" \
-  --exclude="$UPTIME_KUMA_PVC/kuma.db-shm" \
-  --exclude="$UPTIME_KUMA_PVC/kuma.db-wal" \
-  --exclude="$GOTIFY_PVC/gotify.db" \
-  --exclude="$GOTIFY_PVC/gotify.db-shm" \
-  --exclude="$GOTIFY_PVC/gotify.db-wal" \
   --exclude="$BESZEL_PVC/data.db" \
   --exclude="$BESZEL_PVC/data.db-shm" \
   --exclude="$BESZEL_PVC/data.db-wal" \
   --exclude="$BESZEL_PVC/auxiliary.db" \
   --exclude="$BESZEL_PVC/auxiliary.db-shm" \
   --exclude="$BESZEL_PVC/auxiliary.db-wal" \
+  --exclude="$CALIBRE_CONFIG_PVC/app.db" \
+  --exclude="$CALIBRE_CONFIG_PVC/app.db-shm" \
+  --exclude="$CALIBRE_CONFIG_PVC/app.db-wal" \
+  --exclude="$CALIBRE_CONFIG_PVC/cwa.db" \
+  --exclude="$CALIBRE_CONFIG_PVC/cwa.db-shm" \
+  --exclude="$CALIBRE_CONFIG_PVC/cwa.db-wal" \
+  --exclude="$CALIBRE_LIBRARY_PVC/metadata.db" \
+  --exclude="$CALIBRE_LIBRARY_PVC/metadata.db-shm" \
+  --exclude="$CALIBRE_LIBRARY_PVC/metadata.db-wal" \
+  --exclude="$GOTIFY_PVC/gotify.db" \
+  --exclude="$GOTIFY_PVC/gotify.db-shm" \
+  --exclude="$GOTIFY_PVC/gotify.db-wal" \
   --exclude="$HOMARR_PVC/db/db.sqlite" \
+  --exclude="$UPTIME_KUMA_PVC/kuma.db" \
+  --exclude="$UPTIME_KUMA_PVC/kuma.db-shm" \
+  --exclude="$UPTIME_KUMA_PVC/kuma.db-wal" \
+  --exclude="$VAULTWARDEN_PVC/db.sqlite3" \
+  --exclude="$VAULTWARDEN_PVC/db.sqlite3-shm" \
+  --exclude="$VAULTWARDEN_PVC/db.sqlite3-wal" \
+
   >> "$LOG" 2>&1
 RESTIC_RESULT=$?
 if [ $RESTIC_RESULT -ne 0 ]; then
