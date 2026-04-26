@@ -6,13 +6,11 @@ metadata:
   labels:
     app: seafile
 data:
-  DB_HOST: "seafile-postgres"
-  DB_PORT: "5432"
   SEAFILE_SERVER_HOSTNAME: "seafile.gaiadev"
   SEAFILE_SERVER_PROTOCOL: "https"
   SEAFILE_SERVER_LETSENCRYPT: "false"
+  FORCE_HTTPS_IN_CONF: "true"
   CACHE_PROVIDER: "memcached"
   MEMCACHED_HOST: "seafile-memcached"
   MEMCACHED_PORT: "11211"
   TIME_ZONE: "UTC"
-  ENABLE_SIGNUP: "false"
