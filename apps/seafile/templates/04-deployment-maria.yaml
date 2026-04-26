@@ -27,6 +27,8 @@ spec:
             secretKeyRef:
               name: seafile-secrets
               key: db-root-password
+        - name: MYSQL_ROOT_HOST
+          value: "%"
         - name: MYSQL_LOG_CONSOLE
           value: "true"
         volumeMounts:
