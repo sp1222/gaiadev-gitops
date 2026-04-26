@@ -27,6 +27,24 @@ spec:
             sleep 3
           done
           echo "MariaDB is up"
+      - name: patch-seahub-settings
+        image: busybox
+        command:
+        - sh
+        - -c
+        - |
+          SETTINGS=/shared/seafile/conf/seahub_settings.py
+          if [ -f "$SETTINGS" ]; then
+            grep -q "CSRF_TRUSTED_ORIGINS" "$SETTINGS" || \
+              echo 'CSRF_TRUSTED_ORIGINS = ["https://seafile.gaiadev"]' >> "$SETTINGS"
+            grep -q "USE_X_FORWARDED_HOST" "$SETTINGS" || \
+              echo 'USE_X_FORWARDED_HOST = True' >> "$SETTINGS"
+            grep -q "SECURE_PROXY_SSL_HEADER" "$SETTINGS" || \
+              echo 'SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")' >> "$SETTINGS"
+          fi
+        volumeMounts:
+        - name: seafile-data
+          mountPath: /shared
       containers:
       - name: seafile
         image: {{ .Values.images.seafile.repository }}:{{ .Values.images.seafile.tag }}
