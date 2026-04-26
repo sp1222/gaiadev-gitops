@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: {{ .Values.images.postgres.repository }}:{{ .Values.images.postgres.tag }}
+          image: {{ .Values.images.postgresTensorchord.repository }}:{{ .Values.images.postgresTensorchord.tag }}
           ports:
             - containerPort: 5432
           env:

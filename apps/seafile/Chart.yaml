@@ -1,0 +1,6 @@
+apiVersion: v2
+name: seafile
+description: Helm chart for Seafile (open-source file sync and share platform) in the gaiadev cluster
+type: application
+version: 1.0.0
+appVersion: "11.0.0"

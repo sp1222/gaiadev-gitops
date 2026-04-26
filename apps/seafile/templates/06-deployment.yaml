@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seafile
+  namespace: seafile
+  labels:
+    app: seafile
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: seafile
+  template:
+    metadata:
+      labels:
+        app: seafile
+    spec:
+      initContainers:
+      - name: init-dirs
+        image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
+        command:
+          - sh
+          - -c
+          - |
+            mkdir -p /seafile/seafile-server-data
+            mkdir -p /seafile/logs
+            mkdir -p /seafile/conf
+            chmod 755 /seafile
+        volumeMounts:
+        - name: seafile-data
+          mountPath: /seafile
+      containers:
+      - name: seafile
+        image: {{ .Values.images.seafile.repository }}:{{ .Values.images.seafile.tag }}
+        ports:
+        - containerPort: 8000
+          name: http
+        envFrom:
+        - configMapRef:
+            name: seafile-config
+        env:
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: seafile-secrets
+              key: db-password
+        - name: SEAFILE_ADMIN_EMAIL
+          valueFrom:
+            secretKeyRef:
+              name: seafile-secrets
+              key: admin-email
+        - name: SEAFILE_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: seafile-secrets
+              key: admin-password
+        volumeMounts:
+        - name: seafile-data
+          mountPath: /seafile
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: 1000m
+            memory: 1Gi
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8000
+          initialDelaySeconds: 60
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 5
+      volumes:
+      - name: seafile-data
+        persistentVolumeClaim:
+          claimName: seafile-data-pvc

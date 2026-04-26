@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: seafile-config
+  namespace: seafile
+  labels:
+    app: seafile
+data:
+  # Database configuration
+  DB_ENGINE: "postgres"
+  DB_HOST: "seafile-postgres"
+  DB_PORT: "5432"
+  DB_NAME: "seafile"
+  DB_USER: "seafile"
+  
+  # Server configuration
+  SEAFILE_SERVER_HOSTNAME: "seafile.gaiadev"
+  SEAFILE_SERVER_PROTOCOL: "https"
+  
+  # Memcached
+  MEMCACHED_HOST: "seafile-memcached"
+  MEMCACHED_PORT: "11211"
+  
+  # Features
+  ENABLE_SIGNUP: "false"
+  ENABLE_SHARE_LINK: "true"
+  ENABLE_FILE_COMMENTS: "true"
+  
+  # Timezone
+  TZ: "UTC"

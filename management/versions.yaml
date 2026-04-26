@@ -37,13 +37,13 @@ images:
     repository: ghcr.io/immich-app/immich-server
     tag: "v2.7.5"
 
-  nginx:
-    repository: nginx
-    tag: "1.30.0-alpine"
-
   ollamaRocm:
     repository: ghcr.io/sp1222/ollama-rocm-gfx-1010
     tag: "ollama-0.18.2"
+
+  seafile:
+    repository: seafileltd/seafile-mc
+    tag: "11.0-latest"
 
   uptimeKuma:
     repository: louislam/uptime-kuma
@@ -54,13 +54,26 @@ images:
     tag: "1.35.7"
 
   # database images to use across applicable services
-  postgres:
+  memcached:
+    repository: memcached
+    tag: "1.6-alpine"
+
+  postgresAlpine:
+    repository: postgres
+    tag: "17-alpine"
+
+  postgresTensorchord:
     repository: tensorchord/pgvecto-rs
     tag: "pg14-v0.2.0"
  
   redis:
     repository: redis
     tag: "8.6-alpine"
+  
+  # nginx image to use across applicable services
+  nginx:
+    repository: nginx
+    tag: "1.30.0-alpine"
 
   # kubectl image to use across applicable services
   bitnamiKubectl:
