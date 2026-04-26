@@ -15,35 +15,23 @@ spec:
       labels:
         app: seafile
     spec:
-      initContainers:
-      - name: init-dirs
-        image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
-        command:
-          - sh
-          - -c
-          - |
-            mkdir -p /seafile/seafile-server-data
-            mkdir -p /seafile/logs
-            mkdir -p /seafile/conf
-            chmod 755 /seafile
-        volumeMounts:
-        - name: seafile-data
-          mountPath: /seafile
       containers:
       - name: seafile
         image: {{ .Values.images.seafile.repository }}:{{ .Values.images.seafile.tag }}
         ports:
-        - containerPort: 8000
+        - containerPort: 80
           name: http
         envFrom:
         - configMapRef:
             name: seafile-config
         env:
-        - name: DB_PASSWORD
+        - name: DB_HOST
+          value: "seafile-mariadb"
+        - name: DB_ROOT_PASSWD
           valueFrom:
             secretKeyRef:
               name: seafile-secrets
-              key: db-password
+              key: db-root-password
         - name: SEAFILE_ADMIN_EMAIL
           valueFrom:
             secretKeyRef:
@@ -56,7 +44,7 @@ spec:
               key: admin-password
         volumeMounts:
         - name: seafile-data
-          mountPath: /seafile
+          mountPath: /shared
         resources:
           requests:
             cpu: 250m
@@ -67,15 +55,15 @@ spec:
         livenessProbe:
           httpGet:
             path: /
-            port: 8000
-          initialDelaySeconds: 60
-          periodSeconds: 10
+            port: 80
+          initialDelaySeconds: 120
+          periodSeconds: 15
         readinessProbe:
           httpGet:
             path: /
-            port: 8000
-          initialDelaySeconds: 30
-          periodSeconds: 5
+            port: 80
+          initialDelaySeconds: 60
+          periodSeconds: 10
       volumes:
       - name: seafile-data
         persistentVolumeClaim:

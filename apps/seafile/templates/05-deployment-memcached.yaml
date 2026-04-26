@@ -28,6 +28,16 @@ spec:
           limits:
             cpu: 500m
             memory: 512Mi
+        livenessProbe:
+          tcpSocket:
+            port: 11211
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          tcpSocket:
+            port: 11211
+          initialDelaySeconds: 5
+          periodSeconds: 5
 
 ---
 apiVersion: v1

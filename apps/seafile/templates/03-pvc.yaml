@@ -23,9 +23,9 @@ metadata:
     component: data
 spec:
   accessModes:
-    - ReadWriteOnce
+    - ReadWriteMany
   storageClassName: nfs
-  volumeName: seafile-data-pvc
+  volumeName: seafile-data-pv
   resources:
     requests:
       storage: 500Gi
@@ -33,7 +33,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: seafile-db-pv
+  name: seafile-mariadb-pv
 spec:
   capacity:
     storage: 20Gi
@@ -43,21 +43,21 @@ spec:
   storageClassName: nfs
   nfs:
     server: 192.168.0.99
-    path: /mnt/vol1/nfs/seafile-postgres
+    path: /mnt/vol1/nfs/seafile-mariadb
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: seafile-db-pvc
+  name: seafile-mariadb-pvc
   namespace: seafile
   labels:
     app: seafile
-    component: postgres
+    component: mariadb
 spec:
   accessModes:
-    - ReadWriteOnce
+    - ReadWriteMany
   storageClassName: nfs
-  volumeName: seafile-db-pv
+  volumeName: seafile-mariadb-pv
   resources:
     requests:
       storage: 20Gi
