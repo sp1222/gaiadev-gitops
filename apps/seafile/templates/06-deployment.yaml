@@ -6,7 +6,7 @@ metadata:
   labels:
     app: seafile
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: seafile
@@ -15,6 +15,18 @@ spec:
       labels:
         app: seafile
     spec:
+      initContainers:
+      - name: wait-for-mariadb
+        image: busybox
+        command:
+        - sh
+        - -c
+        - |
+          until nc -z seafile-mariadb 3306; do
+            echo "Waiting for MariaDB..."
+            sleep 3
+          done
+          echo "MariaDB is up"
       containers:
       - name: seafile
         image: {{ .Values.images.seafile.repository }}:{{ .Values.images.seafile.tag }}
