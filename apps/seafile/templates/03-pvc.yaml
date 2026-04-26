@@ -29,35 +29,35 @@ spec:
   resources:
     requests:
       storage: 500Gi
-# ---
-# apiVersion: v1
-# kind: PersistentVolume
-# metadata:
-#   name: seafile-mariadb-pv
-# spec:
-#   capacity:
-#     storage: 20Gi
-#   accessModes:
-#     - ReadWriteMany
-#   persistentVolumeReclaimPolicy: Retain
-#   storageClassName: nfs
-#   nfs:
-#     server: 192.168.0.99
-#     path: /mnt/vol1/nfs/seafile-mariadb
-# ---
-# apiVersion: v1
-# kind: PersistentVolumeClaim
-# metadata:
-#   name: seafile-mariadb-pvc
-#   namespace: seafile
-#   labels:
-#     app: seafile
-#     component: mariadb
-# spec:
-#   accessModes:
-#     - ReadWriteMany
-#   storageClassName: nfs
-#   volumeName: seafile-mariadb-pv
-#   resources:
-#     requests:
-#       storage: 20Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: seafile-mariadb-pv
+spec:
+  capacity:
+    storage: 20Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs
+  nfs:
+    server: 192.168.0.99
+    path: /mnt/vol1/nfs/seafile-mariadb
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: seafile-mariadb-pvc
+  namespace: seafile
+  labels:
+    app: seafile
+    component: mariadb
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: nfs
+  volumeName: seafile-mariadb-pv
+  resources:
+    requests:
+      storage: 20Gi
