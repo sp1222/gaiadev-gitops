@@ -23,6 +23,8 @@ CALIBRE_LIBRARY_PVC="$PVC_BASE/calibre-library"
 GOTIFY_PVC="$PVC_BASE/gotify"
 HOMARR_PVC="$PVC_BASE/homarr"
 IMMICH_LIBRARY_PVC="$PVC_BASE/immich-library"
+SEAFILE_DATA_PVC="$PVC_BASE/seafile-data"
+SEAFILE_MARIADB_PVC="$PVC_BASE/seafile-mariadb"
 UPTIME_KUMA_PVC="$PVC_BASE/uptime-kuma"
 VAULTWARDEN_PVC="$PVC_BASE/vaultwarden"
 
@@ -39,6 +41,8 @@ touch "$LOCKFILE"
 # Temp directory for safe SQLite snapshots
 SQLITE_TMP="/tmp/sqlite-backups"
 mkdir -p "$SQLITE_TMP"
+MARIA_TMP="/tmp/mariadb-backups"
+mkdir -p "$MARIA_TMP"
 
 # Runs on exit — sends Gotify notification and cleans up temp files
 cleanup() {
@@ -106,6 +110,31 @@ backup_sqlite "$HOMARR_PVC/db/db.sqlite"             "$SQLITE_TMP/homarr.db"
 backup_sqlite "$UPTIME_KUMA_PVC/kuma.db"             "$SQLITE_TMP/uptime-kuma.db"
 backup_sqlite "$VAULTWARDEN_PVC/db.sqlite3"          "$SQLITE_TMP/vaultwarden.db"
 
+# MariaDB backup function using kubectl exec
+backup_mariadb() {
+  local NAMESPACE="$1"
+  local DEPLOYMENT="$2"
+  local DST="$3"
+  echo "--- Backing up MariaDB ($NAMESPACE/$DEPLOYMENT) ---" >> "$LOG"
+  kubectl exec -n "$NAMESPACE" deployment/"$DEPLOYMENT" -- \
+    bash -c 'mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" --all-databases --single-transaction --quick' \
+    > "$DST" 2>> "$LOG"
+  if [ $? -ne 0 ]; then
+    echo "!!! WARNING: Failed to dump MariaDB" >> "$LOG"
+    ERRORS+=("seafile mariadb dump")
+    return
+  fi
+  # Verify dump is not empty
+  if [ ! -s "$DST" ]; then
+    echo "!!! WARNING: MariaDB dump is empty" >> "$LOG"
+    ERRORS+=("seafile mariadb dump (empty)")
+  fi
+}
+
+# Seafile MariaDB — dump via kubectl into temp dir
+echo "--- Backing up MariaDB databases ---" >> "$LOG"
+backup_mariadb "seafile" "seafile-mariadb" "$MARIA_TMP/seafile-mariadb.sql"
+
 # Note: Immich PostgreSQL database is backed up natively by Immich itself
 # Daily compressed SQL dumps are written to:
 # `$IMMICH_LIBRARY_PVC/backups/immich-db-backup-*.sql.gz`
@@ -153,6 +182,10 @@ restic -r "$REPO" \
   --exclude="$GOTIFY_PVC/gotify.db-shm" \
   --exclude="$GOTIFY_PVC/gotify.db-wal" \
   --exclude="$HOMARR_PVC/db/db.sqlite" \
+  --exclude="$SEAFILE_MARIADB_PVC/ib_logfile*" \
+  --exclude="$SEAFILE_MARIADB_PVC/ibdata*" \
+  --exclude="$SEAFILE_MARIADB_PVC/ibtmp*" \
+  --exclude="$SEAFILE_MARIADB_PVC/aria_log*" \
   --exclude="$UPTIME_KUMA_PVC/kuma.db" \
   --exclude="$UPTIME_KUMA_PVC/kuma.db-shm" \
   --exclude="$UPTIME_KUMA_PVC/kuma.db-wal" \
