@@ -27,7 +27,7 @@ images:
 
   homarr:
     repository: ghcr.io/homarr-labs/homarr
-    tag: "v1.59.3"
+    tag: "v1.60.0"
   
   immichMachineLearning:
     repository: ghcr.io/immich-app/immich-machine-learning
