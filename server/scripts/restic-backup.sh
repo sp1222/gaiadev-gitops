@@ -11,6 +11,7 @@ GOTIFY_TOKEN="GOTIFY_TOKEN"
 
 # Tracked errors for notification
 ERRORS=()
+WARNINGS=()
 
 # PVC base path (NFS provisioner root)
 PVC_BASE="/mnt/vol1/nfs"
@@ -46,10 +47,18 @@ mkdir -p "$MARIA_TMP"
 
 # Runs on exit — sends Gotify notification and cleans up temp files
 cleanup() {
-  if [ ${#ERRORS[@]} -eq 0 ]; then
+  local MESSAGE
+  if [ ${#ERRORS[@]} -eq 0 ] && [ ${#WARNINGS[@]} -eq 0 ]; then
     curl -k -s -X POST "$GOTIFY_URL/message?token=$GOTIFY_TOKEN" \
       -H "Content-Type: application/json" \
       -d "{\"title\": \"✅ Backup Succeeded\", \"message\": \"Completed on $(date).\", \"priority\": 3}" \
+      >> "$LOG" 2>&1
+  elif [ ${#ERRORS[@]} -eq 0 ] && [ ${#WARNINGS[@]} -gt 0 ]; then
+    # Completed but some databases needed repair — worth knowing about
+    WARN_LIST=$(printf '* %s ' "${WARNINGS[@]}")
+    curl -k -s -X POST "$GOTIFY_URL/message?token=$GOTIFY_TOKEN" \
+      -H "Content-Type: application/json" \
+      -d "{\"title\": \"⚠️ Backup Succeeded (with repairs)\", \"message\": \"Completed on $(date). Repaired: $WARN_LIST\", \"priority\": 5}" \
       >> "$LOG" 2>&1
   else
     ERROR_LIST=$(printf '* %s ' "${ERRORS[@]}")
@@ -66,28 +75,95 @@ trap cleanup EXIT
 echo -e "\n\n" >> "$LOG"
 echo "=== Backup started: $(date) ===" >> "$LOG"
 
-# SQLite backup function
+# Attempt to recover a corrupt SQLite database via .dump | reload.
+# This salvages readable rows while skipping corrupt pages.
+# The recovered database is written to DST; the original is left untouched.
+# Returns 0 if recovery produced a clean database, 1 otherwise.
+repair_sqlite() {
+  local SRC="$1"
+  local DST="$2"
+  local DUMP_FILE="${DST}.recovery.sql"
+
+  echo "    Attempting .dump recovery for $SRC" >> "$LOG"
+
+  # Dump everything sqlite3 can read — it skips unreadable pages
+  sqlite3 "$SRC" ".dump" > "$DUMP_FILE" 2>> "$LOG"
+  local DUMP_EXIT=$?
+
+  if [ $DUMP_EXIT -ne 0 ] || [ ! -s "$DUMP_FILE" ]; then
+    echo "    !!! .dump failed or produced empty output for $SRC" >> "$LOG"
+    rm -f "$DUMP_FILE"
+    return 1
+  fi
+
+  # Load the dump into a fresh database
+  local RECOVERED="${DST}.recovered"
+  sqlite3 "$RECOVERED" < "$DUMP_FILE" >> "$LOG" 2>&1
+  local LOAD_EXIT=$?
+  rm -f "$DUMP_FILE"
+
+  if [ $LOAD_EXIT -ne 0 ]; then
+    echo "    !!! Failed to load recovery dump into new database for $SRC" >> "$LOG"
+    rm -f "$RECOVERED"
+    return 1
+  fi
+
+  # Integrity check the recovered database
+  local INTEGRITY
+  INTEGRITY=$(sqlite3 "$RECOVERED" "PRAGMA integrity_check;" 2>&1)
+  if [ "$INTEGRITY" = "ok" ]; then
+    echo "    Recovery succeeded for $SRC — recovered database is clean" >> "$LOG"
+    mv "$RECOVERED" "$DST"
+    return 0
+  else
+    echo "    !!! Recovered database still failed integrity check for $SRC:" >> "$LOG"
+    echo "$INTEGRITY" >> "$LOG"
+    rm -f "$RECOVERED"
+    return 1
+  fi
+}
+
+# SQLite backup function with automatic repair fallback.
+# 1. Uses .backup (Online Backup API) for a safe live snapshot.
+# 2. Runs integrity_check on the result.
+# 3. If corrupt, attempts .dump recovery and alerts via WARNINGS.
+# 4. If recovery also fails, marks as an error.
 backup_sqlite() {
   local SRC="$1"
   local DST="$2"
   echo "--- Backing up $SRC ---" >> "$LOG"
 
-  # Use SQLite's Online Backup API — safe for live, actively-written databases.
-  # This coordinates with the WAL and handles concurrent writes correctly.
   sqlite3 "$SRC" ".backup '$DST'" >> "$LOG" 2>&1
-  if [ $? -ne 0 ]; then
-    echo "!!! WARNING: Failed to backup $SRC" >> "$LOG"
-    ERRORS+=("$SRC")
+  local BACKUP_EXIT=$?
+
+  if [ $BACKUP_EXIT -ne 0 ]; then
+    # .backup failed entirely (file is not a database, I/O error, etc.)
+    # Fall straight through to dump-based recovery from the source
+    echo "!!! .backup failed for $SRC — attempting .dump recovery" >> "$LOG"
+    rm -f "$DST"
+    if repair_sqlite "$SRC" "$DST"; then
+      WARNINGS+=("$SRC (repaired via .dump — .backup failed)")
+    else
+      ERRORS+=("$SRC (backup failed, recovery also failed)")
+    fi
     return
   fi
 
-  # Verify the backup is not corrupt.
+  # .backup succeeded — now verify the copy
   local INTEGRITY
   INTEGRITY=$(sqlite3 "$DST" "PRAGMA integrity_check;" 2>&1)
   echo "$INTEGRITY" >> "$LOG"
-  if [ "$INTEGRITY" != "ok" ]; then
-    echo "!!! WARNING: Integrity check failed for backup of $SRC" >> "$LOG"
-    ERRORS+=("$SRC (integrity check failed)")
+
+  if [ "$INTEGRITY" = "ok" ]; then
+    return
+  fi
+
+  echo "!!! Integrity check failed for backup of $SRC — attempting repair" >> "$LOG"
+  rm -f "$DST"
+  if repair_sqlite "$SRC" "$DST"; then
+    WARNINGS+=("$SRC (repaired via .dump recovery)")
+  else
+    ERRORS+=("$SRC (corrupt, recovery failed)")
   fi
 }
 
