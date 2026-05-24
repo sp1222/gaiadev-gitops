@@ -7,6 +7,8 @@ metadata:
     app: beszel
 spec:
   replicas: 1
+  strategy:
+    type: Recreate # Prevents volume lockouts during updates since SQLite can only have one writer
   selector:
     matchLabels:
       app: beszel
@@ -18,7 +20,7 @@ spec:
       initContainers:
       - name: init-data-dir
         image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
-        command: ['sh', '-c', 'mkdir -p /beszel_data && chmod 755 /beszel_data']
+        command: ['sh', '-c', 'mkdir -p /beszel_data && chmod 777 /beszel_data']
         volumeMounts:
         - name: data
           mountPath: /beszel_data
@@ -31,7 +33,6 @@ spec:
         env:
         - name: DATA_DIR
           value: /beszel_data
-          env:
         - name: GPU_COLLECTOR
           value: amd_sysfs
         volumeMounts:
