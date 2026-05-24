@@ -15,7 +15,7 @@ images:
 
   busybox:
     repository: busybox
-    tag: "1.37.0-glibc"
+    tag: "1.38.0-glibc"
 
   calibreWebAutomated:
     repository: crocodilestick/calibre-web-automated
