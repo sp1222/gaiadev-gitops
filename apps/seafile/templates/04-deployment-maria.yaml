@@ -49,22 +49,18 @@ spec:
         livenessProbe:
           exec:
             command:
-            - mariadb-admin
-            - ping
-            - -u
-            - root
-            - -p$(MYSQL_ROOT_PASSWORD)
+            - /bin/sh
+            - -c
+            - "mariadb-admin ping -u root -p${MYSQL_ROOT_PASSWORD}"
           initialDelaySeconds: 30
           periodSeconds: 10
           timeoutSeconds: 5
         readinessProbe:
           exec:
             command:
-            - mariadb-admin
-            - ping
-            - -u
-            - root
-            - -p$(MYSQL_ROOT_PASSWORD)
+            - /bin/sh
+            - -c
+            - "mariadb-admin ping -u root -p${MYSQL_ROOT_PASSWORD}"
           initialDelaySeconds: 15
           periodSeconds: 5
           timeoutSeconds: 3
