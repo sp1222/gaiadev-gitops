@@ -64,7 +64,7 @@ images:
 
   postgresAlpine:
     repository: postgres
-    tag: "17-alpine"
+    tag: "18-alpine"
 
   postgresTensorchord:
     repository: tensorchord/pgvecto-rs
