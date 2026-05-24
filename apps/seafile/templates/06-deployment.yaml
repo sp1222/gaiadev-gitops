@@ -56,6 +56,11 @@ spec:
             secretKeyRef:
               name: seafile-secrets
               key: admin-password
+        - name: JWT_PRIVATE_KEY
+          valueFrom:
+            secretKeyRef:
+              name: seafile-secrets
+              key: jwt-private-key
         - name: SEAFILE_URL
           value: "https://seafile.gaiadev"
         - name: SEAHUB_CSRF_TRUSTED_ORIGINS
