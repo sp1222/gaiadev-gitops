@@ -49,7 +49,6 @@ spec:
           mountPath: /shared
       containers:
       - name: seafile
-        command: ["/bin/sh", "-c", "sleep 3600"]
         image: {{ .Values.images.seafile.repository }}:{{ .Values.images.seafile.tag }}
         ports:
         - containerPort: 80
