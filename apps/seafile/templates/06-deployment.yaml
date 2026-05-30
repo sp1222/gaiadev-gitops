@@ -36,7 +36,7 @@ spec:
           - name: seafile-data
             mountPath: /data/seafile
       - name: wait-for-mariadb
-        image: {{ .Values.images.mariadb.repository }}:{{ .Values.images.mariadb.tag }}
+        image: mariadb:11.4
         env:
         - name: DB_PASSWORD
           valueFrom:
@@ -64,7 +64,7 @@ spec:
           echo "MariaDB is ready!"
       containers:
       - name: seafile
-        image: {{ .Values.images.seafile.repository }}:{{ .Values.images.seafile.tag }}
+        image: seafile/seafile:latest  # Update to your desired version
         ports:
         - containerPort: 80
           name: http
