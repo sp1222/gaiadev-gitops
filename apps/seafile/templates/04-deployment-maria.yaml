@@ -33,9 +33,6 @@ spec:
           value: "%"
         - name: MYSQL_LOG_CONSOLE
           value: "true"
-        # Authorizes data migration
-        - name: MARIADB_AUTO_UPGRADE
-          value: "1"
         volumeMounts:
         - name: mariadb-data
           mountPath: /var/lib/mysql
@@ -49,23 +46,21 @@ spec:
         livenessProbe:
           exec:
             command:
-            - mariadb-admin
+            - mysqladmin
             - ping
-            - -u
-            - root
-            - -p$(MYSQL_ROOT_PASSWORD)
+            - -h
+            - localhost
           initialDelaySeconds: 30
           periodSeconds: 10
           timeoutSeconds: 5
         readinessProbe:
           exec:
             command:
-            - mariadb-admin
+            - mysqladmin
             - ping
-            - -u
-            - root
-            - -p$(MYSQL_ROOT_PASSWORD)
-          initialDelaySeconds: 15
+            - -h
+            - localhost
+          initialDelaySeconds: 10
           periodSeconds: 5
           timeoutSeconds: 3
       volumes:
