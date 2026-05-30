@@ -53,8 +53,4 @@ spec:
                   kubectl create secret generic gaiadev-root-ca -n cert-server \
                     --from-file=gaiadev-root-ca.crt=root.crt
                   echo "Root CA secret updated in cert-server namespace"
-
-                  # Restart traefik
-                  kubectl rollout restart deployment/traefik -n kube-system
-                  echo "Traefik restarted successfully"
           restartPolicy: OnFailure
