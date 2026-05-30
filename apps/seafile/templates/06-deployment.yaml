@@ -85,18 +85,18 @@ spec:
         startupProbe:
           exec:
             command:
-            - /bin/sh
-            - -c
-            - "pgrep -f seahub"
+            - pgrep
+            - -f
+            - seahub
           initialDelaySeconds: 30
           periodSeconds: 10
           failureThreshold: 30
         livenessProbe:
           exec:
             command:
-            - /bin/sh
-            - -c
-            - "pgrep -f seahub"
+            - pgrep
+            - -f
+            - seahub
           periodSeconds: 15
           failureThreshold: 5
         readinessProbe:
