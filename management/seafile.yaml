@@ -1,27 +1,27 @@
-# apiVersion: argoproj.io/v1alpha1
-# kind: Application
-# metadata:
-#   name: seafile
-#   namespace: argocd
-# spec:
-#   project: default
-#   sources:
-#     # Seafile deployment manifests
-#     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
-#       path: apps/seafile
-#       targetRevision: HEAD
-#       helm:
-#         valueFiles:
-#           - $gitops/management/versions.yaml
-#     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
-#       targetRevision: HEAD
-#       ref: gitops
-#   destination:
-#     server: 'https://kubernetes.default.svc'
-#     namespace: seafile
-#   syncPolicy:
-#     automated:
-#       prune: true
-#       selfHeal: true
-#     syncOptions:
-#       - CreateNamespace=true
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: seafile
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    # Seafile deployment manifests
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      path: apps/seafile
+      targetRevision: HEAD
+      helm:
+        valueFiles:
+          - $gitops/management/versions.yaml
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      targetRevision: HEAD
+      ref: gitops
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: seafile
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
