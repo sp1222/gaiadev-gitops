@@ -105,7 +105,7 @@ spec:
         readinessProbe:
           httpGet:
             path: /
-            port: 8000
+            port: 80
           periodSeconds: 10
           failureThreshold: 10
       volumes:
