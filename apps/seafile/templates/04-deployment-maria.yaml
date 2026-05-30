@@ -89,11 +89,11 @@ spec:
                   set -e
                   echo "Initializing Seafile database..."
                   
-                  # Wait for MariaDB to be ready (use TCP to avoid socket issues)
+                  # Wait for MariaDB to be ready
                   max_attempts=60
                   attempt=1
                   
-                  until mariadb -h 127.0.0.1 --protocol=TCP -u root -p"${MYSQL_ROOT_PASSWORD}" -e "SELECT 1" &>/dev/null; do
+                  until mariadb -h localhost -u root -p"${MYSQL_ROOT_PASSWORD}" -e "SELECT 1" &>/dev/null; do
                     if [ $attempt -eq $max_attempts ]; then
                       echo "Failed to connect to MariaDB after $max_attempts attempts"
                       exit 1
@@ -105,7 +105,7 @@ spec:
                   
                   # Initialize database and user
                   echo "Creating database and user..."
-                  mariadb -h 127.0.0.1 --protocol=TCP -u root -p"${MYSQL_ROOT_PASSWORD}" <<EOF
+                  mariadb -h localhost -u root -p"${MYSQL_ROOT_PASSWORD}" <<EOF
                   CREATE DATABASE IF NOT EXISTS seafile CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
                   CREATE USER IF NOT EXISTS 'seafile'@'%' IDENTIFIED BY '${DB_PASSWORD}';
                   GRANT ALL PRIVILEGES ON seafile.* TO 'seafile'@'%';
@@ -127,7 +127,7 @@ spec:
             command:
             - /bin/sh
             - -c
-            - "mariadb-admin ping -h 127.0.0.1 --protocol=TCP -u root -p${MYSQL_ROOT_PASSWORD}"
+            - "mariadb-admin ping -u root -p${MYSQL_ROOT_PASSWORD}"
           initialDelaySeconds: 30
           periodSeconds: 10
           timeoutSeconds: 5
@@ -136,7 +136,7 @@ spec:
             command:
             - /bin/sh
             - -c
-            - "mariadb-admin ping -h 127.0.0.1 --protocol=TCP -u root -p${MYSQL_ROOT_PASSWORD}"
+            - "mariadb-admin ping -u root -p${MYSQL_ROOT_PASSWORD}"
           initialDelaySeconds: 15
           periodSeconds: 5
           timeoutSeconds: 3
