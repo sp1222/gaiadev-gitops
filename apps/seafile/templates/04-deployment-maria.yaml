@@ -1,157 +1,105 @@
-# apiVersion: apps/v1
-# kind: Deployment
-# metadata:
-#   name: seafile-mariadb
-#   namespace: seafile
-#   labels:
-#     app: seafile-mariadb
-# spec:
-#   replicas: 1
-#   strategy:
-#     type: Recreate
-#   selector:
-#     matchLabels:
-#       app: seafile-mariadb
-#   template:
-#     metadata:
-#       labels:
-#         app: seafile-mariadb
-#     spec:
-#       terminationGracePeriodSeconds: 60
-#       initContainers:
-#       - name: init-mariadb
-#         image: busybox:latest
-#         securityContext:
-#           runAsUser: 0  # root
-#         command:
-#           - sh
-#           - -c
-#           - |
-#             set -e
-#             echo "Initializing MariaDB directory..."
-#             mkdir -p /var/lib/mysql
-#             chmod 755 /var/lib/mysql
-#             chown -R 999:999 /var/lib/mysql
-#             chmod 700 /var/lib/mysql
-#             echo "MariaDB directory initialized"
-#         volumeMounts:
-#           - name: mariadb-data
-#             mountPath: /var/lib/mysql
-#       containers:
-#       - name: mariadb
-#         image: {{ .Values.images.mariadb.repository }}:{{ .Values.images.mariadb.tag }}
-#         ports:
-#         - containerPort: 3306
-#         env:
-#         - name: MYSQL_ROOT_PASSWORD
-#           valueFrom:
-#             secretKeyRef:
-#               name: seafile-secrets
-#               key: db-root-password
-#         - name: MYSQL_ROOT_HOST
-#           value: "%"
-#         - name: MYSQL_LOG_CONSOLE
-#           value: "true"
-#         # Authorizes data migration
-#         - name: MARIADB_AUTO_UPGRADE
-#           value: "1"
-#         - name: DB_PASSWORD
-#           valueFrom:
-#             secretKeyRef:
-#               name: seafile-secrets
-#               key: db-root-password
-#         lifecycle:
-#           postStart:
-#             exec:
-#               command:
-#                 - sh
-#                 - -c
-#                 - |
-#                   set +e
-#                   echo "Initializing Seafile database..."
-                  
-#                   # Wait for MariaDB to be ready (use TCP to avoid socket issues)
-#                   max_attempts=60
-#                   attempt=1
-                  
-#                   while [ $attempt -le $max_attempts ]; do
-#                     if mariadb -h 127.0.0.1 --protocol=TCP -u root -p"${MYSQL_ROOT_PASSWORD}" -e "SELECT 1;" >/dev/null 2>&1; then
-#                       echo "MariaDB is ready"
-#                       break
-#                     fi
-#                     if [ $attempt -eq $max_attempts ]; then
-#                       echo "ERROR: Failed to connect to MariaDB after $max_attempts attempts" >&2
-#                       exit 1
-#                     fi
-#                     echo "Waiting for MariaDB (attempt $attempt/$max_attempts)..."
-#                     sleep 1
-#                     attempt=$((attempt+1))
-#                   done
-                  
-#                   # Initialize database and user using password piping for reliability
-#                   echo "Creating database and user..."
-#                   printf "%s\n%s\n%s\n%s\n%s\n" \
-#                     "CREATE DATABASE IF NOT EXISTS seafile CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" \
-#                     "CREATE USER IF NOT EXISTS 'seafile'@'%' IDENTIFIED BY '${DB_PASSWORD}';" \
-#                     "GRANT ALL PRIVILEGES ON seafile.* TO 'seafile'@'%';" \
-#                     "FLUSH PRIVILEGES;" | \
-#                     mariadb -h 127.0.0.1 --protocol=TCP -u root -p"${MYSQL_ROOT_PASSWORD}"
-#                   RESULT=$?
-#                   if [ $RESULT -ne 0 ]; then
-#                     echo "ERROR: Database initialization failed with exit code $RESULT" >&2
-#                     exit 1
-#                   fi
-#                   echo "Database initialization complete"
-#                   exit 0
-#         volumeMounts:
-#         - name: mariadb-data
-#           mountPath: /var/lib/mysql
-#         resources:
-#           requests:
-#             cpu: 250m
-#             memory: 512Mi
-#           limits:
-#             cpu: 1000m
-#             memory: 1Gi
-#         livenessProbe:
-#           exec:
-#             command:
-#             - /bin/sh
-#             - -c
-#             - "mariadb-admin ping -h 127.0.0.1 --protocol=TCP -u root -p${MYSQL_ROOT_PASSWORD}"
-#           initialDelaySeconds: 30
-#           periodSeconds: 10
-#           timeoutSeconds: 5
-#         readinessProbe:
-#           exec:
-#             command:
-#             - /bin/sh
-#             - -c
-#             - "mariadb-admin ping -h 127.0.0.1 --protocol=TCP -u root -p${MYSQL_ROOT_PASSWORD}"
-#           initialDelaySeconds: 15
-#           periodSeconds: 5
-#           timeoutSeconds: 3
-#       volumes:
-#       - name: mariadb-data
-#         persistentVolumeClaim:
-#           claimName: seafile-mariadb-pvc
-#       - name: seafile-data
-#         persistentVolumeClaim:
-#           claimName: seafile-data-pvc
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seafile-mariadb
+  namespace: seafile
+  labels:
+    app: seafile-mariadb
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: seafile-mariadb
+  template:
+    metadata:
+      labels:
+        app: seafile-mariadb
+    spec:
+      terminationGracePeriodSeconds: 60
+      initContainers:
+      - name: init-mariadb
+        image: busybox:latest
+        securityContext:
+          runAsUser: 0
+        command:
+          - sh
+          - -c
+          - |
+            set -e
+            echo "Initializing MariaDB directory..."
+            mkdir -p /var/lib/mysql
+            chmod 755 /var/lib/mysql
+            chown -R 999:999 /var/lib/mysql
+            chmod 700 /var/lib/mysql
+            echo "MariaDB directory initialized"
+        volumeMounts:
+          - name: mariadb-data
+            mountPath: /var/lib/mysql
+      containers:
+      - name: mariadb
+        image: {{ .Values.images.mariadb.repository }}:{{ .Values.images.mariadb.tag }}
+        ports:
+        - containerPort: 3306
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: seafile-secrets
+              key: db-root-password
+        - name: MYSQL_ROOT_HOST
+          value: "%"
+        - name: MYSQL_LOG_CONSOLE
+          value: "true"
+        - name: MARIADB_AUTO_UPGRADE
+          value: "1"
+        volumeMounts:
+        - name: mariadb-data
+          mountPath: /var/lib/mysql
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: 1000m
+            memory: 1Gi
+        livenessProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -c
+            - "mariadb-admin ping -h 127.0.0.1 --protocol=TCP -u root -p${MYSQL_ROOT_PASSWORD}"
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+        readinessProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -c
+            - "mariadb-admin ping -h 127.0.0.1 --protocol=TCP -u root -p${MYSQL_ROOT_PASSWORD}"
+          initialDelaySeconds: 15
+          periodSeconds: 5
+          timeoutSeconds: 3
+      volumes:
+      - name: mariadb-data
+        persistentVolumeClaim:
+          claimName: seafile-mariadb-pvc
 
-# ---
-# apiVersion: v1
-# kind: Service
-# metadata:
-#   name: seafile-mariadb
-#   namespace: seafile
-#   labels:
-#     app: seafile-mariadb
-# spec:
-#   type: ClusterIP
-#   ports:
-#   - port: 3306
-#     targetPort: 3306
-#     name: mariadb
-#   selector:
-#     app: seafile-mariadb
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: seafile-mariadb
+  namespace: seafile
+  labels:
+    app: seafile-mariadb
+spec:
+  type: ClusterIP
+  ports:
+  - port: 3306
+    targetPort: 3306
+    name: mariadb
+  selector:
+    app: seafile-mariadb
