@@ -20,12 +20,6 @@ spec:
       initContainers:
       - name: wait-for-mariadb
         image: {{ .Values.images.mariadb.repository }}:{{ .Values.images.mariadb.tag }}
-        env:
-        - name: DB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: seafile-secrets
-              key: db-root-password
         command:
         - sh
         - -c
