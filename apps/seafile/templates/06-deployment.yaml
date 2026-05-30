@@ -45,25 +45,6 @@ spec:
             sleep 2
             attempt=$((attempt+1))
           done
-      - name: init-seafile-data
-        image: busybox:latest
-        securityContext:
-          runAsUser: 0  # root
-        command:
-          - sh
-          - -c
-          - |
-            set -e
-            echo "Initializing Seafile data directory..."
-            mkdir -p /opt/seafile
-            chmod 755 /opt/seafile
-            chown -R 8000:8000 /opt/seafile
-            mkdir -p /opt/seafile/seahub-data
-            mkdir -p /opt/seafile/seafile-data
-            echo "Seafile data directory initialized"
-        volumeMounts:
-          - name: seafile-data
-            mountPath: /opt/seafile
       containers:
       - name: seafile
         image: {{ .Values.images.seafile.repository }}:{{ .Values.images.seafile.tag }}
@@ -133,7 +114,7 @@ spec:
               key: SEAFILE_SERVER_PROTOCOL
         volumeMounts:
         - name: seafile-data
-          mountPath: /opt/seafile
+          mountPath: /shared
         resources:
           requests:
             cpu: 250m
