@@ -1,169 +1,169 @@
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: seafile
-  namespace: seafile
-  labels:
-    app: seafile
-spec:
-  replicas: 1
-  strategy:
-    type: Recreate # Prevents file-locking conflicts across NFS mounts
-  selector:
-    matchLabels:
-      app: seafile
-  template:
-    metadata:
-      labels:
-        app: seafile
-    spec:
-      initContainers:
-      - name: wait-for-mariadb
-        image: {{ .Values.images.mariadb.repository }}:{{ .Values.images.mariadb.tag }}
-        env:
-        - name: DB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: seafile-secrets
-              key: db-root-password
-        command:
-        - sh
-        - -c
-        - |
-          set -e
-          echo "Waiting for MariaDB and database initialization to complete..."
-          max_attempts=120
-          attempt=1
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   name: seafile
+#   namespace: seafile
+#   labels:
+#     app: seafile
+# spec:
+#   replicas: 1
+#   strategy:
+#     type: Recreate # Prevents file-locking conflicts across NFS mounts
+#   selector:
+#     matchLabels:
+#       app: seafile
+#   template:
+#     metadata:
+#       labels:
+#         app: seafile
+#     spec:
+#       initContainers:
+#       - name: wait-for-mariadb
+#         image: {{ .Values.images.mariadb.repository }}:{{ .Values.images.mariadb.tag }}
+#         env:
+#         - name: DB_PASSWORD
+#           valueFrom:
+#             secretKeyRef:
+#               name: seafile-secrets
+#               key: db-root-password
+#         command:
+#         - sh
+#         - -c
+#         - |
+#           set -e
+#           echo "Waiting for MariaDB and database initialization to complete..."
+#           max_attempts=120
+#           attempt=1
           
-          # Wait for MariaDB to be ready and the seafile database to exist
-          until mariadb -h seafile-mariadb -u seafile -p"${DB_PASSWORD}" seafile -e "SELECT 1" &>/dev/null; do
-            if [ $attempt -eq $max_attempts ]; then
-              echo "Failed: MariaDB/database not ready after $max_attempts attempts"
-              exit 1
-            fi
-            echo "Attempt $attempt/$max_attempts: Waiting for MariaDB and database..."
-            sleep 2
-            attempt=$((attempt+1))
-          done
-      - name: init-seafile-data
-        image: busybox:latest
-        securityContext:
-          runAsUser: 0  # root
-        command:
-          - sh
-          - -c
-          - |
-            set -e
-            echo "Initializing Seafile data directory..."
-            mkdir -p /opt/seafile
-            chmod 755 /opt/seafile
-            chown -R 8000:8000 /opt/seafile
-            mkdir -p /opt/seafile/seahub-data
-            mkdir -p /opt/seafile/seafile-data
-            echo "Seafile data directory initialized"
-        volumeMounts:
-          - name: seafile-data
-            mountPath: /opt/seafile
-      containers:
-      - name: seafile
-        image: {{ .Values.images.seafile.repository }}:{{ .Values.images.seafile.tag }}
-        ports:
-        - containerPort: 80
-          name: http
-        envFrom:
-        - configMapRef:
-            name: seafile-config
-        env:
-        - name: DB_HOST
-          value: "seafile-mariadb"
-        - name: DB_USER
-          value: "seafile"
-        - name: DB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: seafile-secrets
-              key: db-root-password
-        - name: SEAFILE_ADMIN_EMAIL
-          valueFrom:
-            secretKeyRef:
-              name: seafile-secrets
-              key: admin-email
-        - name: SEAFILE_ADMIN_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: seafile-secrets
-              key: admin-password
-        - name: JWT_PRIVATE_KEY
-          valueFrom:
-            secretKeyRef:
-              name: seafile-secrets
-              key: jwt-private-key
-        - name: SEAFILE_URL
-          value: "https://seafile.gaiadev"
-        - name: SEAHUB_CSRF_TRUSTED_ORIGINS
-          value: "https://seafile.gaiadev"
-        - name: SECURE_PROXY_SSL_HEADER
-          value: "true"
-        - name: USE_X_FORWARDED_HOST
-          value: "true"
-        - name: CACHE_PROVIDER
-          valueFrom:
-            configMapKeyRef:
-              name: seafile-config
-              key: CACHE_PROVIDER
-        - name: MEMCACHED_HOST
-          valueFrom:
-            configMapKeyRef:
-              name: seafile-config
-              key: MEMCACHED_HOST
-        - name: MEMCACHED_PORT
-          valueFrom:
-            configMapKeyRef:
-              name: seafile-config
-              key: MEMCACHED_PORT
-        - name: SEAFILE_SERVER_HOSTNAME
-          valueFrom:
-            configMapKeyRef:
-              name: seafile-config
-              key: SEAFILE_SERVER_HOSTNAME
-        - name: SEAFILE_SERVER_PROTOCOL
-          valueFrom:
-            configMapKeyRef:
-              name: seafile-config
-              key: SEAFILE_SERVER_PROTOCOL
-        volumeMounts:
-        - name: seafile-data
-          mountPath: /opt/seafile
-        resources:
-          requests:
-            cpu: 250m
-            memory: 512Mi
-          limits:
-            cpu: 1000m
-            memory: 1Gi
-        startupProbe:
-          tcpSocket:
-            port: 80
-          initialDelaySeconds: 60
-          periodSeconds: 10
-          timeoutSeconds: 5
-          failureThreshold: 60
-        livenessProbe:
-          tcpSocket:
-            port: 80
-          periodSeconds: 20
-          timeoutSeconds: 5
-          failureThreshold: 3
-        readinessProbe:
-          httpGet:
-            path: /api/v2/ping/
-            port: 80
-          initialDelaySeconds: 30
-          periodSeconds: 10
-          timeoutSeconds: 5
-          failureThreshold: 5
+#           # Wait for MariaDB to be ready and the seafile database to exist
+#           until mariadb -h seafile-mariadb -u seafile -p"${DB_PASSWORD}" seafile -e "SELECT 1" &>/dev/null; do
+#             if [ $attempt -eq $max_attempts ]; then
+#               echo "Failed: MariaDB/database not ready after $max_attempts attempts"
+#               exit 1
+#             fi
+#             echo "Attempt $attempt/$max_attempts: Waiting for MariaDB and database..."
+#             sleep 2
+#             attempt=$((attempt+1))
+#           done
+#       - name: init-seafile-data
+#         image: busybox:latest
+#         securityContext:
+#           runAsUser: 0  # root
+#         command:
+#           - sh
+#           - -c
+#           - |
+#             set -e
+#             echo "Initializing Seafile data directory..."
+#             mkdir -p /opt/seafile
+#             chmod 755 /opt/seafile
+#             chown -R 8000:8000 /opt/seafile
+#             mkdir -p /opt/seafile/seahub-data
+#             mkdir -p /opt/seafile/seafile-data
+#             echo "Seafile data directory initialized"
+#         volumeMounts:
+#           - name: seafile-data
+#             mountPath: /opt/seafile
+#       containers:
+#       - name: seafile
+#         image: {{ .Values.images.seafile.repository }}:{{ .Values.images.seafile.tag }}
+#         ports:
+#         - containerPort: 80
+#           name: http
+#         envFrom:
+#         - configMapRef:
+#             name: seafile-config
+#         env:
+#         - name: DB_HOST
+#           value: "seafile-mariadb"
+#         - name: DB_USER
+#           value: "seafile"
+#         - name: DB_PASSWORD
+#           valueFrom:
+#             secretKeyRef:
+#               name: seafile-secrets
+#               key: db-root-password
+#         - name: SEAFILE_ADMIN_EMAIL
+#           valueFrom:
+#             secretKeyRef:
+#               name: seafile-secrets
+#               key: admin-email
+#         - name: SEAFILE_ADMIN_PASSWORD
+#           valueFrom:
+#             secretKeyRef:
+#               name: seafile-secrets
+#               key: admin-password
+#         - name: JWT_PRIVATE_KEY
+#           valueFrom:
+#             secretKeyRef:
+#               name: seafile-secrets
+#               key: jwt-private-key
+#         - name: SEAFILE_URL
+#           value: "https://seafile.gaiadev"
+#         - name: SEAHUB_CSRF_TRUSTED_ORIGINS
+#           value: "https://seafile.gaiadev"
+#         - name: SECURE_PROXY_SSL_HEADER
+#           value: "true"
+#         - name: USE_X_FORWARDED_HOST
+#           value: "true"
+#         - name: CACHE_PROVIDER
+#           valueFrom:
+#             configMapKeyRef:
+#               name: seafile-config
+#               key: CACHE_PROVIDER
+#         - name: MEMCACHED_HOST
+#           valueFrom:
+#             configMapKeyRef:
+#               name: seafile-config
+#               key: MEMCACHED_HOST
+#         - name: MEMCACHED_PORT
+#           valueFrom:
+#             configMapKeyRef:
+#               name: seafile-config
+#               key: MEMCACHED_PORT
+#         - name: SEAFILE_SERVER_HOSTNAME
+#           valueFrom:
+#             configMapKeyRef:
+#               name: seafile-config
+#               key: SEAFILE_SERVER_HOSTNAME
+#         - name: SEAFILE_SERVER_PROTOCOL
+#           valueFrom:
+#             configMapKeyRef:
+#               name: seafile-config
+#               key: SEAFILE_SERVER_PROTOCOL
+#         volumeMounts:
+#         - name: seafile-data
+#           mountPath: /opt/seafile
+#         resources:
+#           requests:
+#             cpu: 250m
+#             memory: 512Mi
+#           limits:
+#             cpu: 1000m
+#             memory: 1Gi
+#         startupProbe:
+#           tcpSocket:
+#             port: 80
+#           initialDelaySeconds: 60
+#           periodSeconds: 10
+#           timeoutSeconds: 5
+#           failureThreshold: 60
+#         livenessProbe:
+#           tcpSocket:
+#             port: 80
+#           periodSeconds: 20
+#           timeoutSeconds: 5
+#           failureThreshold: 3
+#         readinessProbe:
+#           httpGet:
+#             path: /api/v2/ping/
+#             port: 80
+#           initialDelaySeconds: 30
+#           periodSeconds: 10
+#           timeoutSeconds: 5
+#           failureThreshold: 5
 
-      volumes:
-      - name: seafile-data
-        persistentVolumeClaim:
-          claimName: seafile-data-pvc
+#       volumes:
+#       - name: seafile-data
+#         persistentVolumeClaim:
+#           claimName: seafile-data-pvc
