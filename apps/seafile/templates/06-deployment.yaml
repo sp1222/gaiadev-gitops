@@ -28,13 +28,13 @@ spec:
           - |
             set -e
             echo "Initializing Seafile data directory..."
-            mkdir -p /opt/seafile
-            chown -R 1000:1000 /opt/seafile
-            chmod 755 /opt/seafile
+            mkdir -p /data/seafile
+            chown -R 1000:1000 /data/seafile
+            chmod 755 /data/seafile
             echo "Seafile data directory initialized"
         volumeMounts:
           - name: seafile-data
-            mountPath: /opt/seafile
+            mountPath: /data/seafile
       - name: wait-for-mariadb
         image: {{ .Values.images.mariadb.repository }}:{{ .Values.images.mariadb.tag }}
         env:
@@ -131,7 +131,7 @@ spec:
               key: SEAFILE_SERVER_PROTOCOL
         volumeMounts:
         - name: seafile-data
-          mountPath: /opt/seafile
+          mountPath: /data/seafile
         resources:
           requests:
             cpu: 250m
