@@ -39,6 +39,7 @@ spec:
             sleep 2
             attempt=$((attempt+1))
           done
+          echo "MariaDB and database are ready"
       containers:
       - name: seafile
         image: {{ .Values.images.seafile.repository }}:{{ .Values.images.seafile.tag }}
@@ -117,14 +118,16 @@ spec:
             cpu: 1000m
             memory: 1Gi
         startupProbe:
-          tcpSocket:
+          httpGet:
+            path: /api/v2/ping/
             port: 80
-          initialDelaySeconds: 60
-          periodSeconds: 10
+          initialDelaySeconds: 30
+          periodSeconds: 15
           timeoutSeconds: 5
-          failureThreshold: 60
+          failureThreshold: 30 
         livenessProbe:
-          tcpSocket:
+          httpGet:
+            path: /api/v2/ping/
             port: 80
           periodSeconds: 20
           timeoutSeconds: 5
@@ -133,10 +136,9 @@ spec:
           httpGet:
             path: /api/v2/ping/
             port: 80
-          initialDelaySeconds: 30
-          periodSeconds: 10
+          periodSeconds: 15
           timeoutSeconds: 5
-          failureThreshold: 5
+          failureThreshold: 3
 
       volumes:
       - name: seafile-data
