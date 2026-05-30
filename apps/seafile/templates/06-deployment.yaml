@@ -19,7 +19,7 @@ spec:
     spec:
       initContainers:
       - name: wait-for-mariadb
-        image: {{ .Values.images.mariadb.repository }}:{{ .Values.images.mariadb.tag }}
+        image: mariadb:13
         command:
         - sh
         - -c
@@ -58,7 +58,7 @@ spec:
           valueFrom:
             secretKeyRef:
               name: seafile-secrets
-              key: db-root-password
+              key: db-password
         - name: SEAFILE_ADMIN_EMAIL
           valueFrom:
             secretKeyRef:
