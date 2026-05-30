@@ -95,20 +95,19 @@ spec:
           timeoutSeconds: 5
           failureThreshold: 30
         livenessProbe:
-          httpGet:
-            path: /api/v2/ping/
-            port: 80
-          initialDelaySeconds: 30
+          exec:
+            command:
+            - /bin/sh
+            - -c
+            - "pgrep -f seahub"
           periodSeconds: 15
           failureThreshold: 5
         readinessProbe:
           httpGet:
-            path: /api/v2/ping/
-            port: 80
-          initialDelaySeconds: 20
+            path: /
+            port: 8000
           periodSeconds: 10
-          timeoutSeconds: 4
-          failureThreshold: 6
+          failureThreshold: 10
       volumes:
       - name: seafile-data
         persistentVolumeClaim:
