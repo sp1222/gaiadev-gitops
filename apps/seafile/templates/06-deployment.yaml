@@ -19,27 +19,16 @@ spec:
     spec:
       initContainers:
       - name: wait-for-mariadb
-        image: mariadb:13
+        image: busybox
         command:
         - sh
         - -c
         - |
-          set -e
-          echo "Waiting for MariaDB and database initialization to complete..."
-          max_attempts=120
-          attempt=1
-          
-          # Wait for MariaDB to be ready and the seafile database to exist
-          until mariadb -h seafile-mariadb -u seafile -p"${DB_PASSWORD}" seafile -e "SELECT 1" &>/dev/null; do
-            if [ $attempt -eq $max_attempts ]; then
-              echo "Failed: MariaDB/database not ready after $max_attempts attempts"
-              exit 1
-            fi
-            echo "Attempt $attempt/$max_attempts: Waiting for MariaDB and database..."
-            sleep 2
-            attempt=$((attempt+1))
+          until nc -z seafile-mariadb 3306; do
+            echo "Waiting for MariaDB..."
+            sleep 3
           done
-          echo "MariaDB and database are ready"
+          echo "MariaDB is up"
       containers:
       - name: seafile
         image: {{ .Values.images.seafile.repository }}:{{ .Values.images.seafile.tag }}
@@ -52,13 +41,11 @@ spec:
         env:
         - name: DB_HOST
           value: "seafile-mariadb"
-        - name: DB_USER
-          value: "seafile"
-        - name: DB_PASSWORD
+        - name: DB_ROOT_PASSWD
           valueFrom:
             secretKeyRef:
               name: seafile-secrets
-              key: db-password
+              key: db-root-password
         - name: SEAFILE_ADMIN_EMAIL
           valueFrom:
             secretKeyRef:
