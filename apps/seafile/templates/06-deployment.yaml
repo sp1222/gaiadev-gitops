@@ -38,8 +38,8 @@ spec:
         - -c
         - |
           echo "Creating .env file..."
-          mkdir -p /shared/seafile
-          cat > /shared/seafile/.env << EOF
+          mkdir -p /opt/seafile/conf
+          cat > /opt/seafile/conf/.env << EOF
           SEAFILE_SERVER_HOSTNAME=${SEAFILE_SERVER_HOSTNAME:-seafile.example.com}
           SEAFILE_SERVER_PROTOCOL=${SEAFILE_SERVER_PROTOCOL:-https}
           PYTHON_EGG_CACHE=/tmp/python-eggs
@@ -56,9 +56,7 @@ spec:
           SEAFILE_DB_PORT=${SEAFILE_MYSQL_DB_PORT:-3306}
           SEAFILE_DB_USER=${SEAFILE_MYSQL_DB_USER:-seafile}
           EOF
-          echo "File created:"
-          ls -la /shared/seafile/.env
-          cat /shared/seafile/.env
+          ls -la /opt/seafile/conf/.env
         envFrom:
         - configMapRef:
             name: seafile-config
@@ -69,9 +67,6 @@ spec:
           value: "3306"
         - name: SEAFILE_MYSQL_DB_USER
           value: "seafile"
-        volumeMounts:
-        - name: seafile-data
-          mountPath: /shared
       containers:
       - name: seafile
         image: {{ .Values.images.seafile.repository }}:{{ .Values.images.seafile.tag }}
