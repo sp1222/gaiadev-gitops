@@ -41,19 +41,21 @@ spec:
         - configMapRef:
             name: seafile-config
         env:
-        - name: DB_HOST
+        - name: SEAFILE_MYSQL_DB_HOST
           value: "seafile-mariadb"
-        - name: DB_ROOT_PASSWD
+        - name: SEAFILE_MYSQL_DB_PORT
+          value: "3306"
+        - name: INIT_SEAFILE_MYSQL_ROOT_PASSWORD
           valueFrom:
             secretKeyRef:
               name: seafile-secrets
               key: db-root-password
-        - name: SEAFILE_ADMIN_EMAIL
+        - name: INIT_SEAFILE_ADMIN_EMAIL
           valueFrom:
             secretKeyRef:
               name: seafile-secrets
               key: admin-email
-        - name: SEAFILE_ADMIN_PASSWORD
+        - name: INIT_SEAFILE_ADMIN_PASSWORD
           valueFrom:
             secretKeyRef:
               name: seafile-secrets
