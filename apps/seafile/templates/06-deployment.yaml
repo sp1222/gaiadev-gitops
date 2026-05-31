@@ -37,9 +37,10 @@ spec:
         - sh
         - -c
         - |
-          echo "Creating .env file..."
-          mkdir -p /opt/seafile/conf
-          cat > /opt/seafile/conf/.env << EOF
+          echo "Creating .env file in persistent storage..."
+          # Target the actual shared directory path
+          mkdir -p /shared/seafile/conf
+          cat > /shared/seafile/conf/.env << EOF
           SEAFILE_SERVER_HOSTNAME=${SEAFILE_SERVER_HOSTNAME:-seafile.example.com}
           SEAFILE_SERVER_PROTOCOL=${SEAFILE_SERVER_PROTOCOL:-https}
           PYTHON_EGG_CACHE=/tmp/python-eggs
@@ -56,10 +57,7 @@ spec:
           SEAFILE_DB_PORT=${SEAFILE_MYSQL_DB_PORT:-3306}
           SEAFILE_DB_USER=${SEAFILE_MYSQL_DB_USER:-seafile}
           EOF
-          ls -la /opt/seafile/conf/.env
-        volumeMounts:
-        - name: seafile-conf
-          mountPath: /opt/seafile/conf
+          ls -la /shared/seafile/conf/.env
         envFrom:
         - configMapRef:
             name: seafile-config
@@ -70,6 +68,10 @@ spec:
           value: "3306"
         - name: SEAFILE_MYSQL_DB_USER
           value: "seafile"
+        # Mount the real PVC here so the init container can write to it
+        volumeMounts:
+        - name: seafile-data
+          mountPath: /shared
       containers:
       - name: seafile
         image: {{ .Values.images.seafile.repository }}:{{ .Values.images.seafile.tag }}
@@ -107,8 +109,6 @@ spec:
         volumeMounts:
         - name: seafile-data
           mountPath: /shared
-        - name: seafile-conf
-          mountPath: /opt/seafile/conf
         resources:
           requests:
             cpu: 250m
@@ -143,5 +143,3 @@ spec:
       - name: seafile-data
         persistentVolumeClaim:
           claimName: seafile-data-pvc
-      - name: seafile-conf
-        emptyDir: {}
