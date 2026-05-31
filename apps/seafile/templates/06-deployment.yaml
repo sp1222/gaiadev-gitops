@@ -55,6 +55,8 @@ spec:
         - configMapRef:
             name: seafile-config
         env:
+        - name: NON_ROOT
+          value: "true"
         - name: DB_HOST
           value: "seafile-mariadb"
         - name: DB_ROOT_PASSWD
