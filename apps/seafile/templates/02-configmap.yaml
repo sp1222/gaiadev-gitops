@@ -14,3 +14,6 @@ data:
   MEMCACHED_HOST: "seafile-memcached"
   MEMCACHED_PORT: "11211"
   TIME_ZONE: "UTC"
+  CSRF_TRUSTED_ORIGINS: '["https://seafile.gaiadev"]'
+  USE_X_FORWARDED_HOST: "True"
+  SECURE_PROXY_SSL_HEADER: '("HTTP_X_FORWARDED_PROTO", "https")'
