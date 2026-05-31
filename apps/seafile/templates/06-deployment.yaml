@@ -31,6 +31,44 @@ spec:
             sleep 3
           done
           echo "MariaDB is up"
+      - name: create-env-file
+        image: busybox
+        command:
+        - sh
+        - -c
+        - |
+          if [ ! -f /shared/seafile/.env ]; then
+            cat > /shared/seafile/.env << EOF
+SEAFILE_SERVER_HOSTNAME=${SEAFILE_SERVER_HOSTNAME:-seafile.example.com}
+SEAFILE_SERVER_PROTOCOL=${SEAFILE_SERVER_PROTOCOL:-https}
+PYTHON_EGG_CACHE=/tmp/python-eggs
+SEAHUB_DB_ENGINE=mysql
+SEAHUB_DB_HOST=${SEAFILE_MYSQL_DB_HOST:-db}
+SEAHUB_DB_PORT=${SEAFILE_MYSQL_DB_PORT:-3306}
+SEAHUB_DB_USER=${SEAFILE_MYSQL_DB_USER:-seafile}
+CCNET_DB_ENGINE=mysql
+CCNET_DB_HOST=${SEAFILE_MYSQL_DB_HOST:-db}
+CCNET_DB_PORT=${SEAFILE_MYSQL_DB_PORT:-3306}
+CCNET_DB_USER=${SEAFILE_MYSQL_DB_USER:-seafile}
+SEAFILE_DB_ENGINE=mysql
+SEAFILE_DB_HOST=${SEAFILE_MYSQL_DB_HOST:-db}
+SEAFILE_DB_PORT=${SEAFILE_MYSQL_DB_PORT:-3306}
+SEAFILE_DB_USER=${SEAFILE_MYSQL_DB_USER:-seafile}
+EOF
+          fi
+        envFrom:
+        - configMapRef:
+            name: seafile-config
+        env:
+        - name: SEAFILE_MYSQL_DB_HOST
+          value: "seafile-mariadb"
+        - name: SEAFILE_MYSQL_DB_PORT
+          value: "3306"
+        - name: SEAFILE_MYSQL_DB_USER
+          value: "seafile"
+        volumeMounts:
+        - name: seafile-data
+          mountPath: /shared
       containers:
       - name: seafile
         image: {{ .Values.images.seafile.repository }}:{{ .Values.images.seafile.tag }}
