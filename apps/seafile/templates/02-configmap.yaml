@@ -17,3 +17,7 @@ data:
   CSRF_TRUSTED_ORIGINS: '["https://seafile.gaiadev"]'
   USE_X_FORWARDED_HOST: "True"
   SECURE_PROXY_SSL_HEADER: '("HTTP_X_FORWARDED_PROTO", "https")'
+  SEAFILE_MYSQL_DB_CCNET_DB_NAME: "ccnet_db"
+  SEAFILE_MYSQL_DB_SEAFILE_DB_NAME: "seafile_db"
+  SEAFILE_MYSQL_DB_SEAHUB_DB_NAME: "seahub_db"
+  SEAFILE_MYSQL_DB_USER: "seafile"

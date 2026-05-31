@@ -60,6 +60,11 @@ spec:
             secretKeyRef:
               name: seafile-secrets
               key: admin-password
+        - name: SEAFILE_MYSQL_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: seafile-secrets
+              key: db-root-password
         volumeMounts:
         - name: seafile-data
           mountPath: /shared
