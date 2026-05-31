@@ -37,25 +37,28 @@ spec:
         - sh
         - -c
         - |
-          if [ ! -f /shared/seafile/.env ]; then
-            printf '%s\n' \
-              "SEAFILE_SERVER_HOSTNAME=${SEAFILE_SERVER_HOSTNAME:-seafile.example.com}" \
-              "SEAFILE_SERVER_PROTOCOL=${SEAFILE_SERVER_PROTOCOL:-https}" \
-              "PYTHON_EGG_CACHE=/tmp/python-eggs" \
-              "SEAHUB_DB_ENGINE=mysql" \
-              "SEAHUB_DB_HOST=${SEAFILE_MYSQL_DB_HOST:-db}" \
-              "SEAHUB_DB_PORT=${SEAFILE_MYSQL_DB_PORT:-3306}" \
-              "SEAHUB_DB_USER=${SEAFILE_MYSQL_DB_USER:-seafile}" \
-              "CCNET_DB_ENGINE=mysql" \
-              "CCNET_DB_HOST=${SEAFILE_MYSQL_DB_HOST:-db}" \
-              "CCNET_DB_PORT=${SEAFILE_MYSQL_DB_PORT:-3306}" \
-              "CCNET_DB_USER=${SEAFILE_MYSQL_DB_USER:-seafile}" \
-              "SEAFILE_DB_ENGINE=mysql" \
-              "SEAFILE_DB_HOST=${SEAFILE_MYSQL_DB_HOST:-db}" \
-              "SEAFILE_DB_PORT=${SEAFILE_MYSQL_DB_PORT:-3306}" \
-              "SEAFILE_DB_USER=${SEAFILE_MYSQL_DB_USER:-seafile}" \
-              > /shared/seafile/.env
-          fi
+          echo "Creating .env file..."
+          mkdir -p /shared/seafile
+          cat > /shared/seafile/.env << EOF
+          SEAFILE_SERVER_HOSTNAME=${SEAFILE_SERVER_HOSTNAME:-seafile.example.com}
+          SEAFILE_SERVER_PROTOCOL=${SEAFILE_SERVER_PROTOCOL:-https}
+          PYTHON_EGG_CACHE=/tmp/python-eggs
+          SEAHUB_DB_ENGINE=mysql
+          SEAHUB_DB_HOST=${SEAFILE_MYSQL_DB_HOST:-db}
+          SEAHUB_DB_PORT=${SEAFILE_MYSQL_DB_PORT:-3306}
+          SEAHUB_DB_USER=${SEAFILE_MYSQL_DB_USER:-seafile}
+          CCNET_DB_ENGINE=mysql
+          CCNET_DB_HOST=${SEAFILE_MYSQL_DB_HOST:-db}
+          CCNET_DB_PORT=${SEAFILE_MYSQL_DB_PORT:-3306}
+          CCNET_DB_USER=${SEAFILE_MYSQL_DB_USER:-seafile}
+          SEAFILE_DB_ENGINE=mysql
+          SEAFILE_DB_HOST=${SEAFILE_MYSQL_DB_HOST:-db}
+          SEAFILE_DB_PORT=${SEAFILE_MYSQL_DB_PORT:-3306}
+          SEAFILE_DB_USER=${SEAFILE_MYSQL_DB_USER:-seafile}
+          EOF
+          echo "File created:"
+          ls -la /shared/seafile/.env
+          cat /shared/seafile/.env
         envFrom:
         - configMapRef:
             name: seafile-config
