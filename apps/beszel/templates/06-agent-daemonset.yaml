@@ -14,21 +14,22 @@ spec:
       labels:
         app: beszel-agent
     spec:
-      hostNetwork: true
-      dnsPolicy: ClusterFirstWithHostNet
       tolerations:
       - operator: Exists
         effect: NoSchedule
       containers:
       - name: beszel-agent
         image: {{ .Values.images.beszelAgent.repository }}:{{ .Values.images.beszelAgent.tag }}
+        ports:
+        - name: agent-port
+          containerPort: 45876
+          hostPort: 45876
+          protocol: TCP
         env:
         - name: PORT
           value: "45876"
-        # FIX: Directly hitting the internal K8s Service endpoint but using HTTPS
-        # This keeps the cryptographic verification engine happy.
         - name: HUB_URL
-          value: "https://cluster.local"
+          value: "https://beszel.gaiadev"
         - name: TOKEN
           valueFrom:
             secretKeyRef:
