@@ -27,7 +27,7 @@ spec:
         - name: PORT
           value: "45876"
         - name: HUB_URL
-          value: "https://beszel.gaiadev"
+          value: "http://beszel.beszel:80"
         - name: TOKEN
           valueFrom:
             secretKeyRef:
