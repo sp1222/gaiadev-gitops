@@ -27,6 +27,8 @@ spec:
           value: "45876"
         - name: HUB_URL
           value: "https://cluster.local"
+        - name: TLS_INSECURE_SKIP_VERIFY
+          value: "true"
         - name: HOST_PROC
           value: "/host/proc"
         - name: TOKEN
