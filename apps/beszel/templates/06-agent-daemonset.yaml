@@ -16,6 +16,11 @@ spec:
     spec:
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
+      dnsConfig:
+        searches:
+          - beszel.svc.cluster.local
+          - svc.cluster.local
+          - cluster.local
       tolerations:
       - operator: Exists
         effect: NoSchedule
@@ -26,7 +31,7 @@ spec:
         - name: PORT
           value: "45876"
         - name: HUB_URL
-          value: "http://beszel.beszel.svc.cluster.local:8090"
+          value: "http://cluster.local"
         - name: HOST_PROC
           value: "/host/proc"
         - name: TOKEN
