@@ -14,11 +14,8 @@ spec:
       labels:
         app: beszel-agent
     spec:
-      # hostNetwork ensures the agent accurately tracks host network interfaces
       hostNetwork: true
-      # Allow Kubernetes DNS to work with hostNetwork
       dnsPolicy: ClusterFirstWithHostNet
-      # This toleration ensures it deploys to control-plane nodes too
       tolerations:
       - operator: Exists
         effect: NoSchedule
@@ -28,8 +25,10 @@ spec:
         env:
         - name: PORT
           value: "45876"
+        # FIX: Directly hitting the internal K8s Service endpoint but using HTTPS
+        # This keeps the cryptographic verification engine happy.
         - name: HUB_URL
-          value: "http://beszel.beszel:80"
+          value: "https://cluster.local"
         - name: TOKEN
           valueFrom:
             secretKeyRef:
@@ -42,17 +41,16 @@ spec:
               key: key
         - name: DISABLE_SSH
           value: "true"
-        # Correct socket pathway for internal K3s monitoring
         - name: DOCKER_HOST
           value: "unix:///run/k3s/containerd/containerd.sock"
         securityContext:
           privileged: true
         volumeMounts:
         - name: proc
-          mountPath: /proc  # Corrected from /host/proc
+          mountPath: /host/proc
           readOnly: true
         - name: sys
-          mountPath: /sys   # Corrected from /host/sys
+          mountPath: /host/sys
           readOnly: true
         - name: containerd-sock
           mountPath: /run/k3s/containerd/containerd.sock
