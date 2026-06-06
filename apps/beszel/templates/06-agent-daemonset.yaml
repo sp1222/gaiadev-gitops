@@ -16,6 +16,8 @@ spec:
     spec:
       # hostNetwork ensures the agent accurately tracks host network interfaces
       hostNetwork: true
+      # Allow Kubernetes DNS to work with hostNetwork
+      dnsPolicy: ClusterFirstWithHostNet
       # This toleration ensures it deploys to control-plane nodes too
       tolerations:
       - operator: Exists
