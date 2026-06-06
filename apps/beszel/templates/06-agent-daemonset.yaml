@@ -18,6 +18,7 @@ spec:
       dnsPolicy: ClusterFirstWithHostNet
       dnsConfig:
         searches:
+          - kube-system.svc.cluster.local
           - beszel.svc.cluster.local
           - svc.cluster.local
           - cluster.local
@@ -32,6 +33,8 @@ spec:
           value: "45876"
         - name: HUB_URL
           value: "http://cluster.local"
+        - name: HOST
+          value: "beszel.gaiadev"
         - name: HOST_PROC
           value: "/host/proc"
         - name: TOKEN

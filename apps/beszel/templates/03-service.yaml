@@ -3,14 +3,13 @@ kind: Service
 metadata:
   name: beszel
   namespace: beszel
-  labels:
-    app: beszel
 spec:
-  type: ClusterIP
-  ports:
-  - port: 80
-    targetPort: 8090
-    protocol: TCP
-    name: http
   selector:
-    app: beszel
+    app: beszel-hub # Matches your hub deployment label
+  ports:
+  - name: http-ui
+    port: 80
+    targetPort: 8090
+  - name: internal-agent
+    port: 8090      # This must be exposed for the DaemonSet to connect
+    targetPort: 8090
