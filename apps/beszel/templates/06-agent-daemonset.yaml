@@ -22,7 +22,7 @@ spec:
         effect: NoSchedule
       containers:
       - name: beszel-agent
-        image: {{ .Values.images.beszel-agent.repository }}:{{ .Values.images.beszel-agent.tag }}
+        image: {{ .Values.images.beszelAgent.repository }}:{{ .Values.images.beszelAgent.tag }}
         env:
         - name: PORT
           value: "45876"
