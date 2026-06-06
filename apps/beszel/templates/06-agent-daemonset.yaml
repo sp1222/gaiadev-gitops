@@ -14,22 +14,21 @@ spec:
       labels:
         app: beszel-agent
     spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
       tolerations:
       - operator: Exists
         effect: NoSchedule
       containers:
       - name: beszel-agent
         image: {{ .Values.images.beszelAgent.repository }}:{{ .Values.images.beszelAgent.tag }}
-        ports:
-        - name: agent-port
-          containerPort: 45876
-          hostPort: 45876
-          protocol: TCP
         env:
         - name: PORT
           value: "45876"
         - name: HUB_URL
-          value: "https://beszel.gaiadev"
+          value: "https://cluster.local"
+        - name: HOST_PROC
+          value: "/host/proc"
         - name: TOKEN
           valueFrom:
             secretKeyRef:
