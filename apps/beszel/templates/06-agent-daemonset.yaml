@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: beszel-agent
+  namespace: beszel
+  labels:
+    app: beszel-agent
+spec:
+  selector:
+    matchLabels:
+      app: beszel-agent
+  template:
+    metadata:
+      labels:
+        app: beszel-agent
+    spec:
+      # hostNetwork ensures the agent accurately tracks host network interfaces
+      hostNetwork: true
+      # This toleration ensures it deploys to control-plane nodes too
+      tolerations:
+      - operator: Exists
+        effect: NoSchedule
+      containers:
+      - name: beszel-agent
+        image: {{ .Values.images.beszel-agent.repository }}:{{ .Values.images.beszel-agent.tag }}
+        env:
+        - name: PORT
+          value: "45876"
+        - name: HUB_URL
+          value: "https://beszel.gaiadev"
+        - name: TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: beszel-secrets
+              key: token
+        - name: KEY
+          valueFrom:
+            secretKeyRef:
+              name: beszel-secrets
+              key: key
+        - name: DISABLE_SSH
+          value: "true"
+        # Correct socket pathway for internal K3s monitoring
+        - name: DOCKER_HOST
+          value: "unix:///run/k3s/containerd/containerd.sock"
+        securityContext:
+          privileged: true
+        volumeMounts:
+        - name: proc
+          mountPath: /proc  # Corrected from /host/proc
+          readOnly: true
+        - name: sys
+          mountPath: /sys   # Corrected from /host/sys
+          readOnly: true
+        - name: containerd-sock
+          mountPath: /run/k3s/containerd/containerd.sock
+          readOnly: true
+      volumes:
+      - name: proc
+        hostPath:
+          path: /proc
+      - name: sys
+        hostPath:
+          path: /sys
+      - name: containerd-sock
+        hostPath:
+          path: /run/k3s/containerd/containerd.sock

@@ -45,6 +45,11 @@
   ],
   "packageRules": [
     {
+      "matchPackageNames": ["henrygd/beszel", "henrygd/beszel-agent"],
+      "groupName": "beszel-suite",
+      "matchManagers": ["helm-values", "regex"]
+    },
+    {
       "description": "Auto-merge minor and patch updates",
       "matchUpdateTypes": [
         "minor",
