@@ -35,8 +35,6 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: spec.nodeName
-        - name: NICS
-          value: "eno1,tailscale0"
         - name: PORT
           value: "45876"
         - name: HUB_URL
