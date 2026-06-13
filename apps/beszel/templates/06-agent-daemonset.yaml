@@ -33,6 +33,13 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: spec.nodeName
+        - name: SYSTEM_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        # This explicitly tells Beszel to ignore the virtual K3s CNI adaptations
+        - name: NICS
+          value: "-cni0,-flannel.1"
         - name: PORT
           value: "45876"
         - name: HUB_URL
@@ -66,6 +73,9 @@ spec:
         - name: sys
           mountPath: /host/sys
           readOnly: true
+        - name: host-root
+          mountPath: /host
+          readOnly: true
         - name: containerd-sock
           mountPath: /run/k3s/containerd/containerd.sock
           readOnly: true
@@ -76,6 +86,9 @@ spec:
       - name: sys
         hostPath:
           path: /sys
+      - name: host-root
+        hostPath:
+          path: /
       - name: containerd-sock
         hostPath:
           path: /run/k3s/containerd/containerd.sock
