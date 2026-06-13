@@ -15,8 +15,10 @@ spec:
         app: beszel-agent
     spec:
       hostNetwork: true
-      dnsPolicy: ClusterFirstWithHostNet
+      dnsPolicy: None
       dnsConfig:
+        nameservers:
+          - 10.43.0.10
         searches:
           - beszel.svc.cluster.local
           - beszel.svc
