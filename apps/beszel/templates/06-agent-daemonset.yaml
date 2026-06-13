@@ -35,6 +35,10 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: spec.nodeName
+        - name: SYSTEM_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
         - name: NICS
           value: "eno1,tailscale0"
         - name: PORT
