@@ -23,9 +23,9 @@ spec:
           name: http
         env:
         - name: OLLAMA_BASE_URLS
-          value: "http://ollama:11434"
+          value: "http://ollama.ollama.svc.cluster.local:11434"
         - name: OPENAI_API_KEY
-          value: "sk-dummy"
+          value: "sk-dummy-self-hosted-malakas"
         volumeMounts:
         - name: data
           mountPath: /app/backend/data
