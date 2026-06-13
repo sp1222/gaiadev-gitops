@@ -42,7 +42,7 @@ spec:
         - name: HOST
           valueFrom:
             fieldRef:
-              fieldPath: spec.nodeName
+              fieldPath: status.hostIP
         - name: HOST_PROC
           value: "/host/proc"
         - name: TOKEN
