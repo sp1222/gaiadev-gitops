@@ -6,7 +6,7 @@ metadata:
   labels:
     app: beszel
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate # Prevents volume lockouts during updates since SQLite can only have one writer
   selector:
