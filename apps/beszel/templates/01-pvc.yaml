@@ -6,12 +6,9 @@ spec:
   capacity:
     storage: 10Gi
   accessModes:
-    - ReadWriteMany
+    - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: nfs
-  nfs:
-    server: 192.168.0.99
-    path: /mnt/vol1/nfs/beszel
+  storageClassName: local-path
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -20,8 +17,8 @@ metadata:
   namespace: beszel
 spec:
   accessModes:
-    - ReadWriteMany
-  storageClassName: nfs
+    - ReadWriteOnce
+  storageClassName: local-path
   volumeName: beszel-pv
   resources:
     requests:

@@ -8,7 +8,7 @@ metadata:
 spec:
   replicas: 0
   strategy:
-    type: Recreate # Prevents volume lockouts during updates since SQLite can only have one writer
+    type: Recreate
   selector:
     matchLabels:
       app: beszel
