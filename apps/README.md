@@ -6,7 +6,7 @@ Each subdirectory represents a distinct application, containing Helm Chart defin
 
 ## NFS Parent Directory Pattern
 
-If for some reason an app directory needs to be manually created in NFS:
+An app directory needs to be manually created in NFS when using PV/PVC
 
 ```bash
 sudo mkdir -p /mnt/vol1/nfs/APP
