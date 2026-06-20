@@ -28,6 +28,11 @@ spec:
           name: http
         securityContext:
           privileged: true
+        env:
+        - name: OLLAMA_NUM_PARALLEL
+          value: "1" # Drop from 4 to 2 to protect your VRAM from blowing up
+        - name: OLLAMA_MAX_LOADED_MODELS
+          value: "1" # Force one model at a time if you want to protect your compute performance
         volumeMounts:
         - name: ollama-models
           mountPath: /root/.ollama
