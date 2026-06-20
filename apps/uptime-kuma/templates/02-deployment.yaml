@@ -15,6 +15,8 @@ spec:
       labels:
         app: uptime-kuma
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: gaiadev
       initContainers:
       - name: init-data-dir
         image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
