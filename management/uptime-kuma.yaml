@@ -1,27 +1,27 @@
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: uptime-kuma
-  namespace: argocd
-spec:
-  project: default
-  sources:
-    # Custom Uptime Kuma deployment manifests
-    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
-      path: apps/uptime-kuma
-      targetRevision: HEAD
-      helm:
-        valueFiles:
-          - $gitops/management/versions.yaml
-    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
-      targetRevision: HEAD
-      ref: gitops
-  destination:
-    server: 'https://kubernetes.default.svc'
-    namespace: uptime-kuma
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
+# apiVersion: argoproj.io/v1alpha1
+# kind: Application
+# metadata:
+#   name: uptime-kuma
+#   namespace: argocd
+# spec:
+#   project: default
+#   sources:
+#     # Custom Uptime Kuma deployment manifests
+#     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+#       path: apps/uptime-kuma
+#       targetRevision: HEAD
+#       helm:
+#         valueFiles:
+#           - $gitops/management/versions.yaml
+#     - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+#       targetRevision: HEAD
+#       ref: gitops
+#   destination:
+#     server: 'https://kubernetes.default.svc'
+#     namespace: uptime-kuma
+#   syncPolicy:
+#     automated:
+#       prune: true
+#       selfHeal: true
+#     syncOptions:
+#       - CreateNamespace=true
