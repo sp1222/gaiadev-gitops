@@ -9,7 +9,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: chat.gaiadev
+    - host: sibyl.gaiadev
       http:
         paths:
           - path: /

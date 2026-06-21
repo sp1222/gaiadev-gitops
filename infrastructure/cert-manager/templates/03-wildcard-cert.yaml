@@ -24,7 +24,7 @@ spec:
     - "certs.gaiadev"
     - "calibre.gaiadev"
     - "seafile.gaiadev"
-    - "chat.gaiadev"
+    - "sibyl.gaiadev"
   issuerRef:
     name: gaiadev-root-issuer
     kind: ClusterIssuer
