@@ -47,7 +47,7 @@ images:
 
   openWebui:
     repository: ghcr.io/open-webui/open-webui
-    tag: "v0.10.1"
+    tag: "v0.10.2"
 
   seafile:
     repository: seafileltd/seafile-mc
