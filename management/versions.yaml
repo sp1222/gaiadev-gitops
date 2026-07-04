@@ -26,7 +26,7 @@ images:
     tag: "v4.0.6"
   
   githubMcp:
-    repository: ghcr.io/github/github-mcp
+    repository: ghcr.io/github/github-mcp-server
     tag: "v1.5.0"
 
   gotifyServer:
