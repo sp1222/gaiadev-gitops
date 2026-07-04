@@ -24,6 +24,10 @@ images:
   calibreWebAutomated:
     repository: crocodilestick/calibre-web-automated
     tag: "v4.0.6"
+  
+  githubMcp:
+    repository: ghcr.io/github/github-mcp
+    tag: "v1.5.0"
 
   gotifyServer:
     repository: gotify/server
