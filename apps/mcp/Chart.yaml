@@ -1,6 +1,6 @@
 apiVersion: v2
 name: mcp
-description: Namespace for self-hosted MCP servers
+description: Self-hosted MCP servers
 type: application
 version: 1.0.0
 appVersion: "0.5.0"
