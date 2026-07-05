@@ -4,7 +4,7 @@
 
 # Docker container image versions
 images:
-  
+
   amdGpuPlugin:
     repository: rocm/k8s-device-plugin
     tag: "1.31.0.10"
@@ -24,10 +24,6 @@ images:
   calibreWebAutomated:
     repository: crocodilestick/calibre-web-automated
     tag: "v4.0.6"
-  
-  githubMcp:
-    repository: ghcr.io/github/github-mcp-server
-    tag: "v1.5.0"
 
   gotifyServer:
     repository: gotify/server
@@ -36,11 +32,11 @@ images:
   homarr:
     repository: ghcr.io/homarr-labs/homarr
     tag: "v1.68.1"
-  
+
   immichMachineLearning:
     repository: ghcr.io/immich-app/immich-machine-learning
     tag: "pr-26970-rocm"
-  
+
   immichServer:
     repository: ghcr.io/immich-app/immich-server
     tag: "v2.7.5"
@@ -52,6 +48,10 @@ images:
   openWebui:
     repository: ghcr.io/open-webui/open-webui
     tag: "v0.10.2"
+  
+  openWebuiMcpo:
+    repository: ghcr.io/open-webui/mcpo
+    tag: "v0.0.20"
 
   seafile:
     repository: seafileltd/seafile-mc
@@ -95,4 +95,3 @@ images:
   bitnamiKubectl:
     repository: bitnami/kubectl
     tag: "latest"
- 
