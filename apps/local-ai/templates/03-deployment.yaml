@@ -39,7 +39,7 @@ spec:
             - name: models-volume
               mountPath: /build/models
             - name: models-config
-              mountPath: /build/models
+              mountPath: /build/models/configs
             - name: dev-dri
               mountPath: /dev/dri
             # Mount entire lib directory to avoid subPath issues
