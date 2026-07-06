@@ -40,21 +40,13 @@ spec:
               mountPath: /build/models 
             - name: dev-dri
               mountPath: /dev/dri
-            # Vulkan library mounts
-            - name: libvulkan
-              mountPath: /usr/lib/x86_64-linux-gnu/libvulkan.so.1
-              subPath: libvulkan.so.1
-            - name: libvulkan-radeon
-              mountPath: /usr/lib/x86_64-linux-gnu/libvulkan_radeon.so
-              subPath: libvulkan_radeon.so
-            - name: libdrm
-              mountPath: /usr/lib/x86_64-linux-gnu/libdrm.so.2
-              subPath: libdrm.so.2
-            - name: libdrm-amdgpu
-              mountPath: /usr/lib/x86_64-linux-gnu/libdrm_amdgpu.so.1
-              subPath: libdrm_amdgpu.so.1
+            # Mount entire lib directory to avoid subPath issues
+            - name: host-libs
+              mountPath: /usr/lib/x86_64-linux-gnu
+              readOnly: true
             - name: vulkan-icd
               mountPath: /usr/share/vulkan
+              readOnly: true
           resources:
             requests:
               cpu: 500m
@@ -83,23 +75,12 @@ spec:
         - name: dev-dri
           hostPath:
             path: /dev/dri
-        # Host library mounts
-        - name: libvulkan
+            type: Directory
+        # Single mount for all libs
+        - name: host-libs
           hostPath:
-            path: /usr/lib/x86_64-linux-gnu/libvulkan.so.1
-            type: File
-        - name: libvulkan-radeon
-          hostPath:
-            path: /usr/lib/x86_64-linux-gnu/libvulkan_radeon.so
-            type: File
-        - name: libdrm
-          hostPath:
-            path: /usr/lib/x86_64-linux-gnu/libdrm.so.2
-            type: File
-        - name: libdrm-amdgpu
-          hostPath:
-            path: /usr/lib/x86_64-linux-gnu/libdrm_amdgpu.so.1
-            type: File
+            path: /usr/lib/x86_64-linux-gnu
+            type: Directory
         - name: vulkan-icd
           hostPath:
             path: /usr/share/vulkan
