@@ -83,7 +83,6 @@ spec:
         - name: dev-kfd
           hostPath:
             path: /dev/kfd
-            type: Directory
         # Single mount for all libs
         - name: host-libs
           hostPath:
