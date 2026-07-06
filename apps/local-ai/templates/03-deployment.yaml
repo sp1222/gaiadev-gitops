@@ -72,6 +72,9 @@ spec:
         - name: models-volume 
           persistentVolumeClaim:
             claimName: models-pvc
+        - name: models-config
+          configMap:
+            name: local-ai-models-config
         - name: dev-dri
           hostPath:
             path: /dev/dri
