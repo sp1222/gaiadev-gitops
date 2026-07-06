@@ -6,7 +6,7 @@ metadata:
   labels:
     app: local-ai
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   progressDeadlineSeconds: 600
@@ -22,27 +22,39 @@ spec:
         gpu-model: rx5700xt
       containers:
         - name: local-ai
-          image: {{ .Values.images.localAi.repository }}:{{ .Values.images.localAi.tag }}
+          image: localai/localai:master-1783294932-2ccc67b-gpu-vulkan
           ports:
             - containerPort: 8080
               name: http
           securityContext:
             privileged: true
           env:
+            - name: DEBUG
+              value: "true"
             - name: THREADS
               value: "1"
-            - name: HIP_VISIBLE_DEVICES
-              value: "0"
+            - name: VK_LAYER_PATH
+              value: "/usr/share/vulkan/explicit_layer.d:/usr/share/vulkan/implicit_layer.d"
           volumeMounts:
             - name: models-volume
-              mountPath: /build/models
-            - name: gitops-configs
-              mountPath: /build/models/qwen-2.5-7b.yaml
-              subPath: qwen-2.5-7b.yaml 
-            - name: kfd
-              mountPath: /dev/kfd
-            - name: dri
+              mountPath: /build/models 
+            - name: dev-dri
               mountPath: /dev/dri
+            # Vulkan library mounts
+            - name: libvulkan
+              mountPath: /usr/lib/x86_64-linux-gnu/libvulkan.so.1
+              subPath: libvulkan.so.1
+            - name: libvulkan-radeon
+              mountPath: /usr/lib/x86_64-linux-gnu/libvulkan_radeon.so
+              subPath: libvulkan_radeon.so
+            - name: libdrm
+              mountPath: /usr/lib/x86_64-linux-gnu/libdrm.so.2
+              subPath: libdrm.so.2
+            - name: libdrm-amdgpu
+              mountPath: /usr/lib/x86_64-linux-gnu/libdrm_amdgpu.so.1
+              subPath: libdrm_amdgpu.so.1
+            - name: vulkan-icd
+              mountPath: /usr/share/vulkan
           resources:
             requests:
               cpu: 500m
@@ -68,16 +80,31 @@ spec:
         - name: models-volume 
           persistentVolumeClaim:
             claimName: models-pvc
-        - name: gitops-configs
-          configMap:
-            name: local-ai-models-config
-        - name: kfd
-          hostPath:
-            path: /dev/kfd
-        - name: dri
+        - name: dev-dri
           hostPath:
             path: /dev/dri
+        # Host library mounts
+        - name: libvulkan
+          hostPath:
+            path: /usr/lib/x86_64-linux-gnu/libvulkan.so.1
+            type: File
+        - name: libvulkan-radeon
+          hostPath:
+            path: /usr/lib/x86_64-linux-gnu/libvulkan_radeon.so
+            type: File
+        - name: libdrm
+          hostPath:
+            path: /usr/lib/x86_64-linux-gnu/libdrm.so.2
+            type: File
+        - name: libdrm-amdgpu
+          hostPath:
+            path: /usr/lib/x86_64-linux-gnu/libdrm_amdgpu.so.1
+            type: File
+        - name: vulkan-icd
+          hostPath:
+            path: /usr/share/vulkan
+            type: Directory
       securityContext:
         supplementalGroups:
-          - 44  # video group for AMD GPU access
-          - 109 # render group for read/write access
+          - 44   # video group
+          - 109  # render group
