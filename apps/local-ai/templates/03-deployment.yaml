@@ -33,6 +33,8 @@ spec:
               value: "true"
             - name: THREADS
               value: "1"
+            - name: MODELS_PATH
+              value: "/build/models"
             - name: VK_LAYER_PATH
               value: "/usr/share/vulkan/explicit_layer.d:/usr/share/vulkan/implicit_layer.d"
           volumeMounts:
