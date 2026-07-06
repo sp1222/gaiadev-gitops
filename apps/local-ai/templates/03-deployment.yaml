@@ -38,8 +38,6 @@ spec:
           volumeMounts:
             - name: models-volume
               mountPath: /build/models
-            - name: models-config
-              mountPath: /build/models/configs
             - name: dev-dri
               mountPath: /dev/dri
             # Mount entire lib directory to avoid subPath issues
@@ -74,9 +72,6 @@ spec:
         - name: models-volume 
           persistentVolumeClaim:
             claimName: models-pvc
-        - name: models-config
-          configMap:
-            name: local-ai-models-config
         - name: dev-dri
           hostPath:
             path: /dev/dri
