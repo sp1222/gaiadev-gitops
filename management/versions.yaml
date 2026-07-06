@@ -41,6 +41,10 @@ images:
     repository: ghcr.io/immich-app/immich-server
     tag: "v2.7.5"
 
+  localAi:
+    repository: localai/localai
+    tag: "v4.5.6-vulkan"
+
   ollamaRocm:
     repository: ghcr.io/sp1222/ollama-rocm-gfx-1010
     tag: "ollama-0.18.2"

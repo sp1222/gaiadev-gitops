@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: local-ai-models-pv
+spec:
+  capacity:
+    storage: 125Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-ai-local
+  local:
+    path: /var/lib/local-ai 
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - metisdev
+        - matchExpressions:
+            - key: gpu-model
+              operator: In
+              values:
+                - rx5700xt
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: models-pvc
+  namespace: local-ai
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-ai-local
+  volumeName: local-ai-models-pv
+  resources:
+    requests:
+      storage: 125Gi
