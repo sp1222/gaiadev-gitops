@@ -37,7 +37,9 @@ spec:
               value: "/usr/share/vulkan/explicit_layer.d:/usr/share/vulkan/implicit_layer.d"
           volumeMounts:
             - name: models-volume
-              mountPath: /build/models 
+              mountPath: /build/models
+            - name: models-config
+              mountPath: /build/models
             - name: dev-dri
               mountPath: /dev/dri
             # Mount entire lib directory to avoid subPath issues
