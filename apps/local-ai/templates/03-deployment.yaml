@@ -42,6 +42,8 @@ spec:
               mountPath: /build/models
             - name: dev-dri
               mountPath: /dev/dri
+            - name: dev-kfd
+              mountPath: /dev/kfd
             # Mount entire lib directory to avoid subPath issues
             - name: host-libs
               mountPath: /usr/lib/x86_64-linux-gnu
@@ -77,6 +79,10 @@ spec:
         - name: dev-dri
           hostPath:
             path: /dev/dri
+            type: Directory
+        - name: dev-kfd
+          hostPath:
+            path: /dev/kfd
             type: Directory
         # Single mount for all libs
         - name: host-libs
