@@ -86,7 +86,7 @@ spec:
         - name: dev-kfd
           hostPath:
             path: /dev/kfd
-            type: Directory
+            type: CharDevice
         # Mount to custom location, not over container's libs
         - name: host-libs
           hostPath:
