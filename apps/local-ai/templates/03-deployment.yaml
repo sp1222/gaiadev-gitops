@@ -33,21 +33,26 @@ spec:
               value: "true"
             - name: THREADS
               value: "1"
+            # Point to the safe, distinct volume mount location
             - name: MODELS_PATH
-              value: "/build/models"
-            # Add host library path WITHOUT destroying container libs
+              value: "/storage"
+            # Protect container backends by hardcoding the native path
+            - name: BACKENDS_PATH
+              value: "/build/backends"
+            # Allow the container to scan host drivers alongside internal ones
             - name: LD_LIBRARY_PATH
               value: "/usr/lib/x86_64-linux-gnu:/host/lib"
             - name: VK_LAYER_PATH
               value: "/usr/share/vulkan/explicit_layer.d:/usr/share/vulkan/implicit_layer.d"
           volumeMounts:
+            # Mount your models PVC to a fresh folder to prevent overwriting /build
             - name: models-volume
-              mountPath: /build/models 
+              mountPath: /storage
             - name: dev-dri
               mountPath: /dev/dri
             - name: dev-kfd
               mountPath: /dev/kfd
-            # Mount to /host/lib instead of destroying /usr/lib
+            # Pass host graphics libs to a safe custom destination
             - name: host-libs
               mountPath: /host/lib
               readOnly: true
@@ -76,7 +81,7 @@ spec:
             periodSeconds: 10
             failureThreshold: 3
       volumes:
-        - name: models-volume 
+        - name: models-volume
           persistentVolumeClaim:
             claimName: models-pvc
         - name: dev-dri
@@ -87,7 +92,6 @@ spec:
           hostPath:
             path: /dev/kfd
             type: CharDevice
-        # Mount to custom location, not over container's libs
         - name: host-libs
           hostPath:
             path: /usr/lib/x86_64-linux-gnu

@@ -11,7 +11,7 @@ spec:
   persistentVolumeReclaimPolicy: Retain
   storageClassName: local-ai-local
   local:
-    path: /var/lib/local-ai 
+    path: /var/lib/local-ai
   nodeAffinity:
     required:
       nodeSelectorTerms:
