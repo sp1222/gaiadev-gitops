@@ -22,7 +22,7 @@ spec:
         gpu-model: rx5700xt
       containers:
         - name: local-ai
-          image: localai/localai:master-1783294932-2ccc67b-gpu-vulkan
+          image: localai/localai:latest-gpu-vulkan
           ports:
             - containerPort: 8080
               name: http
@@ -35,18 +35,21 @@ spec:
               value: "1"
             - name: MODELS_PATH
               value: "/build/models"
+            # Add host library path WITHOUT destroying container libs
+            - name: LD_LIBRARY_PATH
+              value: "/usr/lib/x86_64-linux-gnu:/host/lib"
             - name: VK_LAYER_PATH
               value: "/usr/share/vulkan/explicit_layer.d:/usr/share/vulkan/implicit_layer.d"
           volumeMounts:
             - name: models-volume
-              mountPath: /build/models
+              mountPath: /build/models 
             - name: dev-dri
               mountPath: /dev/dri
             - name: dev-kfd
               mountPath: /dev/kfd
-            # Mount entire lib directory to avoid subPath issues
+            # Mount to /host/lib instead of destroying /usr/lib
             - name: host-libs
-              mountPath: /usr/lib/x86_64-linux-gnu
+              mountPath: /host/lib
               readOnly: true
             - name: vulkan-icd
               mountPath: /usr/share/vulkan
@@ -83,7 +86,8 @@ spec:
         - name: dev-kfd
           hostPath:
             path: /dev/kfd
-        # Single mount for all libs
+            type: Directory
+        # Mount to custom location, not over container's libs
         - name: host-libs
           hostPath:
             path: /usr/lib/x86_64-linux-gnu
