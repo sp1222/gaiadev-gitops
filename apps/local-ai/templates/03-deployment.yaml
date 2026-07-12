@@ -3,13 +3,10 @@ kind: Deployment
 metadata:
   name: local-ai
   namespace: local-ai
-  labels:
-    app: local-ai
 spec:
   replicas: 1
   strategy:
     type: Recreate
-  progressDeadlineSeconds: 600
   selector:
     matchLabels:
       app: local-ai
@@ -22,7 +19,7 @@ spec:
         gpu-model: rx5700xt
       containers:
         - name: local-ai
-          image: localai/localai:latest-gpu-vulkan-aio
+          image: localai/localai:latest-gpu-vulkan
           ports:
             - containerPort: 8080
               name: http
@@ -33,26 +30,25 @@ spec:
               value: "true"
             - name: THREADS
               value: "1"
-            # Point to the safe, distinct volume mount location
             - name: MODELS_PATH
               value: "/storage"
-            # Protect container backends by hardcoding the native path
-            - name: BACKENDS_PATH
-              value: "/build/backends"
-            # Allow the container to scan host drivers alongside internal ones
             - name: LD_LIBRARY_PATH
               value: "/usr/lib/x86_64-linux-gnu:/host/lib"
             - name: VK_LAYER_PATH
               value: "/usr/share/vulkan/explicit_layer.d:/usr/share/vulkan/implicit_layer.d"
+          # Add startup command to install backend
+          lifecycle:
+            postStart:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 2 && ./local-ai backends install vulkan-llama-cpp || true"]
           volumeMounts:
-            # Mount your models PVC to a fresh folder to prevent overwriting /build
             - name: models-volume
               mountPath: /storage
             - name: dev-dri
               mountPath: /dev/dri
             - name: dev-kfd
               mountPath: /dev/kfd
-            # Pass host graphics libs to a safe custom destination
+              type: CharDevice
             - name: host-libs
               mountPath: /host/lib
               readOnly: true
