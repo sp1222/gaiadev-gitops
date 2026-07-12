@@ -26,15 +26,18 @@ spec:
           securityContext:
             privileged: true
           env:
-            - name: DEBUG
-              value: "true"
             - name: THREADS
               value: "1"
             - name: MODELS_PATH
               value: "/storage"
-            # Explicitly force LocalAI to route meta-backends to Vulkan
             - name: LOCALAI_FORCE_META_BACKEND_CAPABILITY
               value: "vulkan"
+            - name: LOCALAI_MAX_ACTIVE_BACKENDS
+              value: "1"
+            - name: LOCALAI_WATCHDOG_IDLE
+              value: "true"
+            - name: LOCALAI_WATCHDOG_IDLE_TIMEOUT
+              value: "5m"
             - name: LD_LIBRARY_PATH
               value: "/usr/lib/x86_64-linux-gnu:/host/lib"
             - name: VK_LAYER_PATH
