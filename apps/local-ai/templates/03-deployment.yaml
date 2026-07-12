@@ -17,6 +17,17 @@ spec:
     spec:
       nodeSelector:
         gpu-model: rx5700xt
+      initContainers:
+        - name: backend-installer
+          image: localai/localai:latest-gpu-vulkan
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              echo "Pre-installing Vulkan backend..."
+              /build/local-ai backends install vulkan-llama-cpp
+          volumeMounts:
+            - name: models-volume
+              mountPath: /storage
       containers:
         - name: local-ai
           image: localai/localai:latest-gpu-vulkan
@@ -36,11 +47,6 @@ spec:
               value: "/usr/lib/x86_64-linux-gnu:/host/lib"
             - name: VK_LAYER_PATH
               value: "/usr/share/vulkan/explicit_layer.d:/usr/share/vulkan/implicit_layer.d"
-          # Add startup command to install backend
-          lifecycle:
-            postStart:
-              exec:
-                command: ["/bin/sh", "-c", "sleep 2 && ./local-ai backends install vulkan-llama-cpp || true"]
           volumeMounts:
             - name: models-volume
               mountPath: /storage
