@@ -22,7 +22,7 @@ spec:
         gpu-model: rx5700xt
       containers:
         - name: local-ai
-          image: localai/localai:latest-gpu-vulkan
+          image: localai/localai:latest-gpu-vulkan-aio
           ports:
             - containerPort: 8080
               name: http
@@ -44,10 +44,6 @@ spec:
               value: "/usr/lib/x86_64-linux-gnu:/host/lib"
             - name: VK_LAYER_PATH
               value: "/usr/share/vulkan/explicit_layer.d:/usr/share/vulkan/implicit_layer.d"
-          lifecycle:
-            postStart:
-              exec:
-                command: ["/bin/sh", "-c", "sleep 2 && ./local-ai backends install vulkan-llama-cpp || true"]
           volumeMounts:
             # Mount your models PVC to a fresh folder to prevent overwriting /build
             - name: models-volume
