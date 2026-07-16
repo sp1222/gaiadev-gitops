@@ -38,6 +38,8 @@ spec:
               value: "true"
             - name: LOCALAI_WATCHDOG_IDLE_TIMEOUT
               value: "5m"
+            - name: LOCALAI_DEBUG
+              value: "true"
             - name: LD_LIBRARY_PATH
               value: "/usr/lib/x86_64-linux-gnu:/host/lib"
             - name: VK_LAYER_PATH
