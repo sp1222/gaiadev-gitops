@@ -25,12 +25,7 @@ spec:
               name: http
           securityContext:
             privileged: false
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-              add:
-                - SYS_ADMIN
+            allowPrivilegeEscalation: true
           env:
             - name: GGML_VULKAN
               value: "1"
@@ -38,8 +33,6 @@ spec:
               value: "4"
             - name: MODELS_PATH
               value: "/storage"
-            - name: LOCALAI_CAPABILITIES
-              value: "vulkan"
             - name: LOCALAI_FORCE_META_BACKEND_CAPABILITY
               value: "vulkan"
             - name: LOCALAI_MAX_ACTIVE_BACKENDS
@@ -59,7 +52,12 @@ spec:
               mountPath: /dev/dri
             - name: dev-kfd
               mountPath: /dev/kfd
-            - name: vulkan-icd
+            # Mount host system defaults cleanly to container system defaults
+            - name: host-share-vulkan
+              mountPath: /usr/share/vulkan
+              readOnly: true
+            # Mount host overrides cleanly to container overrides
+            - name: host-etc-vulkan
               mountPath: /etc/vulkan
               readOnly: true
           resources:
@@ -95,13 +93,17 @@ spec:
           hostPath:
             path: /dev/kfd
             type: CharDevice
-        - name: vulkan-icd
+        - name: host-share-vulkan
           hostPath:
             path: /usr/share/vulkan
+            type: Directory
+        - name: host-etc-vulkan
+          hostPath:
+            path: /etc/vulkan
             type: Directory
       securityContext:
         runAsNonRoot: false
         runAsUser: 0
         supplementalGroups:
           - 44  # video
-          - 109 # render (Verified GID 109 from your getent host check)
+          - 109 # render
