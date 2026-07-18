@@ -24,7 +24,13 @@ spec:
             - containerPort: 8080
               name: http
           securityContext:
-            privileged: true
+            privileged: false
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - SYS_ADMIN
           env:
             - name: THREADS
               value: "1"
@@ -90,6 +96,7 @@ spec:
             path: /usr/share/vulkan
             type: Directory
       securityContext:
+        runAsNonRoot: true
         supplementalGroups:
-          - 44   # video group
-          - 109  # render group
+          - 44  # video group
+          - 109 # render group
