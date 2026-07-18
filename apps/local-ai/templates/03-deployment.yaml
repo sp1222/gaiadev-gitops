@@ -40,8 +40,6 @@ spec:
               value: "5m"
             - name: LOCALAI_DEBUG
               value: "true"
-            - name: LD_LIBRARY_PATH
-              value: "/usr/lib/x86_64-linux-gnu:/host/lib"
             - name: VK_LAYER_PATH
               value: "/usr/share/vulkan/explicit_layer.d:/usr/share/vulkan/implicit_layer.d"
           volumeMounts:
@@ -51,11 +49,8 @@ spec:
               mountPath: /dev/dri
             - name: dev-kfd
               mountPath: /dev/kfd
-            - name: host-libs
-              mountPath: /host/lib
-              readOnly: true
             - name: vulkan-icd
-              mountPath: /usr/share/vulkan
+              mountPath: /etc/vulkan
               readOnly: true
           resources:
             requests:
@@ -90,10 +85,6 @@ spec:
           hostPath:
             path: /dev/kfd
             type: CharDevice
-        - name: host-libs
-          hostPath:
-            path: /usr/lib/x86_64-linux-gnu
-            type: Directory
         - name: vulkan-icd
           hostPath:
             path: /usr/share/vulkan
