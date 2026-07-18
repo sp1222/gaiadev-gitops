@@ -24,7 +24,7 @@ spec:
             - containerPort: 8080
               name: http
           securityContext:
-            privileged: false
+            privileged: true
             allowPrivilegeEscalation: true
           env:
             - name: GGML_VULKAN
