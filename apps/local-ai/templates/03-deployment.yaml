@@ -52,13 +52,9 @@ spec:
               mountPath: /dev/dri
             - name: dev-kfd
               mountPath: /dev/kfd
-            # Mount host system defaults cleanly to container system defaults
-            - name: host-share-vulkan
-              mountPath: /usr/share/vulkan
-              readOnly: true
-            # Mount host overrides cleanly to container overrides
-            - name: host-etc-vulkan
-              mountPath: /etc/vulkan
+            # Fix: Mount the specific radeon file directly into the container's vendor directory
+            - name: amd-icd-profile
+              mountPath: /usr/share/vulkan/icd.d/radeon_icd.json
               readOnly: true
           resources:
             requests:
@@ -93,14 +89,11 @@ spec:
           hostPath:
             path: /dev/kfd
             type: CharDevice
-        - name: host-share-vulkan
+        # Fix: Direct file mapping to the verified host driver manifest
+        - name: amd-icd-profile
           hostPath:
-            path: /usr/share/vulkan
-            type: Directory
-        - name: host-etc-vulkan
-          hostPath:
-            path: /etc/vulkan
-            type: Directory
+            path: /usr/share/vulkan/icd.d/radeon_icd.json
+            type: File
       securityContext:
         runAsNonRoot: false
         runAsUser: 0
