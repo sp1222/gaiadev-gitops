@@ -38,6 +38,8 @@ spec:
               value: "4"
             - name: MODELS_PATH
               value: "/storage"
+            - name: LOCALAI_CAPABILITIES
+              value: "vulkan"
             - name: LOCALAI_FORCE_META_BACKEND_CAPABILITY
               value: "vulkan"
             - name: LOCALAI_MAX_ACTIVE_BACKENDS
