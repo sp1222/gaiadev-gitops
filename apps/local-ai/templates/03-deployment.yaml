@@ -97,6 +97,7 @@ spec:
             type: Directory
       securityContext:
         runAsNonRoot: true
+        runAsUser: 1001
         supplementalGroups:
           - 44  # video group
           - 109 # render group
