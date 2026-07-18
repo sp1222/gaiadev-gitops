@@ -32,8 +32,10 @@ spec:
               add:
                 - SYS_ADMIN
           env:
-            - name: THREADS
+            - name: GGML_VULKAN
               value: "1"
+            - name: THREADS
+              value: "4"
             - name: MODELS_PATH
               value: "/storage"
             - name: LOCALAI_FORCE_META_BACKEND_CAPABILITY
