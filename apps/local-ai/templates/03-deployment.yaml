@@ -19,7 +19,7 @@ spec:
         gpu-model: rx5700xt
       containers:
         - name: local-ai
-          image: localai/localai:v3.12.1-aio-gpu-vulkan
+          image: {{ .Values.images.localAi.repository }}:{{ .Values.images.localAi.tag }}
           ports:
             - containerPort: 8080
               name: http
