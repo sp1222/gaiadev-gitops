@@ -9,9 +9,9 @@ spec:
   accessModes:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: local-ai-local
+  storageClassName: local-ai-models-node
   local:
-    path: /var/lib/local-ai
+    path: /var/lib/local-ai/models
   nodeAffinity:
     required:
       nodeSelectorTerms:
@@ -33,8 +33,90 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: local-ai-local
+  storageClassName: local-ai-models-node
   volumeName: local-ai-models-pv
+  resources:
+    requests:
+      storage: 125Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: local-ai-data-pv
+spec:
+  capacity:
+    storage: 125Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-ai-data-node
+  local:
+    path: /var/lib/local-ai/data
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - metisdev
+            - key: gpu-model
+              operator: In
+              values:
+                - rx5700xt
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-pvc
+  namespace: local-ai
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-ai-data-node
+  volumeName: local-ai-data-pv
+  resources:
+    requests:
+      storage: 125Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: local-ai-config-pv
+spec:
+  capacity:
+    storage: 125Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-ai-config-node
+  local:
+    path: /var/lib/local-ai/config
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - metisdev
+            - key: gpu-model
+              operator: In
+              values:
+                - rx5700xt
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: config-pvc
+  namespace: local-ai
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-ai-config-node
+  volumeName: local-ai-config-pv
   resources:
     requests:
       storage: 125Gi

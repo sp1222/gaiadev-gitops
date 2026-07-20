@@ -27,12 +27,18 @@ spec:
             privileged: true
             allowPrivilegeEscalation: true
           env:
+            - name: BASEPATH
+              value: "vulkan"
             - name: GGML_VULKAN
               value: "1"
             - name: THREADS
               value: "4"
-            - name: MODELS_PATH
-              value: "/storage"
+            - name: LOCALAI_MODELS_PATH
+              value: "/models"
+            - name: LOCALAI_DATA_PATH
+              value: "/data"
+            - name: LOCALAI_CONFIG_PATH
+              value: "/config"
             - name: LOCALAI_FORCE_META_BACKEND_CAPABILITY
               value: "vulkan"
             - name: LOCALAI_MAX_ACTIVE_BACKENDS
@@ -45,11 +51,17 @@ spec:
               value: "true"
             - name: LOCALAI_DISABLE_AGENTS
               value: "false"
+            - name: LOCALAI_F16
+              value: "true"
             - name: VK_LAYER_PATH
               value: "/usr/share/vulkan/explicit_layer.d:/usr/share/vulkan/implicit_layer.d"
           volumeMounts:
-            - name: models-volume
-              mountPath: /storage
+            - name: local-ai-models
+              mountPath: /models
+            - name: local-ai-data
+              mountPath: /data
+            - name: local-ai-config
+              mountPath: /config
             - name: dev-dri
               mountPath: /dev/dri
             - name: dev-kfd
@@ -80,9 +92,15 @@ spec:
             periodSeconds: 10
             failureThreshold: 3
       volumes:
-        - name: models-volume
+        - name: local-ai-models
           persistentVolumeClaim:
-            claimName: models-pvc
+            claimName: local-ai-models-pvc
+        - name: local-ai-data
+          persistentVolumeClaim:
+            claimName: local-ai-data-pvc
+        - name: local-ai-config
+          persistentVolumeClaim:
+            claimName: local-ai-config-pvc
         - name: dev-dri
           hostPath:
             path: /dev/dri
