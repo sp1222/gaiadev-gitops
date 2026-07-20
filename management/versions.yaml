@@ -53,9 +53,9 @@ images:
     repository: ghcr.io/open-webui/open-webui
     tag: "v0.10.2"
   
-  githubMcp:
-    repository: ghcr.io/github/github-mcp-server
-    tag: "v1.6.0"
+  openWebuiMcpo:
+    repository: ghcr.io/open-webui/mcpo
+    tag: "git-788ff92"
 
   seafile:
     repository: seafileltd/seafile-mc
