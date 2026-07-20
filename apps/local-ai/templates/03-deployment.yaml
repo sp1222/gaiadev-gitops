@@ -94,13 +94,13 @@ spec:
       volumes:
         - name: local-ai-models
           persistentVolumeClaim:
-            claimName: local-ai-models-pvc
+            claimName: models-pvc
         - name: local-ai-data
           persistentVolumeClaim:
-            claimName: local-ai-data-pvc
+            claimName: data-pvc
         - name: local-ai-config
           persistentVolumeClaim:
-            claimName: local-ai-config-pvc
+            claimName: config-pvc
         - name: dev-dri
           hostPath:
             path: /dev/dri
