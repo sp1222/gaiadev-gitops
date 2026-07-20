@@ -15,17 +15,12 @@ spec:
     spec:
       containers:
       - name: github
-        image: {{ .Values.images.openWebuiMcpo.repository }}:{{ .Values.images.openWebuiMcpo.tag }}
+        image: {{ .Values.images.githubMcp.repository }}:{{ .Values.images.githubMcp.tag }}
         ports:
         - containerPort: 8000
-        # Tell mcpo to start up and run the GitHub MCP server package inside it
         args:
-        - "--port"
-        - "8000"
-        - "--"
-        - "npx"
-        - "-y"
-        - "@modelcontextprotocol/server-github"
+        - "--transport"
+        - "sse"
         env:
         # Pass the token down so the underlying GitHub process can read it
         - name: GITHUB_PERSONAL_ACCESS_TOKEN
