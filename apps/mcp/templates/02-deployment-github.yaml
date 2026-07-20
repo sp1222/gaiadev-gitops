@@ -19,9 +19,8 @@ spec:
         ports:
         - containerPort: 8000
         args:
-        - "http"
-        - "--port"
-        - "8000"
+        - "--transport"
+        - "sse"
         env:
         # Pass the token down so the underlying GitHub process can read it
         - name: GITHUB_PERSONAL_ACCESS_TOKEN
