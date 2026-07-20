@@ -43,7 +43,7 @@ images:
 
   localAi:
     repository: localai/localai
-    tag: "v3.12.1-aio-gpu-vulkan"
+    tag: "latest-gpu-vulkan"
 
   ollamaRocm:
     repository: ghcr.io/sp1222/ollama-rocm-gfx-1010
