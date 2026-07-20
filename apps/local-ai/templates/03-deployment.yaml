@@ -43,6 +43,8 @@ spec:
               value: "5m"
             - name: LOCALAI_DEBUG
               value: "true"
+            - name: LOCALAI_DISABLE_AGENTS
+              value: "false"
             - name: VK_LAYER_PATH
               value: "/usr/share/vulkan/explicit_layer.d:/usr/share/vulkan/implicit_layer.d"
           volumeMounts:
