@@ -37,7 +37,7 @@ spec:
               value: "/models"
             - name: LOCALAI_DATA_PATH
               value: "/data"
-            - name: LOCALAI_CONFIG_PATH
+            - name: LOCALAI_CONFIG_DIR
               value: "/config"
             - name: LOCALAI_FORCE_META_BACKEND_CAPABILITY
               value: "vulkan"
@@ -81,6 +81,13 @@ spec:
             limits:
               cpu: 4000m
               memory: 24Gi
+          startupProbe:
+            httpGet:
+              path: /ping
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 60
           livenessProbe:
             httpGet:
               path: /readyz
