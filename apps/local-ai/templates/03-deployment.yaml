@@ -41,6 +41,10 @@ spec:
               value: "/config"
             - name: LOCALAI_FORCE_META_BACKEND_CAPABILITY
               value: "vulkan"
+            - name: LOCALAI_EXTERNAL_BACKENDS
+              value: "vulkan-llama-cpp"
+            - name: LOCALAI_AUTOLOAD_BACKEND_GALLERIES
+              value: "true"
             - name: LOCALAI_MAX_ACTIVE_BACKENDS
               value: "1"
             - name: LOCALAI_WATCHDOG_IDLE
