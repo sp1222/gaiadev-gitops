@@ -71,7 +71,7 @@ images:
 
   uptimeKuma:
     repository: louislam/uptime-kuma
-    tag: "2.4.0"
+    tag: "2.5.0"
 
   vaultwardenServer:
     repository: vaultwarden/server
