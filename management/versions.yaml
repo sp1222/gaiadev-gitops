@@ -59,7 +59,7 @@ images:
 
   openWebui:
     repository: ghcr.io/open-webui/open-webui
-    tag: "v0.11.0"
+    tag: "v0.11.1"
   
   openWebuiMcpo:
     repository: ghcr.io/open-webui/mcpo
