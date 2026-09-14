@@ -75,7 +75,7 @@ images:
 
   vaultwardenServer:
     repository: vaultwarden/server
-    tag: "1.37.2"
+    tag: "1.37.3"
 
   # database images to use across applicable services
   mariadb:
