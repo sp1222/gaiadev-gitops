@@ -101,7 +101,7 @@ images:
   # nginx image to use across applicable services
   nginx:
     repository: nginx
-    tag: "1.31.5-alpine"
+    tag: "1.31.6-alpine"
 
   # kubectl image to use across applicable services
   bitnamiKubectl:
