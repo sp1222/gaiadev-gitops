@@ -17,88 +17,48 @@ spec:
       labels:
         app: immich-machine-learning
     spec:
+      # while this will not use the GPU,
+      # this ensures that the pod is deployed to a node 
+      # that is capable of running the ML workload.
+      # This is important for ensuring that the node 
+      # has sufficient CPU and memory resources to handle the ML workload.
       nodeSelector:
         gpu-model: rx5700xt
       containers:
         - name: immich-machine-learning
+          image: {{ .Values.images.immichMachineLearning.repository }}:{{ .Values.images.immichMachineLearning.tag }}
+          imagePullPolicy: IfNotPresent
           securityContext:
-            privileged: true
+            privileged: false
             runAsUser: 0
             runAsGroup: 0
-            capabilities:
-              add: ["SYS_PTRACE"] # Sometimes needed for ROCm performance profiling
-          image: {{ .Values.images.immichMachineLearning.repository }}:{{ .Values.images.immichMachineLearning.tag }}
           ports:
             - containerPort: 3003
               name: http
           env:
             - name: MACHINE_LEARNING_CACHE_FOLDER
               value: /cache
-            # ROCm AMD GPU settings, may need to revisit..
-            - name: HSA_OVERRIDE_GFX_VERSION
-              value: "10.3.0"
-            - name: HSA_ENABLE_SDMA
-              value: "0"
-            - name: HSA_USE_SVM
-              value: "0" 
-            # ONNX Runtime settings to skip MIGraphX which has issues with gfx1010 and ROCm versions I think..
-            - name: IMMICH_PROVIDER
-              value: "rocm"
-            - name: ORT_MIGRAPHX_DISABLE_REPRODUCE
-              value: "1"
-            - name: ORT_FORWARD_GATE_DISABLE_PROVIDER
-              value: "MIGraphXExecutionProvider"
-            - name: ORT_MIGRAPHX_FP16
-              value: "0" # Disable FP16 which often causes Navi 10 segfaults during compile
             - name: ONNXRUNTIME_EXECUTION_PROVIDERS
-              value: "[\"ROCMExecutionProvider\", \"CPUExecutionProvider\"]"
+              value: "CPUExecutionProvider"
             - name: MACHINE_LEARNING_MODEL_TTL
               value: "120" # Unloads models from memory after 2 minutes of inactivity
           volumeMounts:
             - name: ml-cache
               mountPath: /cache
-            - name: kfd
-              mountPath: /dev/kfd
-            - name: dri
-              mountPath: /dev/dri
             - name: dshm
               mountPath: /dev/shm
           resources:
             requests:
-              cpu: 200m
+              cpu: 1000m 
               memory: 2Gi
             limits:
               cpu: 4000m
-              memory: 8Gi
-          livenessProbe:
-            httpGet:
-              path: /ping
-              port: 3003
-            initialDelaySeconds: 90
-            periodSeconds: 30
-            failureThreshold: 5
-          readinessProbe:
-            httpGet:
-              path: /ping
-              port: 3003
-            initialDelaySeconds: 45
-            periodSeconds: 10
-            failureThreshold: 5
+              memory: 4Gi
       volumes:
         - name: ml-cache
           persistentVolumeClaim:
             claimName: immich-ml-cache
-        - name: kfd
-          hostPath:
-            path: /dev/kfd
-        - name: dri
-          hostPath:
-            path: /dev/dri
         - name: dshm
           emptyDir:
             medium: Memory
-            sizeLimit: 4Gi # Essential for compilation and runtime of ML models, adjust as needed
-      securityContext:
-        supplementalGroups:
-          - 44    # video group for AMD GPU access
-          - 109   # render group for read/write access to model and cache volumes (a decision 2023 me made I guess..)
+            sizeLimit: 2Gi

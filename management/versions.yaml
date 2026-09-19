@@ -39,7 +39,7 @@ images:
 
   immichMachineLearning:
     repository: ghcr.io/immich-app/immich-machine-learning
-    tag: "pr-26970-rocm"
+    tag: "pr-31567"
 
   immichServer:
     repository: ghcr.io/immich-app/immich-server
