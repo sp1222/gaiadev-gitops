@@ -9,17 +9,9 @@ on:
         default: gotify
         type: string
       branch:
-        description: 'Branch or PR name used to normalize the ephemeral naming (e.g. feature/immich-v3)'
+        description: 'Branch or PR name to test; defaults to the current GitHub branch when omitted.'
         required: false
-        default: manual
-        type: string
-      namespace:
-        description: 'Ephemeral namespace, e.g. gotify-ephemeral'
-        required: false
-        type: string
-      host:
-        description: 'Ingress hostname, e.g. gotify-ephemeral.gaiadev'
-        required: false
+        default: ''
         type: string
       ttl-hours:
         description: 'TTL in hours before automatic expiry'
@@ -27,7 +19,7 @@ on:
         default: '48'
         type: string
       candidate-image-tag:
-        description: 'Optional candidate image tag to test after baseline validation'
+        description: 'Optional candidate image tag override. If omitted, the workflow derives the test identity from the active branch/commit.'
         required: false
         type: string
       baseline-first:
@@ -68,9 +60,7 @@ jobs:
       - name: Create ephemeral deployment
         env:
           APP_NAME: ${{ inputs.app }}
-          NAMESPACE: ${{ inputs.namespace }}
-          HOSTNAME: ${{ inputs.host }}
-          BRANCH_NAME: ${{ inputs.branch }}
+          BRANCH_NAME: ${{ inputs.branch || github.ref_name || github.head_ref || 'manual' }}
           TTL_HOURS: ${{ inputs.ttl-hours }}
           CANDIDATE_IMAGE_TAG: ${{ inputs.candidate-image-tag }}
           BASELINE_FIRST: ${{ inputs.baseline-first }}
@@ -78,8 +68,6 @@ jobs:
           ./scripts/ephemeral/start-ephemeral.sh \
             --app "$APP_NAME" \
             --branch "$BRANCH_NAME" \
-            --namespace "$NAMESPACE" \
-            --host "$HOSTNAME" \
             --ttl-hours "$TTL_HOURS" \
             --candidate-image-tag "$CANDIDATE_IMAGE_TAG" \
             --baseline-first "$BASELINE_FIRST"

@@ -3,7 +3,7 @@ set -euo pipefail
 
 APP_NAME=""
 NAMESPACE=""
-BRANCH_NAME="manual"
+BRANCH_NAME="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-manual}}"
 
 normalize_name() {
   local value="${1:-}"

@@ -9,12 +9,12 @@ on:
         default: gotify
         type: string
       branch:
-        description: 'Branch name used to normalize the ephemeral namespace, e.g. feature/immich-v3'
+        description: 'Branch name used to normalize the ephemeral namespace; defaults to the active GitHub branch when omitted.'
         required: false
-        default: manual
+        default: ''
         type: string
       namespace:
-        description: 'Ephemeral namespace to delete; if omitted, it is derived from app + branch'
+        description: 'Ephemeral namespace to delete; if omitted, it is derived from app + branch.'
         required: false
         type: string
   pull_request:
@@ -52,7 +52,7 @@ jobs:
       - name: Delete ephemeral resources
         env:
           APP_NAME: ${{ inputs.app || 'gotify' }}
-          BRANCH_NAME: ${{ inputs.branch || github.event.pull_request.head.ref || 'manual' }}
+          BRANCH_NAME: ${{ inputs.branch || github.event.pull_request.head.ref || github.ref_name || 'manual' }}
           NAMESPACE: ${{ inputs.namespace }}
         run: |
           ./scripts/ephemeral/teardown-ephemeral.sh \
