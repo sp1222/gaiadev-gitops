@@ -46,6 +46,8 @@ spec:
               value: "rocm"
             - name: ORT_MIGRAPHX_DISABLE_REPRODUCE
               value: "1"
+            - name: ORT_FORWARD_GATE_DISABLE_PROVIDER
+              value: "MIGraphXExecutionProvider"
             - name: ORT_MIGRAPHX_FP16
               value: "0" # Disable FP16 which often causes Navi 10 segfaults during compile
             - name: ONNXRUNTIME_EXECUTION_PROVIDERS
