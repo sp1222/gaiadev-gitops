@@ -1,0 +1,16 @@
+app:
+  name: gotify-ephemeral
+  namespace: gotify-ephemeral
+
+ingress:
+  name: gotify-ephemeral-ingress
+  host: gotify-ephemeral.gaiadev
+
+storage:
+  pvName: gotify-ephemeral-pv
+  claimName: gotify-ephemeral-pvc
+  size: 1Gi
+  className: nfs
+  nfs:
+    server: 192.168.0.99
+    path: /mnt/vol1/nfs/gotify-ephemeral

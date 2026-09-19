@@ -1,10 +1,12 @@
+{{- $appName := .Values.app.name | default "gotify" -}}
+{{- $namespace := .Values.app.namespace | default .Release.Namespace -}}
 apiVersion: v1
 kind: Service
 metadata:
-  name: gotify
-  namespace: gotify
+  name: {{ $appName | quote }}
+  namespace: {{ $namespace | quote }}
   labels:
-    app: gotify
+    app: {{ $appName | quote }}
 spec:
   type: ClusterIP
   ports:
@@ -13,4 +15,4 @@ spec:
     protocol: TCP
     name: http
   selector:
-    app: gotify
+    app: {{ $appName | quote }}

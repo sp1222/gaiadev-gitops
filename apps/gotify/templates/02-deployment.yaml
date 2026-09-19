@@ -1,19 +1,22 @@
+{{- $appName := .Values.app.name | default "gotify" -}}
+{{- $namespace := .Values.app.namespace | default .Release.Namespace -}}
+{{- $pvcName := .Values.storage.claimName | default (printf "%s-pvc" $appName) -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: gotify
-  namespace: gotify
+  name: {{ $appName | quote }}
+  namespace: {{ $namespace | quote }}
   labels:
-    app: gotify
+    app: {{ $appName | quote }}
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: gotify
+      app: {{ $appName | quote }}
   template:
     metadata:
       labels:
-        app: gotify
+        app: {{ $appName | quote }}
     spec:
       initContainers:
       - name: init-data-dir
@@ -58,4 +61,4 @@ spec:
       volumes:
       - name: data
         persistentVolumeClaim:
-          claimName: gotify-pvc
+          claimName: {{ $pvcName | quote }}

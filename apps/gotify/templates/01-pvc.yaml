@@ -1,28 +1,32 @@
+{{- $appName := .Values.app.name | default "gotify" -}}
+{{- $namespace := .Values.app.namespace | default .Release.Namespace -}}
+{{- $pvName := .Values.storage.pvName | default (printf "%s-pv" $appName) -}}
+{{- $pvcName := .Values.storage.claimName | default (printf "%s-pvc" $appName) -}}
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: gotify-pv
+  name: {{ $pvName | quote }}
 spec:
   capacity:
-    storage: 2Gi
+    storage: {{ .Values.storage.size | default "2Gi" }}
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: nfs
+  storageClassName: {{ .Values.storage.className | default "nfs" }}
   nfs:
-    server: 192.168.0.99
-    path: /mnt/vol1/nfs/gotify
+    server: {{ .Values.storage.nfs.server | default "192.168.0.99" }}
+    path: {{ .Values.storage.nfs.path | default "/mnt/vol1/nfs/gotify" | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: gotify-pvc
-  namespace: gotify
+  name: {{ $pvcName | quote }}
+  namespace: {{ $namespace | quote }}
 spec:
   accessModes:
     - ReadWriteMany
-  storageClassName: nfs
-  volumeName: gotify-pv
+  storageClassName: {{ .Values.storage.className | default "nfs" }}
+  volumeName: {{ $pvName | quote }}
   resources:
     requests:
-      storage: 2Gi
+      storage: {{ .Values.storage.size | default "2Gi" }}
