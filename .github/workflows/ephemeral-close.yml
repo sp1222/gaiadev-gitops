@@ -1,0 +1,65 @@
+name: Ephemeral App Cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'App name, e.g. gotify'
+        required: true
+        default: gotify
+        type: string
+      branch:
+        description: 'Branch name used to normalize the ephemeral namespace, e.g. feature/immich-v3'
+        required: false
+        default: manual
+        type: string
+      namespace:
+        description: 'Ephemeral namespace to delete; if omitted, it is derived from app + branch'
+        required: false
+        type: string
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+
+jobs:
+  teardown:
+    name: Remove ephemeral environment
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v5
+        with:
+          version: 'latest'
+
+      - name: Configure cluster access
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG }}
+        run: |
+          if [ -z "$KUBECONFIG_B64" ]; then
+            echo "KUBECONFIG secret is required for this workflow."
+            exit 1
+          fi
+          echo "$KUBECONFIG_B64" | base64 -d > kubeconfig
+          chmod 600 kubeconfig
+          echo "KUBECONFIG=$PWD/kubeconfig" >> "$GITHUB_ENV"
+
+      - name: Delete ephemeral resources
+        env:
+          APP_NAME: ${{ inputs.app || 'gotify' }}
+          BRANCH_NAME: ${{ inputs.branch || github.event.pull_request.head.ref || 'manual' }}
+          NAMESPACE: ${{ inputs.namespace }}
+        run: |
+          ./scripts/ephemeral/teardown-ephemeral.sh \
+            --app "$APP_NAME" \
+            --branch "$BRANCH_NAME" \
+            --namespace "$NAMESPACE"
+
+      - name: Cleanup expired environments
+        run: |
+          ./scripts/ephemeral/cleanup-expired.sh

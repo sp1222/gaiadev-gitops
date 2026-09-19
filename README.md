@@ -12,7 +12,7 @@ Quick links to key documentation:
   - [Traefik](infrastructure/traefik/README.md) - Ingress controller setup
   - [ArgoCD](infrastructure/argocd/README.md) - ArgoCD self-management
   - [Storage Classes](infrastructure/storage-class/README.md) - Persistent volume provisioning
-- **[Management](management/README.md)** - ArgoCD Application manifests, version management, and Renovate automation
+- **[Management](management/_README.md)** - ArgoCD Application manifests, version management, and Renovate automation
 - **[Applications](apps/README.md)** - Workload applications deployed to the cluster
 - **[Server Scripts](server/scripts/README.md)** - Backup and network automation scripts
 - **[GitHub Workflows](.github/workflows/README.md)** - CI/CD pipeline documentation
