@@ -36,6 +36,8 @@ spec:
             - containerPort: 3003
               name: http
           env:
+            - name: MACHINE_LEARNING_WORKERS
+              value: "1"
             - name: MACHINE_LEARNING_CACHE_FOLDER
               value: /cache
             - name: ONNXRUNTIME_EXECUTION_PROVIDERS
