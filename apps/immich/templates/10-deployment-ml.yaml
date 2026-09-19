@@ -42,12 +42,14 @@ spec:
             - name: HSA_USE_SVM
               value: "0" 
             # ONNX Runtime settings to skip MIGraphX which has issues with gfx1010 and ROCm versions I think..
+            - name: IMMICH_PROVIDER
+              value: "rocm"
             - name: ORT_MIGRAPHX_DISABLE_REPRODUCE
               value: "1"
             - name: ORT_MIGRAPHX_FP16
               value: "0" # Disable FP16 which often causes Navi 10 segfaults during compile
             - name: ONNXRUNTIME_EXECUTION_PROVIDERS
-              value: "ROCMExecutionProvider,CPUExecutionProvider"
+              value: "[\"ROCMExecutionProvider\", \"CPUExecutionProvider\"]"
             - name: MACHINE_LEARNING_MODEL_TTL
               value: "120" # Unloads models from memory after 2 minutes of inactivity
           volumeMounts:
