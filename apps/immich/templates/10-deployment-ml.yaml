@@ -53,7 +53,7 @@ spec:
               memory: 2Gi
             limits:
               cpu: 4000m
-              memory: 4Gi
+              memory: 8Gi
       volumes:
         - name: ml-cache
           persistentVolumeClaim:
