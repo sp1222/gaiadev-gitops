@@ -1,0 +1,85 @@
+name: Ephemeral App Lifecycle
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'App to deploy, e.g. gotify'
+        required: true
+        default: gotify
+        type: string
+      branch:
+        description: 'Branch or PR name used to normalize the ephemeral naming (e.g. feature/immich-v3)'
+        required: false
+        default: manual
+        type: string
+      namespace:
+        description: 'Ephemeral namespace, e.g. gotify-ephemeral'
+        required: false
+        type: string
+      host:
+        description: 'Ingress hostname, e.g. gotify-ephemeral.gaiadev'
+        required: false
+        type: string
+      ttl-hours:
+        description: 'TTL in hours before automatic expiry'
+        required: false
+        default: '48'
+        type: string
+      candidate-image-tag:
+        description: 'Optional candidate image tag to test after baseline validation'
+        required: false
+        type: string
+      baseline-first:
+        description: 'Validate the stable baseline before candidate sync'
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  start-ephemeral:
+    name: Start ephemeral app
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v5
+        with:
+          version: 'latest'
+
+      - name: Configure cluster access
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG }}
+        run: |
+          if [ -z "$KUBECONFIG_B64" ]; then
+            echo "KUBECONFIG secret is required for this workflow."
+            exit 1
+          fi
+          echo "$KUBECONFIG_B64" | base64 -d > kubeconfig
+          chmod 600 kubeconfig
+          echo "KUBECONFIG=$PWD/kubeconfig" >> "$GITHUB_ENV"
+
+      - name: Validate cluster access
+        run: kubectl cluster-info
+
+      - name: Create ephemeral deployment
+        env:
+          APP_NAME: ${{ inputs.app }}
+          NAMESPACE: ${{ inputs.namespace }}
+          HOSTNAME: ${{ inputs.host }}
+          BRANCH_NAME: ${{ inputs.branch }}
+          TTL_HOURS: ${{ inputs.ttl-hours }}
+          CANDIDATE_IMAGE_TAG: ${{ inputs.candidate-image-tag }}
+          BASELINE_FIRST: ${{ inputs.baseline-first }}
+        run: |
+          ./scripts/ephemeral/start-ephemeral.sh \
+            --app "$APP_NAME" \
+            --branch "$BRANCH_NAME" \
+            --namespace "$NAMESPACE" \
+            --host "$HOSTNAME" \
+            --ttl-hours "$TTL_HOURS" \
+            --candidate-image-tag "$CANDIDATE_IMAGE_TAG" \
+            --baseline-first "$BASELINE_FIRST"

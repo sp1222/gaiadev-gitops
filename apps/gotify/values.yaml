@@ -1,0 +1,16 @@
+app:
+  name: gotify
+  namespace: gotify
+
+ingress:
+  name: gotify-ingress
+  host: gotify.gaiadev
+
+storage:
+  pvName: gotify-pv
+  claimName: gotify-pvc
+  size: 2Gi
+  className: nfs
+  nfs:
+    server: 192.168.0.99
+    path: /mnt/vol1/nfs/gotify
