@@ -1,0 +1,14 @@
+app:
+  name: vaultwarden
+  namespace: vaultwarden
+ingress:
+  name: vaultwarden-ingress
+  host: vault.gaiadev
+storage:
+  pvName: vaultwarden-pv
+  claimName: vaultwarden-pvc
+  size: 10Gi
+  className: nfs
+  nfs:
+    server: 192.168.0.99
+    path: /mnt/vol1/nfs/vaultwarden

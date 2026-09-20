@@ -1,28 +1,31 @@
+{{- $namespace := .Values.app.namespace | default "vaultwarden" -}}
+{{- $pvName := .Values.storage.pvName | default "vaultwarden-pv" -}}
+{{- $pvcName := .Values.storage.claimName | default "vaultwarden-pvc" -}}
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: vaultwarden-pv
+  name: {{ $pvName | quote }}
 spec:
   capacity:
-    storage: 10Gi
+    storage: {{ .Values.storage.size | default "10Gi" }}
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
   storageClassName: nfs
   nfs:
-    server: 192.168.0.99
-    path: /mnt/vol1/nfs/vaultwarden
+    server: {{ .Values.storage.nfs.server | default "192.168.0.99" }}
+    path: {{ .Values.storage.nfs.path | default "/mnt/vol1/nfs/vaultwarden" | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: vaultwarden-pvc
-  namespace: vaultwarden
+  name: {{ $pvcName | quote }}
+  namespace: {{ $namespace | quote }}
 spec:
   accessModes:
     - ReadWriteMany
   storageClassName: nfs
-  volumeName: vaultwarden-pv
+  volumeName: {{ $pvName | quote }}
   resources:
     requests:
-      storage: 10Gi
+      storage: {{ .Values.storage.size | default "10Gi" }}
