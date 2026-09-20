@@ -1,6 +1,6 @@
 # Ephemeral Gotify test environment
 
-This directory contains the first working example of an ephemeral deployment pattern for a low-risk app.
+This directory documents the local, Tailscale-connected workflow for ephemeral Gotify deployments. Ephemeral ArgoCD Applications are created directly with `kubectl`; they are intentionally not stored under `management/`, because `bootstrap/root-app.yaml` recursively manages that directory.
 
 ## Why this exists
 
@@ -8,14 +8,23 @@ The app under `apps/gotify` has been lightly parameterized so that it can be ren
 
 ## How to use
 
-1. Apply the ArgoCD app in `management/ephemeral-gotify.yaml`.
-2. ArgoCD will create the `gotify-ephemeral` namespace and deploy the app there.
-3. The app is reachable at `https://gotify-ephemeral.gaiadev`.
-4. To test a candidate Renovate update, change the image tag in the values file or point the app to a PR branch revision.
-5. Remove the app and namespace when finished.
+1. Connect the workstation to Tailscale and select a kubeconfig that reaches the k3s API.
+2. Create a feature-named ephemeral from the stable `main` baseline:
+
+	`./scripts/ephemeral/start-ephemeral.sh --app gotify --branch renovate/gotify-v3 --source-branch main`
+
+3. Wait for the generated ArgoCD Application to become healthy.
+4. Promote the same namespace to the candidate branch:
+
+	`./scripts/ephemeral/promote-ephemeral.sh --app gotify --branch renovate/gotify-v3`
+
+5. Tear it down when finished:
+
+	`./scripts/ephemeral/teardown-ephemeral.sh --app gotify --branch renovate/gotify-v3`
 
 ## Notes
 
 - This does not touch the wildcard cert configuration.
 - The namespace and host are intentionally isolated from the live `gotify.gaiadev` service.
-- The storage path is isolated under `/mnt/vol1/nfs/gotify-ephemeral`.
+- The shared ephemeral storage path is `/mnt/vol1/nfs/gotify-ephemeral`; branch-specific PV/PVC names prevent Kubernetes object collisions while reusing the limited NFS space.
+- `start-ephemeral.sh` defaults to a 48-hour expiry annotation. Kubernetes does not enforce that annotation by itself; cleanup is currently manual.
