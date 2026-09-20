@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_NAME="gotify"
+BRANCH_NAME=""
+NAMESPACE=""
+
+normalize_name() {
+  printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/-+/-/g; s/^-+//; s/-+$//'
+}
+
+usage() {
+  cat <<'EOF'
+Usage: teardown-ephemeral.sh --branch BRANCH [options]
+
+Options:
+  --app APP_NAME        App name (default: gotify)
+  --branch BRANCH       Branch used to derive the ephemeral name
+  --namespace NAMESPACE Explicit namespace instead of branch derivation
+  --help                Show help
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --app) APP_NAME="$2"; shift 2 ;;
+    --branch) BRANCH_NAME="$2"; shift 2 ;;
+    --namespace) NAMESPACE="$2"; shift 2 ;;
+    --help|-h) usage; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
+  esac
+done
+
+if [[ -n "$BRANCH_NAME" ]]; then
+  BRANCH_SUFFIX="$(normalize_name "$BRANCH_NAME")"
+  NAMESPACE="${NAMESPACE:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}}"
+  APPLICATION_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
+else
+  [[ -n "$NAMESPACE" ]] || { echo "--branch or --namespace is required" >&2; exit 1; }
+  APPLICATION_NAME="$(kubectl get applications.argoproj.io -n argocd -l ephemeral=true -o jsonpath="{.items[?(@.spec.destination.namespace=='${NAMESPACE}')].metadata.name}" 2>/dev/null || true)"
+fi
+
+[[ -n "$APPLICATION_NAME" ]] || { echo "No ephemeral Application found for ${NAMESPACE}" >&2; exit 1; }
+kubectl delete application "$APPLICATION_NAME" -n argocd --ignore-not-found=true
+kubectl delete namespace "$NAMESPACE" --ignore-not-found=true
+kubectl delete persistentvolume "${APPLICATION_NAME}-pv" --ignore-not-found=true
+echo "Removed ${APPLICATION_NAME} and ${NAMESPACE}. Shared NFS data was left in place."
