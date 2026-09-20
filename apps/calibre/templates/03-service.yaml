@@ -1,10 +1,12 @@
+{{- $appName := .Values.app.name | default "calibre" -}}
+{{- $namespace := .Values.app.namespace | default "calibre" -}}
 apiVersion: v1
 kind: Service
 metadata:
-  name: calibre
-  namespace: calibre
+  name: {{ $appName | quote }}
+  namespace: {{ $namespace | quote }}
   labels:
-    app: calibre
+    app: {{ $appName | quote }}
 spec:
   type: ClusterIP
   ports:
@@ -13,4 +15,4 @@ spec:
     protocol: TCP
     name: http
   selector:
-    app: calibre
+    app: {{ $appName | quote }}

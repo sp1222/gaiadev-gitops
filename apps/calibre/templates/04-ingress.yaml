@@ -1,21 +1,23 @@
+{{- $appName := .Values.app.name | default "calibre" -}}
+{{- $namespace := .Values.app.namespace | default "calibre" -}}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: calibre-ingress
-  namespace: calibre
+  name: {{ .Values.ingress.name | default "calibre-ingress" | quote }}
+  namespace: {{ $namespace | quote }}
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
 spec:
   ingressClassName: traefik
   rules:
-    - host: calibre.gaiadev
+    - host: {{ .Values.ingress.host | default "calibre.gaiadev" | quote }}
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: calibre
+                name: {{ $appName | quote }}
                 port:
                   number: 80

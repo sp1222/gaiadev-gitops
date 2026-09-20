@@ -1,0 +1,25 @@
+app:
+  name: calibre
+  namespace: calibre
+ingress:
+  name: calibre-ingress
+  host: calibre.gaiadev
+storage:
+  library:
+    pvName: calibre-library-pv
+    claimName: calibre-library-pvc
+    size: 100Gi
+    path: /mnt/vol1/nfs/calibre-library
+  config:
+    pvName: calibre-config-pv
+    claimName: calibre-config-pvc
+    size: 10Gi
+    path: /mnt/vol1/nfs/calibre-config
+  ingest:
+    pvName: calibre-ingest-pv
+    claimName: calibre-ingest-pvc
+    size: 50Gi
+    path: /mnt/vol1/nfs/calibre-ingest
+  className: nfs
+  nfs:
+    server: 192.168.0.99
