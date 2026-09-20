@@ -1,17 +1,20 @@
+{{- $namespace := .Values.app.namespace | default "uptime-kuma" -}}
+{{- $pvName := .Values.storage.pvName | default "uptime-kuma-pv" -}}
+{{- $pvcName := .Values.storage.claimName | default "uptime-kuma-pvc" -}}
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: uptime-kuma-pv
+  name: {{ $pvName | quote }}
 spec:
   capacity:
-    storage: 10Gi
+    storage: {{ .Values.storage.size | default "10Gi" }}
   volumeMode: Filesystem
   accessModes:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
   storageClassName: manual # Custom label so dynamic storage classes don't hijack this request
   local:
-    path: /mnt/vol1/nfs/uptime-kuma # Your exact directory, requires to be existing already
+    path: {{ .Values.storage.path | default "/mnt/vol1/nfs/uptime-kuma" | quote }}
   nodeAffinity:
     required:
       nodeSelectorTerms:
@@ -19,18 +22,18 @@ spec:
         - key: kubernetes.io/hostname
           operator: In
           values:
-          - gaiadev # Pins the storage availability strictly to your main node
+          - {{ .Values.storage.node | default "gaiadev" | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: uptime-kuma-pvc
-  namespace: uptime-kuma
+  name: {{ $pvcName | quote }}
+  namespace: {{ $namespace | quote }}
 spec:
   accessModes:
     - ReadWriteOnce
   storageClassName: manual # Matches the PV above
-  volumeName: uptime-kuma-pv # Forces a direct 1-to-1 mapping
+  volumeName: {{ $pvName | quote }}
   resources:
     requests:
-      storage: 10Gi
+      storage: {{ .Values.storage.size | default "10Gi" }}

@@ -1,0 +1,13 @@
+app:
+  name: uptime-kuma
+  namespace: uptime-kuma
+ingress:
+  name: uptime-kuma-ingress
+  host: uptime.gaiadev
+storage:
+  pvName: uptime-kuma-pv
+  claimName: uptime-kuma-pvc
+  size: 10Gi
+  className: manual
+  path: /mnt/vol1/nfs/uptime-kuma
+  node: gaiadev

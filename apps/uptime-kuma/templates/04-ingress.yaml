@@ -1,21 +1,23 @@
+{{- $appName := .Values.app.name | default "uptime-kuma" -}}
+{{- $namespace := .Values.app.namespace | default "uptime-kuma" -}}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: uptime-kuma-ingress
-  namespace: uptime-kuma
+  name: {{ .Values.ingress.name | default "uptime-kuma-ingress" | quote }}
+  namespace: {{ $namespace | quote }}
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
 spec:
   ingressClassName: traefik
   rules:
-    - host: uptime.gaiadev
+    - host: {{ .Values.ingress.host | default "uptime.gaiadev" | quote }}
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: uptime-kuma
+                name: {{ $appName | quote }}
                 port:
                   number: 80

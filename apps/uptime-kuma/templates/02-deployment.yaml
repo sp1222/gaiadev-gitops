@@ -1,10 +1,13 @@
+{{- $appName := .Values.app.name | default "uptime-kuma" -}}
+{{- $namespace := .Values.app.namespace | default "uptime-kuma" -}}
+{{- $pvcName := .Values.storage.claimName | default "uptime-kuma-pvc" -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: uptime-kuma
-  namespace: uptime-kuma
+  name: {{ $appName | quote }}
+  namespace: {{ $namespace | quote }}
   labels:
-    app: uptime-kuma
+    app: {{ $appName | quote }}
 spec:
   replicas: 1
   selector:
@@ -13,7 +16,7 @@ spec:
   template:
     metadata:
       labels:
-        app: uptime-kuma
+        app: {{ $appName | quote }}
     spec:
       nodeSelector:
         kubernetes.io/hostname: gaiadev
@@ -55,4 +58,4 @@ spec:
       volumes:
       - name: data
         persistentVolumeClaim:
-          claimName: uptime-kuma-pvc
+          claimName: {{ $pvcName | quote }}
