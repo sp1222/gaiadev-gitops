@@ -29,13 +29,13 @@ can reach the cluster through Tailscale.
 Options:
   --app APP_NAME          App name (default: gotify)
   --branch BRANCH         Branch used to identify the ephemeral environment (default: main)
-  --source-branch BRANCH  Git revision to deploy initially (default: value of --branch)
-  --namespace NAMESPACE   Override the derived namespace
-  --host HOSTNAME         Override the derived ingress hostname
-  --ttl-hours HOURS       Expiry annotation lifetime (default: 48)
-  --storage-size SIZE     PVC size (default: 1Gi)
-  --storage-class CLASS   Storage class (default: nfs)
-  --nfs-server IP         NFS server (default: 192.168.0.99)
+  --source-branch BRANCH  Git revision to deploy initially to promote from (default: value of --branch)
+  --namespace NAMESPACE   Optional, override the derived namespace
+  --host HOSTNAME         Optional, override the derived ingress hostname
+  --ttl-hours HOURS       Optional, Expiry annotation lifetime (default: 48)
+  --storage-size SIZE     Optional, PVC size (default: 1Gi)
+  --storage-class CLASS   Optional, Storage class (default: nfs)
+  --nfs-server IP         Optional, NFS server (default: 192.168.0.99)
   --help                  Show help
 EOF
 }
@@ -56,6 +56,15 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+case "$APP_NAME" in
+  gotify|beszel|calibre|uptime-kuma|vaultwarden) ;;
+  *)
+    echo "Ephemeral parameterization is not ready for ${APP_NAME}. Supported apps: gotify, beszel, calibre, uptime-kuma, vaultwarden." >&2
+    echo "Homarr, Immich, Seafile, MCP, and Local-AI require dependency, secret, or node-storage isolation first." >&2
+    exit 1
+    ;;
+esac
+
 [[ "$TTL_HOURS" =~ ^[0-9]+$ ]] || { echo "TTL must be numeric" >&2; exit 1; }
 RAW_BRANCH_NAME="$BRANCH_NAME"
 SOURCE_BRANCH="${SOURCE_BRANCH:-$BRANCH_NAME}"
@@ -65,6 +74,29 @@ HOSTNAME="${HOSTNAME:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}.gaiadev}"
 APPLICATION_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
 PV_NAME="${APPLICATION_NAME}-pv"
 PVC_NAME="${APPLICATION_NAME}-pvc"
+
+APP_STORAGE_PARAMETERS=""
+if [[ "$APP_NAME" == "calibre" ]]; then
+  APP_STORAGE_PARAMETERS="          - name: storage.library.pvName
+            value: \"${APPLICATION_NAME}-library-pv\"
+          - name: storage.library.claimName
+            value: \"${APPLICATION_NAME}-library-pvc\"
+          - name: storage.library.path
+            value: \"/mnt/vol1/nfs/calibre-ephemeral/library\"
+          - name: storage.config.pvName
+            value: \"${APPLICATION_NAME}-config-pv\"
+          - name: storage.config.claimName
+            value: \"${APPLICATION_NAME}-config-pvc\"
+          - name: storage.config.path
+            value: \"/mnt/vol1/nfs/calibre-ephemeral/config\"
+          - name: storage.ingest.pvName
+            value: \"${APPLICATION_NAME}-ingest-pv\"
+          - name: storage.ingest.claimName
+            value: \"${APPLICATION_NAME}-ingest-pvc\"
+          - name: storage.ingest.path
+            value: \"/mnt/vol1/nfs/calibre-ephemeral/ingest\""
+fi
+
 CREATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 EXPIRES_AT="$(date -u -d "+${TTL_HOURS} hours" +%Y-%m-%dT%H:%M:%SZ)"
 TMPDIR="$(mktemp -d)"
@@ -115,8 +147,11 @@ spec:
             value: "${STORAGE_CLASS}"
           - name: storage.nfs.server
             value: "${NFS_SERVER}"
+          - name: storage.path
+            value: "/mnt/vol1/nfs/${APP_NAME}-ephemeral"
           - name: storage.nfs.path
             value: "/mnt/vol1/nfs/${APP_NAME}-ephemeral"
+${APP_STORAGE_PARAMETERS}
     - repoURL: '${REPO_URL}'
       targetRevision: "${SOURCE_BRANCH}"
       ref: gitops

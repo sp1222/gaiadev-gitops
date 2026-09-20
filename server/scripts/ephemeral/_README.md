@@ -1,6 +1,6 @@
 # Ephemeral Gotify test environment
 
-This directory documents the local, Tailscale-connected workflow for ephemeral Gotify deployments. Ephemeral ArgoCD Applications are created directly with `kubectl`; they are intentionally not stored under `management/`, because `bootstrap/root-app.yaml` recursively manages that directory.
+This directory documents the flow for deploying an ephemeral application. Ephemeral ArgoCD Applications are created directly with `kubectl`; they are intentionally not stored under `management/`, because `bootstrap/root-app.yaml` recursively manages that directory.
 
 ## Why this exists
 
@@ -28,3 +28,9 @@ The app under `apps/gotify` has been lightly parameterized so that it can be ren
 - The namespace and host are intentionally isolated from the live `gotify.gaiadev` service.
 - The shared ephemeral storage path is `/mnt/vol1/nfs/gotify-ephemeral`; branch-specific PV/PVC names prevent Kubernetes object collisions while reusing the limited NFS space.
 - `start-ephemeral.sh` defaults to a 48-hour expiry annotation. Kubernetes does not enforce that annotation by itself; cleanup is currently manual.
+
+## Currently supported charts
+
+The scripts currently support `gotify`, `beszel`, `calibre`, `uptime-kuma`, and `vaultwarden`.
+
+Homarr, Immich, and Seafile need namespace-safe sealed-secret handling and dependency-specific overrides before they can be cloned safely. MCP contains a credential-bearing Secret and Local-AI uses node-local GPU storage, so both are intentionally rejected by the scripts until those concerns are designed explicitly.
