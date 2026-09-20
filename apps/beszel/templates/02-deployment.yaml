@@ -1,10 +1,13 @@
+{{- $appName := .Values.app.name | default "beszel" -}}
+{{- $namespace := .Values.app.namespace | default "beszel" -}}
+{{- $pvcName := .Values.storage.claimName | default "beszel-pvc" -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: beszel
-  namespace: beszel
+  name: {{ $appName | quote }}
+  namespace: {{ $namespace | quote }}
   labels:
-    app: beszel
+    app: {{ $appName | quote }}
 spec:
   replicas: 1
   strategy:
@@ -62,4 +65,4 @@ spec:
       volumes:
       - name: data
         persistentVolumeClaim:
-          claimName: beszel-pvc
+          claimName: {{ $pvcName | quote }}

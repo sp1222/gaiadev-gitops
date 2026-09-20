@@ -1,21 +1,23 @@
+{{- $appName := .Values.app.name | default "beszel" -}}
+{{- $namespace := .Values.app.namespace | default "beszel" -}}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: beszel-ingress
-  namespace: beszel
+  name: {{ .Values.ingress.name | default "beszel-ingress" | quote }}
+  namespace: {{ $namespace | quote }}
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
 spec:
   ingressClassName: traefik
   rules:
-    - host: beszel.gaiadev
+    - host: {{ .Values.ingress.host | default "beszel.gaiadev" | quote }}
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: beszel
+                name: {{ $appName | quote }}
                 port:
                   number: 80
