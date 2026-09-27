@@ -57,8 +57,15 @@ spec:
               value: "false"
             - name: LOCALAI_F16
               value: "true"
+            - name: LOCALAI_SINGLE_ACTIVE_BACKEND
+              value: "true"
             - name: VK_LAYER_PATH
               value: "/usr/share/vulkan/explicit_layer.d:/usr/share/vulkan/implicit_layer.d"
+            - name: GITHUB_PERSONAL_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: local-ai-secrets
+                  key: MCP_GITHUB_TOKEN
           volumeMounts:
             - name: local-ai-models
               mountPath: /models
