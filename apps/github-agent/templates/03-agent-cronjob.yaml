@@ -1,8 +1,8 @@
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: github-agent-resolver
-  namespace: github-agent-resolver
+  name: github-agent
+  namespace: github-agent
 spec:
   schedule: "30 2 * * *"
   timeZone: "America/Chicago"
@@ -23,7 +23,7 @@ spec:
       template:
         metadata:
           labels:
-            app: github-agent-resolver
+            app: github-agent
         spec:
           restartPolicy: Never
 
@@ -39,15 +39,15 @@ spec:
             fsGroup: 10001
 
           containers:
-            - name: github-agent-resolver
+            - name: github-agent
               image: ghcr.io/sp1222/issue-resolver:2026-10-03-python3.12-java21-node22
               imagePullPolicy: IfNotPresent
 
               envFrom:
                 - configMapRef:
-                    name: github-agent-resolver-config
+                    name: github-agent-config
                 - secretRef:
-                    name: github-agent-resolver-secrets
+                    name: github-agent-secrets
 
               env:
                 # Set once this repo has a local bare mirror (see README

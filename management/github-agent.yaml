@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: github-agent
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    # Custom Beszel deployment manifests
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      path: apps/github-agent
+      targetRevision: HEAD
+      helm:
+        valueFiles:
+          - $gitops/management/versions.yaml
+    - repoURL: 'git@github.com:sp1222/gaiadev-gitops.git'
+      targetRevision: HEAD
+      ref: gitops
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: github-agent
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
