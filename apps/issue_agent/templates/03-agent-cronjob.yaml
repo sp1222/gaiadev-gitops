@@ -1,0 +1,172 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: github-agent-resolver
+  namespace: github-agent-resolver
+spec:
+  schedule: "30 2 * * *"
+  timeZone: "America/Chicago"
+
+  # Never let two runs overlap -- both would fight for the same GPU and could
+  # push the same branch name.
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+
+  jobTemplate:
+    spec:
+      backoffLimit: 0              # a failed run is a failed run; do not retry
+      activeDeadlineSeconds: 9000  # hard kill at 2.5h, > WALL_CLOCK_SECONDS
+      ttlSecondsAfterFinished: 259200
+
+      template:
+        metadata:
+          labels:
+            app: github-agent-resolver
+        spec:
+          restartPolicy: Never
+
+          # The agent does NOT need the GPU -- it only talks to LocalAI over
+          # HTTP. Schedule it wherever, but co-locating with the rx5700xt
+          # node keeps the inference traffic on-node.
+          nodeSelector:
+            kubernetes.io/hostname: metisdev
+
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            fsGroup: 10001
+
+          containers:
+            - name: github-agent-resolver
+              image: ghcr.io/sp1222/issue-resolver:2026-10-03-python3.12-java21-node22
+              imagePullPolicy: IfNotPresent
+
+              envFrom:
+                - configMapRef:
+                    name: github-agent-resolver-config
+                - secretRef:
+                    name: github-agent-resolver-secrets
+
+              env:
+                # Set once this repo has a local bare mirror (see README
+                # "persistent workspace" section); clone() falls back to
+                # cloning straight from GitHub if this path doesn't exist.
+                - name: REPO_MIRROR_DIR
+                  value: "/mirrors/repo.git"
+
+              # /tmp: ephemeral working clone, thrown away every run.
+              # /home/dev/dev/agent/.m2, .npm, .cache: PERSISTENT build caches, shared
+              # across every repo's CronJob -- see README for why these are
+              # the only things that should persist.
+              volumeMounts:
+                - name: work
+                  mountPath: /tmp/agent
+                - name: home-caches
+                  mountPath: /home/dev/dev/agent/.m2
+                  subPath: maven
+                - name: home-caches
+                  mountPath: /home/dev/dev/agent/.npm
+                  subPath: npm
+                - name: home-caches
+                  mountPath: /home/dev/dev/agent/.cache
+                  subPath: pip-uv
+                - name: mirrors
+                  mountPath: /mirrors
+                  readOnly: true
+
+              resources:
+                requests:
+                  cpu: "500m"
+                  memory: "2Gi"
+                limits:
+                  # Keep this well clear of what LocalAI needs on the same
+                  # node. If you go the 30B-MoE route, LocalAI alone wants
+                  # ~20Gi, so do not let the agent claim much.
+                  cpu: "3"
+                  memory: "4Gi"
+
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: false
+                capabilities:
+                  drop: ["ALL"]
+
+          volumes:
+            - name: work
+              emptyDir:
+                sizeLimit: 10Gi
+            # hostPath is deliberate here, not a `local` PV -- this is a
+            # single-node k3s cluster, so a local PV buys nothing extra.
+            # Before applying: on the node,
+            #   sudo mkdir -p /opt/local-ai-agent/{caches/{maven,npm,pip-uv},mirrors}
+            #   sudo chown -R 10001:10001 /opt/local-ai-agent
+            - name: home-caches
+              hostPath:
+                path: /opt/local-ai-agent/caches
+                type: Directory
+            - name: mirrors
+              hostPath:
+                path: /opt/local-ai-agent/mirrors
+                type: Directory
+
+---
+# Egress lockdown. Apply this only if your CNI enforces NetworkPolicy --
+# stock k3s ships Flannel, which does NOT. If you are on Flannel, either
+# install Calico/Cilium or accept that this file is decorative.
+#
+# Why bother: it means a model that gets creative with a shell command in a
+# test file cannot phone home.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: issue-agent-egress
+  namespace: local-ai
+spec:
+  podSelector:
+    matchLabels:
+      app: issue-agent
+  policyTypes:
+    - Egress
+  egress:
+    # DNS
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # LocalAI, in-cluster
+    - to:
+        - podSelector:
+            matchLabels:
+              app: local-ai
+      ports:
+        - protocol: TCP
+          port: 8080
+    # GitHub (api.github.com + github.com). Narrow this to GitHub's published
+    # CIDR ranges from https://api.github.com/meta if you want to be strict.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+
+---
+# Manual one-shot runner for testing. Apply, watch, delete.
+#   kubectl create -f k8s/cronjob.yaml   # creates the CronJob
+#   kubectl -n local-ai create job --from=cronjob/issue-agent agent-manual-1
+#   kubectl -n local-ai logs -f job/agent-manual-1
+#
+# To target a specific issue, edit the Job and add args: ["--issue", "42"]
+# or use the dry-run recipe in the README.
