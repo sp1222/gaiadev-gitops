@@ -40,7 +40,7 @@ spec:
 
           containers:
             - name: github-agent
-              image: ghcr.io/sp1222/issue-resolver:2026-10-03-python3.12-java21-node22
+              image: {{ .Values.images.githubAgent.repository }}:{{ .Values.images.githubAgent.tag }}
               imagePullPolicy: IfNotPresent
 
               envFrom:

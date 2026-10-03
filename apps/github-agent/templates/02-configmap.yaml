@@ -15,7 +15,7 @@ data:
   # Add the Windows-box endpoint here once it's up -- no code change needed,
   # just add an entry and pass --endpoint secondary (or set LOCALAI_ENDPOINT)
   # on the Job that should use it.
-  LOCALAI_ENDPOINTS: "primary:http://local-ai.local-ai.svc.cluster.local:8080:qwen2.5-coder-7b"
+  LOCALAI_ENDPOINTS: "primary:http://local-ai.local-ai.svc.cluster.local:8080:qwen2.5-coder-7b-instruct"
   LOCALAI_ENDPOINT: "primary"    # which entry THIS job uses by default
   LOCALAI_TIMEOUT: "1800"        # 30 min per generation; generous for CPU offload
 

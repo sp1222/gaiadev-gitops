@@ -33,6 +33,10 @@ images:
     repository: gotify/server
     tag: "2.9.1"
 
+  githubAgent:
+    repository: ghcr.io/sp1222/issue-resolver
+    tag: "2026-10-03-python3.12-java21-node22"
+
   homarr:
     repository: ghcr.io/homarr-labs/homarr
     tag: "v1.77.2"
