@@ -11,11 +11,11 @@ images:
 
   beszel:
     repository: henrygd/beszel
-    tag: "0.20.0"
+    tag: "0.21.0"
 
   beszelAgent:
     repository: henrygd/beszel-agent
-    tag: "0.20.0"
+    tag: "0.21.0"
 
   busybox:
     repository: busybox
