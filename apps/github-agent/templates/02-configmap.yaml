@@ -49,10 +49,10 @@ data:
   TEST_CMD: ""
 
   # --- budgets --------------------------------------------------------------
-  PATCH_ATTEMPTS: "3"
+  PATCH_ATTEMPTS: "20"
   MAX_PROMPT_TOKENS: "9000"
   MAX_OUTPUT_TOKENS: "4096"
-  MAX_CANDIDATE_FILES: "8"
+  MAX_CANDIDATE_FILES: "20"
   MAX_FILE_LINES: "400"
   WALL_CLOCK_SECONDS: "7200"
 
