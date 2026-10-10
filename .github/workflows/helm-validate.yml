@@ -5,6 +5,11 @@ on:
     types: [opened, synchronize, reopened]
     branches:
       - main
+    paths:
+      - 'apps/**'
+      - 'infrastructure/**'
+      - 'management/**'
+      - '.github/workflows/helm-validate.yml'
 
 jobs:
   validate-helm-templates:

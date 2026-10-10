@@ -1,0 +1,50 @@
+name: qwen2.5-coder-7b
+backend: vulkan-llama-cpp
+# 1. Scaled down to prevent out-of-memory/CPU spillover on 8GB VRAM
+context_size: 16384
+mmap: true
+gpu_layers: 99
+
+parameters:
+  model: Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf
+  temperature: 0.2
+  top_p: 0.9
+  # 2. Reverted to standard f16 to match your LOCALAI_F16 env block and ensure stability
+  cache_type_k: f16
+  cache_type_v: f16
+
+download_files:
+  - filename: Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf
+    uri: huggingface://Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/qwen2.5-coder-7b-instruct-q4_k_m.gguf
+
+stopwords:
+  - "<|im_end|>"
+  - "<|endoftext|>"
+
+template:
+  chat: |
+    {{.Input -}}
+    <|im_start|>assistant
+  chat_message: |
+    <|im_start|>{{ .RoleName }}
+    {{- if .FunctionCall }}
+    Function call: {{toJson .FunctionCall}}
+    {{- else if eq .RoleName "tool" }}
+    Function response: {{.Content}}
+    {{- else if .Content }}
+    {{.Content}}
+    {{- end }}<|im_end|>
+  completion: |
+    {{.Input}}
+  function: |
+    <|im_start|>system
+    You are Qwen, created by Alibaba Cloud. You are a helpful assistant with access to tools through the Model Context Protocol (MCP). Follow user instructions carefully and call tools when needed.
+
+    ## Tools
+    You have access to a variety of tools. You can view specifications for these tools below.
+    {{range .Functions}}
+    {'type': 'function', 'function': {'name': '{{.Name}}', 'description': '{{.Description}}', 'parameters': {{toJson .Parameters}} }}
+    {{end}}
+    <|im_end|>
+    {{.Input -}}
+    <|im_start|>assistant
