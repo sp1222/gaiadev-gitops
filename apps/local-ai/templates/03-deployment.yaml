@@ -72,15 +72,15 @@ spec:
             - name: local-ai-config
               mountPath: /config
             - name: local-ai-assets
-              mountPath: /app/static/favicon.png
+              mountPath: /app/favicon.png
               subPath: favicon.png
               readOnly: true
             - name: local-ai-assets
-              mountPath: /app/static/assets/logo.png
+              mountPath: /app/static/logo.png
               subPath: logo.png
               readOnly: true
             - name: local-ai-assets
-              mountPath: /app/static/assets/logo_horizontal.png
+              mountPath: /app/static/logo_horizontal.png
               subPath: horizontal-logo.png
               readOnly: true
             - name: dev-dri
