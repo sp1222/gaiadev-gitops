@@ -1,5 +1,11 @@
 # LocalAI Vulkan Setup - Server Rebuild Instructions
 
+
+## Directories
+
+- [assets](./assets) branding customizations
+- [models](./models) model definitions
+
 ## Hardware
 - AMD RX 5700 XT GPU
 - Ubuntu 24.04 LTS (or compatible)

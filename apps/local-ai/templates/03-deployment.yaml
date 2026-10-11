@@ -71,6 +71,9 @@ spec:
               mountPath: /data
             - name: local-ai-config
               mountPath: /config
+            - name: local-ai-assets
+              mountPath: /assets
+              readOnly: true
             - name: dev-dri
               mountPath: /dev/dri
             - name: dev-kfd
@@ -110,6 +113,9 @@ spec:
         - name: local-ai-config
           persistentVolumeClaim:
             claimName: config-pvc
+        - name: local-ai-assets
+          persistentVolumeClaim:
+            claimName: assets-pvc
         - name: dev-dri
           hostPath:
             path: /dev/dri
