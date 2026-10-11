@@ -143,10 +143,6 @@ spec:
               operator: In
               values:
                 - metisdev
-            - key: gpu-model
-              operator: In
-              values:
-                - rx5700xt
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
