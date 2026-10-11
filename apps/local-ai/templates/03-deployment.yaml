@@ -72,16 +72,7 @@ spec:
             - name: local-ai-config
               mountPath: /config
             - name: local-ai-assets
-              mountPath: /favicon.svg
-              subPath: favicon.svg
-              readOnly: true
-            - name: local-ai-assets
-              mountPath: /static/logo.png
-              subPath: logo.png
-              readOnly: true
-            - name: local-ai-assets
-              mountPath: /static/logo_horizontal.png
-              subPath: logo_horizontal.png
+              mountPath: /static
               readOnly: true
             - name: dev-dri
               mountPath: /dev/dri
