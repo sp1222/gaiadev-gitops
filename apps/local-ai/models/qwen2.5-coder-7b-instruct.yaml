@@ -1,4 +1,4 @@
-name: qwen2.5-coder-7b
+name: qwen2.5-coder-7b-instruct
 backend: vulkan-llama-cpp
 # 1. Scaled down to prevent out-of-memory/CPU spillover on 8GB VRAM
 context_size: 16384
