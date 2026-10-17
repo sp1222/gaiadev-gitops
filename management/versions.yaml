@@ -35,7 +35,7 @@ images:
 
   githubAgent:
     repository: ghcr.io/sp1222/issue-resolver
-    tag: "20261017T014121Z-python3.12-java21-node22"
+    tag: "20261017T122723Z-python3.12-java21-node22"
 
   homarr:
     repository: ghcr.io/homarr-labs/homarr
@@ -64,7 +64,7 @@ images:
   openWebui:
     repository: ghcr.io/open-webui/open-webui
     tag: "v0.11.4"
-  
+
   openWebuiMcpo:
     repository: ghcr.io/open-webui/mcpo
     tag: "git-788ff92"
@@ -97,11 +97,11 @@ images:
   postgresTensorchord:
     repository: tensorchord/pgvecto-rs
     tag: "pg14-v0.2.0"
- 
+
   redis:
     repository: redis
     tag: "8.10-alpine"
-  
+
   # nginx image to use across applicable services
   nginx:
     repository: nginx
