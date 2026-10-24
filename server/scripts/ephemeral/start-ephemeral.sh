@@ -8,8 +8,6 @@ NAMESPACE=""
 HOSTNAME=""
 TTL_HOURS="48"
 REPO_URL="git@github.com:sp1222/gaiadev-gitops.git"
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
 
 normalize_name() {
   local value="${1:-}"
@@ -58,12 +56,6 @@ case "$APP_NAME" in
 esac
 
 [[ "$TTL_HOURS" =~ ^[0-9]+$ ]] || { echo "TTL must be numeric" >&2; exit 1; }
-EPHEMERAL_VALUES_FILE="${REPO_ROOT}/apps/${APP_NAME}/values-ephemeral.yaml"
-[[ -f "$EPHEMERAL_VALUES_FILE" ]] || {
-  echo "Missing ephemeral values file: ${EPHEMERAL_VALUES_FILE}" >&2
-  exit 1
-}
-EPHEMERAL_VALUES="$(sed 's/^/          /' "$EPHEMERAL_VALUES_FILE")"
 RAW_BRANCH_NAME="$BRANCH_NAME"
 SOURCE_BRANCH="${SOURCE_BRANCH:-$BRANCH_NAME}"
 BRANCH_SUFFIX="$(normalize_name "$BRANCH_NAME")"
@@ -75,6 +67,21 @@ CREATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 EXPIRES_AT="$(date -u -d "+${TTL_HOURS} hours" +%Y-%m-%dT%H:%M:%SZ)"
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
+VALUES_REPO="${TMPDIR}/values-repo"
+git init --quiet "$VALUES_REPO"
+if ! git -C "$VALUES_REPO" fetch --quiet --no-tags --depth=1 "$REPO_URL" "refs/heads/${BRANCH_NAME}"; then
+  echo "Failed to fetch ephemeral values from branch ${BRANCH_NAME}" >&2
+  exit 1
+fi
+if ! EPHEMERAL_VALUES_CONTENT="$(git -C "$VALUES_REPO" show "FETCH_HEAD:apps/${APP_NAME}/values-ephemeral.yaml")"; then
+  echo "Missing apps/${APP_NAME}/values-ephemeral.yaml on branch ${BRANCH_NAME}" >&2
+  exit 1
+fi
+[[ -n "$EPHEMERAL_VALUES_CONTENT" ]] || {
+  echo "Ephemeral values file is empty on branch ${BRANCH_NAME}" >&2
+  exit 1
+}
+EPHEMERAL_VALUES="$(printf '%s\n' "$EPHEMERAL_VALUES_CONTENT" | sed 's/^/          /')"
 MANIFEST="${TMPDIR}/${APPLICATION_NAME}.yaml"
 
 cat > "$MANIFEST" <<EOF
