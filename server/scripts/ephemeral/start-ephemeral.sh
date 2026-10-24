@@ -8,6 +8,8 @@ NAMESPACE=""
 HOSTNAME=""
 TTL_HOURS="48"
 REPO_URL="git@github.com:sp1222/gaiadev-gitops.git"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
 
 normalize_name() {
   local value="${1:-}"
@@ -56,14 +58,18 @@ case "$APP_NAME" in
 esac
 
 [[ "$TTL_HOURS" =~ ^[0-9]+$ ]] || { echo "TTL must be numeric" >&2; exit 1; }
+EPHEMERAL_VALUES_FILE="${REPO_ROOT}/apps/${APP_NAME}/values-ephemeral.yaml"
+[[ -f "$EPHEMERAL_VALUES_FILE" ]] || {
+  echo "Missing ephemeral values file: ${EPHEMERAL_VALUES_FILE}" >&2
+  exit 1
+}
+EPHEMERAL_VALUES="$(sed 's/^/          /' "$EPHEMERAL_VALUES_FILE")"
 RAW_BRANCH_NAME="$BRANCH_NAME"
 SOURCE_BRANCH="${SOURCE_BRANCH:-$BRANCH_NAME}"
 BRANCH_SUFFIX="$(normalize_name "$BRANCH_NAME")"
 NAMESPACE="${NAMESPACE:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}}"
 HOSTNAME="${HOSTNAME:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}.gaiadev}"
 APPLICATION_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
-PV_NAME="${APPLICATION_NAME}-pv"
-PVC_NAME="${APPLICATION_NAME}-pvc"
 
 CREATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 EXPIRES_AT="$(date -u -d "+${TTL_HOURS} hours" +%Y-%m-%dT%H:%M:%SZ)"
@@ -95,8 +101,9 @@ spec:
       targetRevision: "${SOURCE_BRANCH}"
       helm:
         valueFiles:
-          - \$ephemeral/apps/${APP_NAME}/values-ephemeral.yaml
           - \$gitops/management/versions.yaml
+        values: |
+${EPHEMERAL_VALUES}
         parameters:
           - name: app.name
             value: "${APPLICATION_NAME}"
@@ -106,16 +113,9 @@ spec:
             value: "${APPLICATION_NAME}-ingress"
           - name: ingress.host
             value: "${HOSTNAME}"
-          - name: storage.pvName
-            value: "${PV_NAME}"
-          - name: storage.claimName
-            value: "${PVC_NAME}"
     - repoURL: '${REPO_URL}'
       targetRevision: "${SOURCE_BRANCH}"
       ref: gitops
-    - repoURL: '${REPO_URL}'
-      targetRevision: "${BRANCH_NAME}"
-      ref: ephemeral
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: "${NAMESPACE}"

@@ -7,8 +7,6 @@ ingress:
   host: gotify.gaiadev
 
 storage:
-  pvName: gotify-pv
-  claimName: gotify-pvc
   size: 2Gi
   className: nfs
   nfs:

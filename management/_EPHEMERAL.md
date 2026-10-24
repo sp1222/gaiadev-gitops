@@ -28,5 +28,5 @@ Gotify's `values-ephemeral.yaml` points to `/mnt/vol1/nfs/gotify-ephemeral` on t
 
 - This does not touch the wildcard cert configuration.
 - The namespace and host are intentionally isolated from the live `gotify.gaiadev` service.
-- `start-ephemeral.sh` reads the chart from `--source-branch` and loads Gotify's `values-ephemeral.yaml` from the selected `--branch`. This allows a `main` baseline to use the ephemeral storage override before it is merged into `main`. Branch-specific PV/PVC names prevent Kubernetes object collisions; the ephemeral configuration points to a separate storage directory from production.
+- `start-ephemeral.sh` reads the chart and version values from `--source-branch`, then embeds Gotify's `values-ephemeral.yaml` from the local checkout into the generated Application. Check out the feature branch before running the script. This allows a `main` baseline to use the ephemeral storage override before it is merged into `main`, without Argo CD referencing multiple revisions of the same repository. Branch-specific PV/PVC names prevent Kubernetes object collisions; the ephemeral configuration points to a separate storage directory from production.
 - `start-ephemeral.sh` defaults to a 48-hour expiry annotation. Kubernetes does not enforce that annotation by itself; cleanup is currently manual.
