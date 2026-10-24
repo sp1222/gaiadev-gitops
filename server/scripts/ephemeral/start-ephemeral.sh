@@ -107,6 +107,10 @@ spec:
             value: "${APPLICATION_NAME}-ingress"
           - name: ingress.host
             value: "${HOSTNAME}"
+          - name: storage.pvName
+            value: "${APPLICATION_NAME}-pv"
+          - name: storage.claimName
+            value: "${APPLICATION_NAME}-pvc"
     - repoURL: '${REPO_URL}'
       targetRevision: "${SOURCE_BRANCH}"
       ref: gitops
