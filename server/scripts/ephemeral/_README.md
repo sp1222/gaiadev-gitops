@@ -7,7 +7,7 @@ This directory contains scripts for creating, promoting, and removing temporary 
 Run these commands from a machine with Tailscale connectivity to the cluster and a working `kubectl` context. Argo CD must have access to the repository. Set `APP_NAME` to a supported chart and choose the feature branch to test and the chart revision to use as the baseline:
 
 ```bash
-APP_NAME=gotify # gotify, beszel, or vaultwarden
+APP_NAME=uptime-kuma # gotify, beszel, vaultwarden, or uptime-kuma
 BRANCH=renovate/gotify-v3
 SOURCE_BRANCH=main
 ```
@@ -51,9 +51,10 @@ SOURCE_BRANCH=main
 - Gotify production data uses `/mnt/vol1/nfs/gotify`; its ephemeral data uses `/mnt/vol1/nfs/gotify-ephemeral` on the NFS server.
 - Beszel production data uses `/mnt/vol1/nfs/beszel`; its ephemeral data uses `/mnt/vol1/nfs/beszel-ephemeral` on the `gaiadev` node, which must have the directory available.
 - Vaultwarden production data uses `/mnt/vol1/nfs/vaultwarden`; its ephemeral data uses `/mnt/vol1/nfs/vaultwarden-ephemeral` on the NFS server. The ephemeral directory must exist and be writable by Vaultwarden.
+- Uptime Kuma production data uses `/mnt/vol1/nfs/uptime-kuma`; its ephemeral data uses `/mnt/vol1/nfs/uptime-kuma-ephemeral` on the `gaiadev` node, which must have the directory available.
 - The script adds a 48-hour expiry annotation by default. Kubernetes does not enforce this annotation; cleanup is manual.
 - Teardown removes the Argo CD Application, namespace, and branch-specific PV. It intentionally leaves application data in the storage directory.
 
 ## Supported charts
 
-On this branch, the start, promote, and teardown scripts support **Gotify, Beszel, and Vaultwarden**. Other charts require their own ephemeral values and safe resource, namespace, dependency, secret, and storage configuration before they should be enabled. In particular, do not assume a chart is safe to deploy ephemerally just because its name can be passed to a script.
+On this branch, the start, promote, and teardown scripts support **Gotify, Beszel, Vaultwarden, and Uptime Kuma**. Other charts require their own ephemeral values and safe resource, namespace, dependency, secret, and storage configuration before they should be enabled. In particular, do not assume a chart is safe to deploy ephemerally just because its name can be passed to a script.

@@ -1,0 +1,8 @@
+app:
+  environment: ephemeral
+
+storage:
+  size: 3Gi
+  className: manual
+  path: /mnt/vol1/nfs/uptime-kuma-ephemeral
+  node: gaiadev

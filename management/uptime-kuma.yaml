@@ -3,6 +3,10 @@ kind: Application
 metadata:
   name: uptime-kuma
   namespace: argocd
+  labels:
+    app.kubernetes.io/name: uptime-kuma
+    app.kubernetes.io/instance: uptime-kuma
+    gaiadev.io/environment: production
 spec:
   project: default
   sources:
