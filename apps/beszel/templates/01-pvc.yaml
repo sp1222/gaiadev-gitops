@@ -1,17 +1,19 @@
+{{- $pvName := .Values.storage.pvName | default (printf "%s-pv" .Values.app.name) -}}
+{{- $pvcName := .Values.storage.claimName | default (printf "%s-pvc" .Values.app.name) -}}
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: beszel-local-pv
+  name: {{ $pvName | quote }}
 spec:
   capacity:
-    storage: 10Gi
+    storage: {{ .Values.storage.size }}
   volumeMode: Filesystem
   accessModes:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: manual # Custom label so dynamic storage classes don't hijack this request
+  storageClassName: {{ .Values.storage.className }}
   local:
-    path: /mnt/vol1/nfs/beszel # Your exact directory, requires to be existing already
+    path: {{ .Values.storage.path | quote }}
   nodeAffinity:
     required:
       nodeSelectorTerms:
@@ -19,18 +21,18 @@ spec:
         - key: kubernetes.io/hostname
           operator: In
           values:
-          - gaiadev # Pins the storage availability strictly to your main node
+          - {{ .Values.storage.node | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: beszel-pvc
-  namespace: beszel
+  name: {{ $pvcName | quote }}
+  namespace: {{ .Values.app.namespace | quote }}
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: manual # Matches the PV above
-  volumeName: beszel-local-pv # Forces a direct 1-to-1 mapping
+  storageClassName: {{ .Values.storage.className }}
+  volumeName: {{ $pvName | quote }}
   resources:
     requests:
-      storage: 10Gi
+      storage: {{ .Values.storage.size }}

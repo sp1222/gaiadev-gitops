@@ -1,24 +1,27 @@
+{{- $appName := .Values.app.name -}}
+{{- $namespace := .Values.app.namespace -}}
+{{- $pvcName := .Values.storage.claimName | default (printf "%s-pvc" $appName) -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: beszel
-  namespace: beszel
+  name: {{ $appName | quote }}
+  namespace: {{ $namespace | quote }}
   labels:
-    app: beszel
+    app: {{ $appName | quote }}
 spec:
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app: beszel
+      app: {{ $appName | quote }}
   template:
     metadata:
       labels:
-        app: beszel
+        app: {{ $appName | quote }}
     spec:
       nodeSelector:
-        kubernetes.io/hostname: gaiadev
+        kubernetes.io/hostname: {{ .Values.storage.node | quote }}
       initContainers:
       - name: init-data-dir
         image: {{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}
@@ -62,4 +65,4 @@ spec:
       volumes:
       - name: data
         persistentVolumeClaim:
-          claimName: beszel-pvc
+          claimName: {{ $pvcName | quote }}

@@ -1,0 +1,14 @@
+app:
+  name: beszel
+  namespace: beszel
+  environment: production
+ingress:
+  name: beszel-ingress
+  host: beszel.gaiadev
+storage:
+  pvName: beszel-local-pv
+  claimName: beszel-pvc
+  size: 10Gi
+  className: manual
+  path: /mnt/vol1/nfs/beszel
+  node: gaiadev
