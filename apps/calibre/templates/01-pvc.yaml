@@ -1,26 +1,26 @@
-{{- $namespace := .Values.app.namespace | default "calibre" -}}
-{{- $className := .Values.storage.className | default "nfs" -}}
-{{- $server := .Values.storage.nfs.server | default "192.168.0.99" -}}
-{{- $libraryPv := .Values.storage.library.pvName | default "calibre-library-pv" -}}
-{{- $libraryPvc := .Values.storage.library.claimName | default "calibre-library-pvc" -}}
-{{- $configPv := .Values.storage.config.pvName | default "calibre-config-pv" -}}
-{{- $configPvc := .Values.storage.config.claimName | default "calibre-config-pvc" -}}
-{{- $ingestPv := .Values.storage.ingest.pvName | default "calibre-ingest-pv" -}}
-{{- $ingestPvc := .Values.storage.ingest.claimName | default "calibre-ingest-pvc" -}}
+{{- $namespace := .Values.app.namespace -}}
+{{- $className := .Values.storage.className -}}
+{{- $server := .Values.storage.nfs.server -}}
+{{- $libraryPv := tpl .Values.storage.library.pvName . -}}
+{{- $libraryPvc := tpl .Values.storage.library.claimName . -}}
+{{- $configPv := tpl .Values.storage.config.pvName . -}}
+{{- $configPvc := tpl .Values.storage.config.claimName . -}}
+{{- $ingestPv := tpl .Values.storage.ingest.pvName . -}}
+{{- $ingestPvc := tpl .Values.storage.ingest.claimName . -}}
 apiVersion: v1
 kind: PersistentVolume
 metadata:
   name: {{ $libraryPv | quote }}
 spec:
   capacity:
-    storage: {{ .Values.storage.library.size | default "100Gi" }}
+    storage: {{ .Values.storage.library.size }}
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
   storageClassName: {{ $className }}
   nfs:
-    server: {{ $server }}
-    path: {{ .Values.storage.library.path | default "/mnt/vol1/nfs/calibre-library" | quote }}
+    server: {{ $server | quote }}
+    path: {{ .Values.storage.library.path | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -34,7 +34,7 @@ spec:
   volumeName: {{ $libraryPv | quote }}
   resources:
     requests:
-      storage: {{ .Values.storage.library.size | default "100Gi" }}
+      storage: {{ .Values.storage.library.size }}
 ---
 apiVersion: v1
 kind: PersistentVolume
@@ -42,14 +42,14 @@ metadata:
   name: {{ $configPv | quote }}
 spec:
   capacity:
-    storage: {{ .Values.storage.config.size | default "10Gi" }}
+    storage: {{ .Values.storage.config.size }}
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
   storageClassName: {{ $className }}
   nfs:
-    server: {{ $server }}
-    path: {{ .Values.storage.config.path | default "/mnt/vol1/nfs/calibre-config" | quote }}
+    server: {{ $server | quote }}
+    path: {{ .Values.storage.config.path | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -63,7 +63,7 @@ spec:
   volumeName: {{ $configPv | quote }}
   resources:
     requests:
-      storage: {{ .Values.storage.config.size | default "10Gi" }}
+      storage: {{ .Values.storage.config.size }}
 ---
 apiVersion: v1
 kind: PersistentVolume
@@ -71,14 +71,14 @@ metadata:
   name: {{ $ingestPv | quote }}
 spec:
   capacity:
-    storage: {{ .Values.storage.ingest.size | default "50Gi" }}
+    storage: {{ .Values.storage.ingest.size }}
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
   storageClassName: {{ $className }}
   nfs:
-    server: {{ $server }}
-    path: {{ .Values.storage.ingest.path | default "/mnt/vol1/nfs/calibre-ingest" | quote }}
+    server: {{ $server | quote }}
+    path: {{ .Values.storage.ingest.path | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -92,4 +92,4 @@ spec:
   volumeName: {{ $ingestPv | quote }}
   resources:
     requests:
-      storage: {{ .Values.storage.ingest.size | default "50Gi" }}
+      storage: {{ .Values.storage.ingest.size }}

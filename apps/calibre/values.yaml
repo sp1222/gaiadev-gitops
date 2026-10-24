@@ -1,6 +1,7 @@
 app:
   name: calibre
   namespace: calibre
+  environment: production
 ingress:
   name: calibre-ingress
   host: calibre.gaiadev

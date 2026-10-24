@@ -1,8 +1,8 @@
-{{- $appName := .Values.app.name | default "calibre" -}}
-{{- $namespace := .Values.app.namespace | default "calibre" -}}
-{{- $libraryPvc := .Values.storage.library.claimName | default "calibre-library-pvc" -}}
-{{- $configPvc := .Values.storage.config.claimName | default "calibre-config-pvc" -}}
-{{- $ingestPvc := .Values.storage.ingest.claimName | default "calibre-ingest-pvc" -}}
+{{- $appName := .Values.app.name -}}
+{{- $namespace := .Values.app.namespace -}}
+{{- $libraryPvc := tpl .Values.storage.library.claimName . -}}
+{{- $configPvc := tpl .Values.storage.config.claimName . -}}
+{{- $ingestPvc := tpl .Values.storage.ingest.claimName . -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -14,11 +14,11 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      app: calibre
+      app: {{ $appName | quote }}
   template:
     metadata:
       labels:
-        app: calibre
+        app: {{ $appName | quote }}
     spec:
       initContainers:
       - name: init-calibre-dirs
