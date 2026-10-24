@@ -3,6 +3,10 @@ kind: Application
 metadata:
   name: vaultwarden
   namespace: argocd
+  labels:
+    app.kubernetes.io/name: vaultwarden
+    app.kubernetes.io/instance: vaultwarden
+    gaiadev.io/environment: production
 spec:
   project: default
   sources:

@@ -1,0 +1,13 @@
+app:
+  name: vaultwarden
+  namespace: vaultwarden
+  environment: production
+ingress:
+  name: vaultwarden-ingress
+  host: vault.gaiadev
+storage:
+  size: 10Gi
+  className: nfs
+  nfs:
+    server: 192.168.0.99
+    path: /mnt/vol1/nfs/vaultwarden
