@@ -46,6 +46,7 @@ spec:
               command:
                 - "python3"
               args:
+                - "/app/issue_agent.py"
                 - "--keep"
 
               envFrom:
