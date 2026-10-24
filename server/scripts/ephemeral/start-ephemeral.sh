@@ -8,9 +8,6 @@ NAMESPACE=""
 HOSTNAME=""
 TTL_HOURS="48"
 REPO_URL="git@github.com:sp1222/gaiadev-gitops.git"
-STORAGE_SIZE="1Gi"
-STORAGE_CLASS="nfs"
-NFS_SERVER="192.168.0.99"
 
 normalize_name() {
   local value="${1:-}"
@@ -29,13 +26,10 @@ can reach the cluster through Tailscale.
 Options:
   --app APP_NAME          App name (default: gotify)
   --branch BRANCH         Branch used to identify the ephemeral environment (default: main)
-  --source-branch BRANCH  Git revision to deploy initially to promote from (default: value of --branch)
-  --namespace NAMESPACE   Optional, override the derived namespace
-  --host HOSTNAME         Optional, override the derived ingress hostname
-  --ttl-hours HOURS       Optional, Expiry annotation lifetime (default: 48)
-  --storage-size SIZE     Optional, PVC size (default: 1Gi)
-  --storage-class CLASS   Optional, Storage class (default: nfs)
-  --nfs-server IP         Optional, NFS server (default: 192.168.0.99)
+  --source-branch BRANCH  Git revision to deploy initially (default: value of --branch)
+  --namespace NAMESPACE   Override the derived namespace
+  --host HOSTNAME         Override the derived ingress hostname
+  --ttl-hours HOURS       Expiry annotation lifetime (default: 48)
   --help                  Show help
 EOF
 }
@@ -48,19 +42,15 @@ while [[ $# -gt 0 ]]; do
     --namespace) NAMESPACE="$2"; shift 2 ;;
     --host) HOSTNAME="$2"; shift 2 ;;
     --ttl-hours) TTL_HOURS="$2"; shift 2 ;;
-    --storage-size) STORAGE_SIZE="$2"; shift 2 ;;
-    --storage-class) STORAGE_CLASS="$2"; shift 2 ;;
-    --nfs-server) NFS_SERVER="$2"; shift 2 ;;
     --help|-h) usage; exit 0 ;;
     *) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
   esac
 done
 
 case "$APP_NAME" in
-  gotify|beszel|calibre|uptime-kuma|vaultwarden) ;;
+  gotify) ;;
   *)
-    echo "Ephemeral parameterization is not ready for ${APP_NAME}. Supported apps: gotify, beszel, calibre, uptime-kuma, vaultwarden." >&2
-    echo "Homarr, Immich, Seafile, MCP, and Local-AI require dependency, secret, or node-storage isolation first." >&2
+    echo "This branch currently supports ephemeral deployments for gotify only." >&2
     exit 1
     ;;
 esac
@@ -74,28 +64,6 @@ HOSTNAME="${HOSTNAME:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}.gaiadev}"
 APPLICATION_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
 PV_NAME="${APPLICATION_NAME}-pv"
 PVC_NAME="${APPLICATION_NAME}-pvc"
-
-APP_STORAGE_PARAMETERS=""
-if [[ "$APP_NAME" == "calibre" ]]; then
-  APP_STORAGE_PARAMETERS="          - name: storage.library.pvName
-            value: \"${APPLICATION_NAME}-library-pv\"
-          - name: storage.library.claimName
-            value: \"${APPLICATION_NAME}-library-pvc\"
-          - name: storage.library.path
-            value: \"/mnt/vol1/nfs/calibre-ephemeral/library\"
-          - name: storage.config.pvName
-            value: \"${APPLICATION_NAME}-config-pv\"
-          - name: storage.config.claimName
-            value: \"${APPLICATION_NAME}-config-pvc\"
-          - name: storage.config.path
-            value: \"/mnt/vol1/nfs/calibre-ephemeral/config\"
-          - name: storage.ingest.pvName
-            value: \"${APPLICATION_NAME}-ingest-pv\"
-          - name: storage.ingest.claimName
-            value: \"${APPLICATION_NAME}-ingest-pvc\"
-          - name: storage.ingest.path
-            value: \"/mnt/vol1/nfs/calibre-ephemeral/ingest\""
-fi
 
 CREATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 EXPIRES_AT="$(date -u -d "+${TTL_HOURS} hours" +%Y-%m-%dT%H:%M:%SZ)"
@@ -127,6 +95,7 @@ spec:
       targetRevision: "${SOURCE_BRANCH}"
       helm:
         valueFiles:
+          - \$ephemeral/apps/${APP_NAME}/values-ephemeral.yaml
           - \$gitops/management/versions.yaml
         parameters:
           - name: app.name
@@ -141,20 +110,12 @@ spec:
             value: "${PV_NAME}"
           - name: storage.claimName
             value: "${PVC_NAME}"
-          - name: storage.size
-            value: "${STORAGE_SIZE}"
-          - name: storage.className
-            value: "${STORAGE_CLASS}"
-          - name: storage.nfs.server
-            value: "${NFS_SERVER}"
-          - name: storage.path
-            value: "/mnt/vol1/nfs/${APP_NAME}-ephemeral"
-          - name: storage.nfs.path
-            value: "/mnt/vol1/nfs/${APP_NAME}-ephemeral"
-${APP_STORAGE_PARAMETERS}
     - repoURL: '${REPO_URL}'
       targetRevision: "${SOURCE_BRANCH}"
       ref: gitops
+    - repoURL: '${REPO_URL}'
+      targetRevision: "${BRANCH_NAME}"
+      ref: ephemeral
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: "${NAMESPACE}"
