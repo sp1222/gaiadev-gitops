@@ -1,6 +1,7 @@
 app:
   name: gotify
   namespace: gotify
+  environment: production
 
 ingress:
   name: gotify-ingress
