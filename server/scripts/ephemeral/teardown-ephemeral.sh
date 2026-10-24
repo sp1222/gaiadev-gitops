@@ -34,16 +34,27 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -n "$BRANCH_NAME" ]]; then
+  case "$APP_NAME" in
+    gotify|beszel) ;;
+    *) echo "This branch currently supports ephemeral teardown for gotify and beszel only." >&2; exit 1 ;;
+  esac
   BRANCH_SUFFIX="$(normalize_name "$BRANCH_NAME")"
   NAMESPACE="${NAMESPACE:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}}"
   APPLICATION_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
 else
   [[ -n "$NAMESPACE" ]] || { echo "--branch or --namespace is required" >&2; exit 1; }
   APPLICATION_NAME="$(kubectl get applications.argoproj.io -n argocd -l ephemeral=true -o jsonpath="{.items[?(@.spec.destination.namespace=='${NAMESPACE}')].metadata.name}" 2>/dev/null || true)"
+  APP_NAME="${APPLICATION_NAME%-ephemeral-*}"
 fi
 
 [[ -n "$APPLICATION_NAME" ]] || { echo "No ephemeral Application found for ${NAMESPACE}" >&2; exit 1; }
+case "$APP_NAME" in
+  gotify|beszel) ;;
+  *) echo "This branch currently supports ephemeral teardown for gotify and beszel only." >&2; exit 1 ;;
+esac
 kubectl delete application "$APPLICATION_NAME" -n argocd --ignore-not-found=true
 kubectl delete namespace "$NAMESPACE" --ignore-not-found=true
-kubectl delete persistentvolume "${APPLICATION_NAME}-pv" --ignore-not-found=true
+if [[ "$APP_NAME" == "gotify" || "$APP_NAME" == "beszel" ]]; then
+  kubectl delete persistentvolume "${APPLICATION_NAME}-pv" --ignore-not-found=true
+fi
 echo "Removed ${APPLICATION_NAME} and ${NAMESPACE}."

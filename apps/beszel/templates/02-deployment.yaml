@@ -1,6 +1,6 @@
 {{- $appName := .Values.app.name -}}
 {{- $namespace := .Values.app.namespace -}}
-{{- $pvcName := .Values.storage.claimName -}}
+{{- $pvcName := .Values.storage.claimName | default (printf "%s-pvc" $appName) -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:

@@ -1,7 +1,9 @@
+{{- $pvName := .Values.storage.pvName | default (printf "%s-pv" .Values.app.name) -}}
+{{- $pvcName := .Values.storage.claimName | default (printf "%s-pvc" .Values.app.name) -}}
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: {{ .Values.storage.pvName | quote }}
+  name: {{ $pvName | quote }}
 spec:
   capacity:
     storage: {{ .Values.storage.size }}
@@ -24,13 +26,13 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ .Values.storage.claimName | quote }}
+  name: {{ $pvcName | quote }}
   namespace: {{ .Values.app.namespace | quote }}
 spec:
   accessModes:
     - ReadWriteOnce
   storageClassName: {{ .Values.storage.className }}
-  volumeName: {{ .Values.storage.pvName | quote }}
+  volumeName: {{ $pvName | quote }}
   resources:
     requests:
       storage: {{ .Values.storage.size }}

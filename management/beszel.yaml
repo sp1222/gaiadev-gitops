@@ -3,6 +3,10 @@ kind: Application
 metadata:
   name: beszel
   namespace: argocd
+  labels:
+    app.kubernetes.io/name: beszel
+    app.kubernetes.io/instance: beszel
+    gaiadev.io/environment: production
 spec:
   project: default
   sources:

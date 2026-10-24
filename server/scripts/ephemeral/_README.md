@@ -33,7 +33,18 @@ Run these commands from a machine with Tailscale connectivity to the cluster and
      --branch renovate/gotify-v3
    ```
 
-`--source-branch` defaults to the value of `--branch`. Use it when the baseline chart should come from a different revision, such as `main`. The ephemeral values file is loaded by Argo CD from the same revision as the chart, so it must exist on `--source-branch`. For example, merge the app's `values-ephemeral.yaml` into `main` before using `--source-branch main`.
+`--source-branch` defaults to the value of `--branch`. Use it when the baseline chart should come from a different revision, such as `main`. The ephemeral values file is loaded by Argo CD from the same revision as the chart, so it must exist on `--source-branch`. Beszel's current chart templates also need to be from this branch; until those changes and its ephemeral values file are merged into `main`, start Beszel with `--source-branch` equal to its feature branch.
+
+For Beszel on its current feature branch, start it with that branch as the source:
+
+```bash
+./server/scripts/ephemeral/start-ephemeral.sh \
+  --app beszel \
+  --branch beszel-ephemeral-templating \
+  --source-branch beszel-ephemeral-templating
+```
+
+Until the Beszel chart changes are on `main`, this starts the feature revision directly; promoting it will mark the phase as candidate but will not change its revision. After those changes are merged, use `--source-branch main` to test a main baseline and then promote to the feature branch.
 
 ## Isolation and storage
 
@@ -41,10 +52,11 @@ Run these commands from a machine with Tailscale connectivity to the cluster and
 - Argo CD Applications and namespaces use `gaiadev.io/environment` labels: `production` for production and `ephemeral` for temporary environments. These labels support filtering and selection; Kubernetes labels do not define UI colors.
 - Charts that support ephemeral deployments provide an app-specific `values-ephemeral.yaml`. Keep the ephemeral storage path separate from the production path in that file.
 - The chart, ephemeral values file, and version values are all read from `--source-branch`, avoiding multiple revisions of the same repository in one Argo CD Application.
-- For Gotify, production data uses `/mnt/vol1/nfs/gotify` and ephemeral data uses `/mnt/vol1/nfs/gotify-ephemeral` on the NFS server.
+- Gotify production data uses `/mnt/vol1/nfs/gotify`; its ephemeral data uses `/mnt/vol1/nfs/gotify-ephemeral` on the NFS server.
+- Beszel production data uses `/mnt/vol1/nfs/beszel`; its ephemeral data uses `/mnt/vol1/nfs/beszel-ephemeral` on the `gaiadev` node, which must have the directory available.
 - The script adds a 48-hour expiry annotation by default. Kubernetes does not enforce this annotation; cleanup is manual.
 - Teardown removes the Argo CD Application, namespace, and branch-specific PV. It intentionally leaves application data in the storage directory.
 
 ## Supported charts
 
-On this branch, the start and promote scripts currently support **Gotify**. Other charts require their own ephemeral values and safe resource, namespace, dependency, secret, and storage configuration before they should be enabled. In particular, do not assume a chart is safe to deploy ephemerally just because its name can be passed to a script.
+On this branch, the start, promote, and teardown scripts support **Gotify and Beszel**. Other charts require their own ephemeral values and safe resource, namespace, dependency, secret, and storage configuration before they should be enabled. In particular, do not assume a chart is safe to deploy ephemerally just because its name can be passed to a script.

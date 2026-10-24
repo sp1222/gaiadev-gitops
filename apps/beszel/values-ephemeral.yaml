@@ -1,3 +1,6 @@
+app:
+  environment: ephemeral
+
 storage:
   size: 3Gi
   className: manual

@@ -48,9 +48,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$APP_NAME" in
-  gotify) ;;
+  gotify|beszel) ;;
   *)
-    echo "This branch currently supports ephemeral deployments for gotify only." >&2
+    echo "This branch currently supports ephemeral deployments for gotify and beszel only." >&2
     exit 1
     ;;
 esac

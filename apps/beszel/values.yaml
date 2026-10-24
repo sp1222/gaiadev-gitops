@@ -1,6 +1,7 @@
 app:
   name: beszel
   namespace: beszel
+  environment: production
 ingress:
   name: beszel-ingress
   host: beszel.gaiadev
