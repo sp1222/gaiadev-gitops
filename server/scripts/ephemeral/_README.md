@@ -4,7 +4,7 @@ This directory contains scripts for creating, promoting, and removing temporary 
 
 ## Workflow
 
-Run these commands from a machine with Tailscale connectivity to the cluster, a working `kubectl` context, and Git access to the repository. Replace the example app and branch with the chart and feature branch you want to test:
+Run these commands from a machine with Tailscale connectivity to the cluster and a working `kubectl` context. Argo CD must have access to the repository. Replace the example app and branch with the chart and feature branch you want to test:
 
 1. Start an ephemeral environment using a baseline chart revision:
 
@@ -33,13 +33,13 @@ Run these commands from a machine with Tailscale connectivity to the cluster, a 
      --branch renovate/gotify-v3
    ```
 
-`--source-branch` defaults to the value of `--branch`. Use it when the baseline chart should come from a different revision, such as `main`. The script fetches the ephemeral values file from the remote `--branch` and embeds it in the Application, so Argo CD does not need to load different revisions of the same repository.
+`--source-branch` defaults to the value of `--branch`. Use it when the baseline chart should come from a different revision, such as `main`. The ephemeral values file is loaded by Argo CD from the same revision as the chart, so it must exist on `--source-branch`. For example, merge the app's `values-ephemeral.yaml` into `main` before using `--source-branch main`.
 
 ## Isolation and storage
 
 - Each environment gets a branch-derived Argo CD Application name, namespace, ingress host, PV name, and PVC name. Optional `--namespace` and `--host` arguments override the derived namespace and host.
 - Charts that support ephemeral deployments provide an app-specific `values-ephemeral.yaml`. Keep the ephemeral storage path separate from the production path in that file.
-- The ephemeral values file is fetched from the remote feature branch; the chart and version values are read from `--source-branch`. This lets a baseline chart use the feature branch's ephemeral override without asking Argo CD to reference different revisions of the same repository. The machine running the script must have Git credentials that can read the repository.
+- The chart, ephemeral values file, and version values are all read from `--source-branch`, avoiding multiple revisions of the same repository in one Argo CD Application.
 - For Gotify, production data uses `/mnt/vol1/nfs/gotify` and ephemeral data uses `/mnt/vol1/nfs/gotify-ephemeral` on the NFS server.
 - The script adds a 48-hour expiry annotation by default. Kubernetes does not enforce this annotation; cleanup is manual.
 - Teardown removes the Argo CD Application, namespace, and branch-specific PV. It intentionally leaves application data in the storage directory.

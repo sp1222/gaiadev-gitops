@@ -67,21 +67,6 @@ CREATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 EXPIRES_AT="$(date -u -d "+${TTL_HOURS} hours" +%Y-%m-%dT%H:%M:%SZ)"
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
-VALUES_REPO="${TMPDIR}/values-repo"
-git init --quiet "$VALUES_REPO"
-if ! git -C "$VALUES_REPO" fetch --quiet --no-tags --depth=1 "$REPO_URL" "refs/heads/${BRANCH_NAME}"; then
-  echo "Failed to fetch ephemeral values from branch ${BRANCH_NAME}" >&2
-  exit 1
-fi
-if ! EPHEMERAL_VALUES_CONTENT="$(git -C "$VALUES_REPO" show "FETCH_HEAD:apps/${APP_NAME}/values-ephemeral.yaml")"; then
-  echo "Missing apps/${APP_NAME}/values-ephemeral.yaml on branch ${BRANCH_NAME}" >&2
-  exit 1
-fi
-[[ -n "$EPHEMERAL_VALUES_CONTENT" ]] || {
-  echo "Ephemeral values file is empty on branch ${BRANCH_NAME}" >&2
-  exit 1
-}
-EPHEMERAL_VALUES="$(printf '%s\n' "$EPHEMERAL_VALUES_CONTENT" | sed 's/^/          /')"
 MANIFEST="${TMPDIR}/${APPLICATION_NAME}.yaml"
 
 cat > "$MANIFEST" <<EOF
@@ -108,9 +93,8 @@ spec:
       targetRevision: "${SOURCE_BRANCH}"
       helm:
         valueFiles:
+          - \$gitops/apps/${APP_NAME}/values-ephemeral.yaml
           - \$gitops/management/versions.yaml
-        values: |
-${EPHEMERAL_VALUES}
         parameters:
           - name: app.name
             value: "${APPLICATION_NAME}"
