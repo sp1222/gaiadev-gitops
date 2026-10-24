@@ -1,5 +1,8 @@
-{{- $pvName := .Values.storage.pvName | default (printf "%s-pv" .Values.app.name) -}}
-{{- $pvcName := .Values.storage.claimName | default (printf "%s-pvc" .Values.app.name) -}}
+{{- $pvName := printf "%s-pv" .Values.app.name -}}
+{{- if .Values.storage.pvName -}}
+{{- $pvName = .Values.storage.pvName -}}
+{{- end -}}
+{{- $pvcName := printf "%s-pvc" .Values.app.name -}}
 apiVersion: v1
 kind: PersistentVolume
 metadata:
