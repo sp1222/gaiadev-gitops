@@ -1,7 +1,4 @@
-{{- $pvName := printf "%s-pv" .Values.app.name -}}
-{{- if .Values.storage.pvName -}}
-{{- $pvName = .Values.storage.pvName -}}
-{{- end -}}
+{{- $pvName := tpl .Values.storage.pvName . -}}
 {{- $pvcName := printf "%s-pvc" .Values.app.name -}}
 apiVersion: v1
 kind: PersistentVolume

@@ -2,6 +2,7 @@ app:
   environment: ephemeral
 
 storage:
+  pvName: '{{ .Values.app.name }}-pv'
   size: 3Gi
   className: manual
   path: /mnt/vol1/nfs/beszel-ephemeral
