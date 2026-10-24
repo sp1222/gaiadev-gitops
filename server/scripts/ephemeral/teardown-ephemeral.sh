@@ -6,7 +6,9 @@ BRANCH_NAME=""
 NAMESPACE=""
 
 normalize_name() {
-  printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/-+/-/g; s/^-+//; s/-+$//'
+  local value="$1"
+  value="$(printf '%s' "$value" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/-+/-/g; s/^-+//; s/-+$//')"
+  printf '%s' "${value:0:40}"
 }
 
 usage() {
@@ -44,4 +46,4 @@ fi
 kubectl delete application "$APPLICATION_NAME" -n argocd --ignore-not-found=true
 kubectl delete namespace "$NAMESPACE" --ignore-not-found=true
 kubectl delete persistentvolume "${APPLICATION_NAME}-pv" --ignore-not-found=true
-echo "Removed ${APPLICATION_NAME} and ${NAMESPACE}. Shared NFS data was left in place."
+echo "Removed ${APPLICATION_NAME} and ${NAMESPACE}."

@@ -17,11 +17,13 @@ done
 
 [[ -n "$BRANCH_NAME" ]] || { echo "--branch is required" >&2; exit 1; }
 case "$APP_NAME" in
-  gotify|beszel|calibre|uptime-kuma|vaultwarden) ;;
-  *) echo "Ephemeral promotion is not ready for ${APP_NAME}." >&2; exit 1 ;;
+  gotify) ;;
+  *) echo "This branch currently supports ephemeral promotion for gotify only." >&2; exit 1 ;;
 esac
 normalize_name() {
-  printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/-+/-/g; s/^-+//; s/-+$//'
+  local value="$1"
+  value="$(printf '%s' "$value" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/-+/-/g; s/^-+//; s/-+$//')"
+  printf '%s' "${value:0:40}"
 }
 
 BRANCH_SUFFIX="$(normalize_name "$BRANCH_NAME")"

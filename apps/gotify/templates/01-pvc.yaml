@@ -1,32 +1,30 @@
-{{- $appName := .Values.app.name | default "gotify" -}}
-{{- $namespace := .Values.app.namespace | default .Release.Namespace -}}
-{{- $pvName := .Values.storage.pvName | default (printf "%s-pv" $appName) -}}
-{{- $pvcName := .Values.storage.claimName | default (printf "%s-pvc" $appName) -}}
+{{- $pvName := printf "%s-pv" .Values.app.name -}}
+{{- $pvcName := printf "%s-pvc" .Values.app.name -}}
 apiVersion: v1
 kind: PersistentVolume
 metadata:
   name: {{ $pvName | quote }}
 spec:
   capacity:
-    storage: {{ .Values.storage.size | default "2Gi" }}
+    storage: {{ .Values.storage.size }}
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: {{ .Values.storage.className | default "nfs" }}
+  storageClassName: {{ .Values.storage.className }}
   nfs:
-    server: {{ .Values.storage.nfs.server | default "192.168.0.99" }}
-    path: {{ .Values.storage.nfs.path | default "/mnt/vol1/nfs/gotify" | quote }}
+    server: {{ .Values.storage.nfs.server | quote }}
+    path: {{ .Values.storage.nfs.path | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: {{ $pvcName | quote }}
-  namespace: {{ $namespace | quote }}
+  namespace: {{ .Values.app.namespace | quote }}
 spec:
   accessModes:
     - ReadWriteMany
-  storageClassName: {{ .Values.storage.className | default "nfs" }}
+  storageClassName: {{ .Values.storage.className }}
   volumeName: {{ $pvName | quote }}
   resources:
     requests:
-      storage: {{ .Values.storage.size | default "2Gi" }}
+      storage: {{ .Values.storage.size }}

@@ -1,7 +1,7 @@
-{{- $appName := .Values.app.name | default "gotify" -}}
-{{- $namespace := .Values.app.namespace | default .Release.Namespace -}}
-{{- $ingressName := .Values.ingress.name | default (printf "%s-ingress" $appName) -}}
-{{- $host := .Values.ingress.host | default "gotify.gaiadev" -}}
+{{- $appName := .Values.app.name -}}
+{{- $namespace := .Values.app.namespace -}}
+{{- $ingressName := .Values.ingress.name -}}
+{{- $host := .Values.ingress.host -}}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
