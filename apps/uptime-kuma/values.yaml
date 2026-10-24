@@ -1,6 +1,7 @@
 app:
   name: uptime-kuma
   namespace: uptime-kuma
+  environment: production
 ingress:
   name: uptime-kuma-ingress
   host: uptime.gaiadev

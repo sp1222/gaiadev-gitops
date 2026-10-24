@@ -48,9 +48,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$APP_NAME" in
-  gotify|beszel|vaultwarden) ;;
+  gotify|beszel|vaultwarden|uptime-kuma) ;;
   *)
-    echo "This branch currently supports ephemeral deployments for gotify, beszel, and vaultwarden only." >&2
+    echo "This branch currently supports ephemeral deployments for gotify, beszel, vaultwarden, and uptime-kuma only." >&2
     exit 1
     ;;
 esac
