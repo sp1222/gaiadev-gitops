@@ -43,6 +43,11 @@ spec:
               image: {{ .Values.images.githubAgent.repository }}:{{ .Values.images.githubAgent.tag }}
               imagePullPolicy: IfNotPresent
 
+              command:
+                - "python3"
+              args:
+                - "--keep"
+
               envFrom:
                 - configMapRef:
                     name: github-agent-config
@@ -55,6 +60,9 @@ spec:
                 # cloning straight from GitHub if this path doesn't exist.
                 - name: REPO_MIRROR_DIR
                   value: "/mirrors/repo.git"
+                # Enables the agentic workflow of plan -> generate -> repair
+                - name: AGENT_MODE
+                  value: "true"
 
               # /tmp: ephemeral working clone, thrown away every run.
               # /home/dev/dev/agent/.m2, .npm, .cache: PERSISTENT build caches, shared
