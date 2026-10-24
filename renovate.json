@@ -3,6 +3,9 @@
   "extends": [
     "mergeConfidence:all-badges"
   ],
+  "prBodyNotes": [
+    "### Version and migration review\n\n{{#each upgrades}}- **{{depName}}:** `{{currentValue}}` → `{{newValue}}` ({{updateType}})\n{{/each}}\n\nReview the release notes and migration guidance included below before merging. For breaking changes, document and verify any required configuration, data, or deployment steps. Back up persistent data before migrations where applicable, then verify application health and functionality after deployment."
+  ],
   "customManagers": [
     {
       "customType": "regex",

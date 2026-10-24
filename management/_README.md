@@ -115,9 +115,10 @@ spec:
 
 When updates are available, Renovate:
 1. Creates a PR updating `versions.yaml`
-2. GitHub Actions validates the changes
-3. For Helm charts, also reminds to sync the `targetRevision` in the Application spec
-4. Once merged, ArgoCD syncs the new versions
+2. Adds a PR section listing each dependency's current and target version, plus a migration review checklist. Renovate's changelog/release notes remain in the PR when available; app-specific migration steps must be confirmed against those upstream notes.
+3. GitHub Actions validates the changes
+4. For Helm charts, also reminds to sync the `targetRevision` in the Application spec
+5. Once merged, ArgoCD syncs the new versions
 
 #### 5. **GitHub Actions Protection**
 The `helm-validate.yml` workflow verifies:
