@@ -1,0 +1,16 @@
+app:
+  environment: ephemeral
+
+storage:
+  library:
+    pvName: '{{ .Values.app.name }}-library-pv'
+    claimName: '{{ .Values.app.name }}-library-pvc'
+    path: /mnt/vol1/nfs/calibre-library-ephemeral
+  config:
+    pvName: '{{ .Values.app.name }}-config-pv'
+    claimName: '{{ .Values.app.name }}-config-pvc'
+    path: /mnt/vol1/nfs/calibre-config-ephemeral
+  ingest:
+    pvName: '{{ .Values.app.name }}-ingest-pv'
+    claimName: '{{ .Values.app.name }}-ingest-pvc'
+    path: /mnt/vol1/nfs/calibre-ingest-ephemeral

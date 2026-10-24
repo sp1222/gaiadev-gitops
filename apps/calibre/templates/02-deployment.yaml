@@ -1,19 +1,24 @@
+{{- $appName := .Values.app.name -}}
+{{- $namespace := .Values.app.namespace -}}
+{{- $libraryPvc := tpl .Values.storage.library.claimName . -}}
+{{- $configPvc := tpl .Values.storage.config.claimName . -}}
+{{- $ingestPvc := tpl .Values.storage.ingest.claimName . -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: calibre
-  namespace: calibre
+  name: {{ $appName | quote }}
+  namespace: {{ $namespace | quote }}
   labels:
-    app: calibre
+    app: {{ $appName | quote }}
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: calibre
+      app: {{ $appName | quote }}
   template:
     metadata:
       labels:
-        app: calibre
+        app: {{ $appName | quote }}
     spec:
       initContainers:
       - name: init-calibre-dirs
@@ -25,7 +30,7 @@ spec:
             mkdir -p /calibre-library /config /cwa-book-ingest
             chmod 755 /calibre-library /config /cwa-book-ingest
       containers:
-      - name: calibre
+      - name: {{ $appName | quote }}
         image: {{ .Values.images.calibreWebAutomated.repository }}:{{ .Values.images.calibreWebAutomated.tag }}
         ports:
         - containerPort: 8083
@@ -70,10 +75,10 @@ spec:
       volumes:
       - name: library
         persistentVolumeClaim:
-          claimName: calibre-library-pvc
+          claimName: {{ $libraryPvc | quote }}
       - name: config
         persistentVolumeClaim:
-          claimName: calibre-config-pvc
+          claimName: {{ $configPvc | quote }}
       - name: ingest
         persistentVolumeClaim:
-          claimName: calibre-ingest-pvc
+          claimName: {{ $ingestPvc | quote }}

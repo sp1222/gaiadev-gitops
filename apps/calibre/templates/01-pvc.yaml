@@ -1,86 +1,95 @@
+{{- $namespace := .Values.app.namespace -}}
+{{- $className := .Values.storage.className -}}
+{{- $server := .Values.storage.nfs.server -}}
+{{- $libraryPv := tpl .Values.storage.library.pvName . -}}
+{{- $libraryPvc := tpl .Values.storage.library.claimName . -}}
+{{- $configPv := tpl .Values.storage.config.pvName . -}}
+{{- $configPvc := tpl .Values.storage.config.claimName . -}}
+{{- $ingestPv := tpl .Values.storage.ingest.pvName . -}}
+{{- $ingestPvc := tpl .Values.storage.ingest.claimName . -}}
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: calibre-library-pv
+  name: {{ $libraryPv | quote }}
 spec:
   capacity:
-    storage: 100Gi
+    storage: {{ .Values.storage.library.size }}
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: nfs
+  storageClassName: {{ $className }}
   nfs:
-    server: 192.168.0.99
-    path: /mnt/vol1/nfs/calibre-library
+    server: {{ $server | quote }}
+    path: {{ .Values.storage.library.path | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: calibre-library-pvc
-  namespace: calibre
+  name: {{ $libraryPvc | quote }}
+  namespace: {{ $namespace | quote }}
 spec:
   accessModes:
     - ReadWriteMany
-  storageClassName: nfs
-  volumeName: calibre-library-pv
+  storageClassName: {{ $className }}
+  volumeName: {{ $libraryPv | quote }}
   resources:
     requests:
-      storage: 100Gi
+      storage: {{ .Values.storage.library.size }}
 ---
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: calibre-config-pv
+  name: {{ $configPv | quote }}
 spec:
   capacity:
-    storage: 10Gi
+    storage: {{ .Values.storage.config.size }}
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: nfs
+  storageClassName: {{ $className }}
   nfs:
-    server: 192.168.0.99
-    path: /mnt/vol1/nfs/calibre-config
+    server: {{ $server | quote }}
+    path: {{ .Values.storage.config.path | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: calibre-config-pvc
-  namespace: calibre
+  name: {{ $configPvc | quote }}
+  namespace: {{ $namespace | quote }}
 spec:
   accessModes:
     - ReadWriteMany
-  storageClassName: nfs
-  volumeName: calibre-config-pv
+  storageClassName: {{ $className }}
+  volumeName: {{ $configPv | quote }}
   resources:
     requests:
-      storage: 10Gi
+      storage: {{ .Values.storage.config.size }}
 ---
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: calibre-ingest-pv
+  name: {{ $ingestPv | quote }}
 spec:
   capacity:
-    storage: 50Gi
+    storage: {{ .Values.storage.ingest.size }}
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: nfs
+  storageClassName: {{ $className }}
   nfs:
-    server: 192.168.0.99
-    path: /mnt/vol1/nfs/calibre-ingest
+    server: {{ $server | quote }}
+    path: {{ .Values.storage.ingest.path | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: calibre-ingest-pvc
-  namespace: calibre
+  name: {{ $ingestPvc | quote }}
+  namespace: {{ $namespace | quote }}
 spec:
   accessModes:
     - ReadWriteMany
-  storageClassName: nfs
-  volumeName: calibre-ingest-pv
+  storageClassName: {{ $className }}
+  volumeName: {{ $ingestPv | quote }}
   resources:
     requests:
-      storage: 50Gi
+      storage: {{ .Values.storage.ingest.size }}

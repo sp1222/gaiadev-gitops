@@ -7,7 +7,7 @@ This directory contains scripts for creating, promoting, and removing temporary 
 Run these commands from a machine with Tailscale connectivity to the cluster and a working `kubectl` context. Argo CD must have access to the repository. Set `APP_NAME` to a supported chart and choose the feature branch to test and the chart revision to use as the baseline:
 
 ```bash
-APP_NAME=uptime-kuma # gotify, beszel, vaultwarden, or uptime-kuma
+APP_NAME=calibre # gotify, beszel, vaultwarden, uptime-kuma, or calibre
 BRANCH=renovate/gotify-v3
 SOURCE_BRANCH=main
 ```
@@ -44,7 +44,7 @@ SOURCE_BRANCH=main
 ## Isolation and storage
 
 - Each environment gets a branch-derived Argo CD Application name, namespace, ingress host, PV name, and PVC name. Optional `--namespace` and `--host` arguments override the derived namespace and host.
-- The start script passes the derived PV and PVC names as Helm parameters, so production storage names inherited from chart defaults cannot be reused by an ephemeral environment.
+- The start script passes derived PV and PVC names as Helm parameters for single-volume charts. Calibre has three volumes; its ephemeral values derive distinct library, config, and ingest resource names from the ephemeral app name.
 - Argo CD Applications and namespaces use `gaiadev.io/environment` labels: `production` for production and `ephemeral` for temporary environments. These labels support filtering and selection; Kubernetes labels do not define UI colors.
 - Charts that support ephemeral deployments provide an app-specific `values-ephemeral.yaml`. Keep the ephemeral storage path separate from the production path in that file.
 - The chart, ephemeral values file, and version values are all read from `--source-branch`, avoiding multiple revisions of the same repository in one Argo CD Application.
@@ -52,9 +52,10 @@ SOURCE_BRANCH=main
 - Beszel production data uses `/mnt/vol1/nfs/beszel`; its ephemeral data uses `/mnt/vol1/nfs/beszel-ephemeral` on the `gaiadev` node, which must have the directory available.
 - Vaultwarden production data uses `/mnt/vol1/nfs/vaultwarden`; its ephemeral data uses `/mnt/vol1/nfs/vaultwarden-ephemeral` on the NFS server. The ephemeral directory must exist and be writable by Vaultwarden.
 - Uptime Kuma production data uses `/mnt/vol1/nfs/uptime-kuma`; its ephemeral data uses `/mnt/vol1/nfs/uptime-kuma-ephemeral` on the `gaiadev` node, which must have the directory available.
+- Calibre production data uses `/mnt/vol1/nfs/calibre-library`, `/mnt/vol1/nfs/calibre-config`, and `/mnt/vol1/nfs/calibre-ingest`; ephemeral data uses corresponding `-ephemeral` directories on the NFS server. Ensure all three directories exist and are writable.
 - The script adds a 48-hour expiry annotation by default. Kubernetes does not enforce this annotation; cleanup is manual.
-- Teardown removes the Argo CD Application, namespace, and branch-specific PV. It intentionally leaves application data in the storage directory.
+- Teardown removes the Argo CD Application, namespace, and branch-specific PVs (including all three Calibre PVs). It intentionally leaves application data in the storage directories.
 
 ## Supported charts
 
-On this branch, the start, promote, and teardown scripts support **Gotify, Beszel, Vaultwarden, and Uptime Kuma**. Other charts require their own ephemeral values and safe resource, namespace, dependency, secret, and storage configuration before they should be enabled. In particular, do not assume a chart is safe to deploy ephemerally just because its name can be passed to a script.
+On this branch, the start, promote, and teardown scripts support **Gotify, Beszel, Vaultwarden, Uptime Kuma, and Calibre**. Other charts require their own ephemeral values and safe resource, namespace, dependency, secret, and storage configuration before they should be enabled. In particular, do not assume a chart is safe to deploy ephemerally just because its name can be passed to a script.

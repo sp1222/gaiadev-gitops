@@ -35,8 +35,8 @@ done
 
 if [[ -n "$BRANCH_NAME" ]]; then
   case "$APP_NAME" in
-    gotify|beszel|vaultwarden|uptime-kuma) ;;
-    *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, and uptime-kuma only." >&2; exit 1 ;;
+    gotify|beszel|vaultwarden|uptime-kuma|calibre) ;;
+    *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, uptime-kuma, and calibre only." >&2; exit 1 ;;
   esac
   BRANCH_SUFFIX="$(normalize_name "$BRANCH_NAME")"
   NAMESPACE="${NAMESPACE:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}}"
@@ -49,10 +49,18 @@ fi
 
 [[ -n "$APPLICATION_NAME" ]] || { echo "No ephemeral Application found for ${NAMESPACE}" >&2; exit 1; }
 case "$APP_NAME" in
-  gotify|beszel|vaultwarden|uptime-kuma) ;;
-  *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, and uptime-kuma only." >&2; exit 1 ;;
+  gotify|beszel|vaultwarden|uptime-kuma|calibre) ;;
+  *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, uptime-kuma, and calibre only." >&2; exit 1 ;;
 esac
 kubectl delete application "$APPLICATION_NAME" -n argocd --ignore-not-found=true
 kubectl delete namespace "$NAMESPACE" --ignore-not-found=true
-kubectl delete persistentvolume "${APPLICATION_NAME}-pv" --ignore-not-found=true
+if [[ "$APP_NAME" == "calibre" ]]; then
+  kubectl delete persistentvolume \
+    "${APPLICATION_NAME}-library-pv" \
+    "${APPLICATION_NAME}-config-pv" \
+    "${APPLICATION_NAME}-ingest-pv" \
+    --ignore-not-found=true
+else
+  kubectl delete persistentvolume "${APPLICATION_NAME}-pv" --ignore-not-found=true
+fi
 echo "Removed ${APPLICATION_NAME} and ${NAMESPACE}."
