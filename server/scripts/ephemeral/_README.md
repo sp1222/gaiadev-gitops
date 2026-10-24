@@ -49,6 +49,7 @@ Until the Beszel chart changes are on `main`, this starts the feature revision d
 ## Isolation and storage
 
 - Each environment gets a branch-derived Argo CD Application name, namespace, ingress host, PV name, and PVC name. Optional `--namespace` and `--host` arguments override the derived namespace and host.
+- The start script passes the derived PV and PVC names as Helm parameters, so production storage names inherited from chart defaults cannot be reused by an ephemeral environment.
 - Argo CD Applications and namespaces use `gaiadev.io/environment` labels: `production` for production and `ephemeral` for temporary environments. These labels support filtering and selection; Kubernetes labels do not define UI colors.
 - Charts that support ephemeral deployments provide an app-specific `values-ephemeral.yaml`. Keep the ephemeral storage path separate from the production path in that file.
 - The chart, ephemeral values file, and version values are all read from `--source-branch`, avoiding multiple revisions of the same repository in one Argo CD Application.
