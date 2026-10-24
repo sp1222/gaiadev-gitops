@@ -46,4 +46,4 @@ fi
 kubectl delete application "$APPLICATION_NAME" -n argocd --ignore-not-found=true
 kubectl delete namespace "$NAMESPACE" --ignore-not-found=true
 kubectl delete persistentvolume "${APPLICATION_NAME}-pv" --ignore-not-found=true
-echo "Removed ${APPLICATION_NAME} and ${NAMESPACE}. Shared NFS data was left in place."
+echo "Removed ${APPLICATION_NAME} and ${NAMESPACE}."
