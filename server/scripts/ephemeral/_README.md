@@ -1,36 +1,49 @@
-# Ephemeral Gotify test environment
+# Ephemeral application environments
 
-This directory documents the flow for deploying an ephemeral application. Ephemeral ArgoCD Applications are created directly with `kubectl`; they are intentionally not stored under `management/`, because `bootstrap/root-app.yaml` recursively manages that directory.
+This directory contains scripts for creating, promoting, and removing temporary Argo CD applications for testing application versions. The scripts apply Argo CD `Application` resources directly with `kubectl`; they are not stored under `management/`, which is recursively managed by `bootstrap/root-app.yaml`.
 
-## Why this exists
+## Workflow
 
-The app under `apps/gotify` has been lightly parameterized so that it can be rendered into an isolated namespace and subdomain, without altering the live production Gotify configuration.
+Run these commands from the repository root on a machine with Tailscale connectivity to the cluster and a working `kubectl` context. Replace the example app and branch with the chart and feature branch you want to test:
 
-## How to use
+1. Start an ephemeral environment using a baseline chart revision:
 
-1. Connect the workstation to Tailscale and select a kubeconfig that reaches the k3s API.
-2. Create a feature-named ephemeral from the stable `main` baseline:
+   ```bash
+   ./server/scripts/ephemeral/start-ephemeral.sh \
+     --app gotify \
+     --branch renovate/gotify-v3 \
+     --source-branch main
+   ```
 
-	`./scripts/ephemeral/start-ephemeral.sh --app gotify --branch renovate/gotify-v3 --source-branch main`
+2. Wait for the generated Argo CD Application to become healthy. The start script prints a `kubectl wait` command for this.
 
-3. Wait for the generated ArgoCD Application to become healthy.
-4. Promote the same namespace to the candidate branch:
+3. Promote the environment to the candidate branch:
 
-	`./scripts/ephemeral/promote-ephemeral.sh --app gotify --branch renovate/gotify-v3`
+   ```bash
+   ./server/scripts/ephemeral/promote-ephemeral.sh \
+     --app gotify \
+     --branch renovate/gotify-v3
+   ```
 
-5. Tear it down when finished:
+4. Remove the environment when testing is complete:
 
-	`./scripts/ephemeral/teardown-ephemeral.sh --app gotify --branch renovate/gotify-v3`
+   ```bash
+   ./server/scripts/ephemeral/teardown-ephemeral.sh \
+     --app gotify \
+     --branch renovate/gotify-v3
+   ```
 
-## Notes
+`--source-branch` defaults to the value of `--branch`. Use it when the baseline should come from a different revision, such as `main`, while the ephemeral values file is read from the feature branch.
 
-- This does not touch the wildcard cert configuration.
-- The namespace and host are intentionally isolated from the live `gotify.gaiadev` service.
-- The shared ephemeral storage path is `/mnt/vol1/nfs/gotify-ephemeral`; branch-specific PV/PVC names prevent Kubernetes object collisions while reusing the limited NFS space.
-- `start-ephemeral.sh` defaults to a 48-hour expiry annotation. Kubernetes does not enforce that annotation by itself; cleanup is currently manual.
+## Isolation and storage
 
-## Currently supported charts
+- Each environment gets a branch-derived Argo CD Application name, namespace, ingress host, PV name, and PVC name. Optional `--namespace` and `--host` arguments override the derived namespace and host.
+- Charts that support ephemeral deployments provide an app-specific `values-ephemeral.yaml`. Keep the ephemeral storage path separate from the production path in that file.
+- The ephemeral values file is read from the selected `--branch`; the chart is read from `--source-branch`. This lets a baseline chart revision use an ephemeral override before that override has been merged into the baseline.
+- For Gotify, production data uses `/mnt/vol1/nfs/gotify` and ephemeral data uses `/mnt/vol1/nfs/gotify-ephemeral` on the NFS server.
+- The script adds a 48-hour expiry annotation by default. Kubernetes does not enforce this annotation; cleanup is manual.
+- Teardown removes the Argo CD Application, namespace, and branch-specific PV. It intentionally leaves application data in the storage directory.
 
-The scripts currently support `gotify`, `beszel`, `calibre`, `uptime-kuma`, and `vaultwarden`.
+## Supported charts
 
-Homarr, Immich, and Seafile need namespace-safe sealed-secret handling and dependency-specific overrides before they can be cloned safely. MCP contains a credential-bearing Secret and Local-AI uses node-local GPU storage, so both are intentionally rejected by the scripts until those concerns are designed explicitly.
+On this branch, the start and promote scripts currently support **Gotify**. Other charts require their own ephemeral values and safe resource, namespace, dependency, secret, and storage configuration before they should be enabled. In particular, do not assume a chart is safe to deploy ephemerally just because its name can be passed to a script.
