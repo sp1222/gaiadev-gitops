@@ -64,6 +64,8 @@ spec:
                 # Enables the agentic workflow of plan -> generate -> repair
                 - name: AGENT_MODE
                   value: "true"
+                - name: TMPDIR
+                  value: /tmp/agent
 
               # /tmp: ephemeral working clone, thrown away every run.
               # /home/dev/dev/agent/.m2, .npm, .cache: PERSISTENT build caches, shared
