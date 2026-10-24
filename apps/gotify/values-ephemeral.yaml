@@ -1,3 +1,6 @@
+app:
+  environment: ephemeral
+
 storage:
   size: 1Gi
   className: nfs

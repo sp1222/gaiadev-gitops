@@ -38,6 +38,7 @@ Run these commands from a machine with Tailscale connectivity to the cluster and
 ## Isolation and storage
 
 - Each environment gets a branch-derived Argo CD Application name, namespace, ingress host, PV name, and PVC name. Optional `--namespace` and `--host` arguments override the derived namespace and host.
+- Argo CD Applications and namespaces use `gaiadev.io/environment` labels: `production` for production and `ephemeral` for temporary environments. These labels support filtering and selection; Kubernetes labels do not define UI colors.
 - Charts that support ephemeral deployments provide an app-specific `values-ephemeral.yaml`. Keep the ephemeral storage path separate from the production path in that file.
 - The chart, ephemeral values file, and version values are all read from `--source-branch`, avoiding multiple revisions of the same repository in one Argo CD Application.
 - For Gotify, production data uses `/mnt/vol1/nfs/gotify` and ephemeral data uses `/mnt/vol1/nfs/gotify-ephemeral` on the NFS server.

@@ -3,6 +3,10 @@ kind: Application
 metadata:
   name: gotify
   namespace: argocd
+  labels:
+    app.kubernetes.io/name: gotify
+    app.kubernetes.io/instance: gotify
+    gaiadev.io/environment: production
 spec:
   project: default
   sources:
