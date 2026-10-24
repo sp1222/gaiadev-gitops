@@ -1,12 +1,11 @@
 app:
   name: vaultwarden
   namespace: vaultwarden
+  environment: production
 ingress:
   name: vaultwarden-ingress
   host: vault.gaiadev
 storage:
-  pvName: vaultwarden-pv
-  claimName: vaultwarden-pvc
   size: 10Gi
   className: nfs
   nfs:

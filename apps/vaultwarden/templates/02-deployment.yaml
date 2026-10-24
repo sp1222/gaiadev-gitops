@@ -1,6 +1,6 @@
-{{- $appName := .Values.app.name | default "vaultwarden" -}}
-{{- $namespace := .Values.app.namespace | default "vaultwarden" -}}
-{{- $pvcName := .Values.storage.claimName | default "vaultwarden-pvc" -}}
+{{- $appName := .Values.app.name -}}
+{{- $namespace := .Values.app.namespace -}}
+{{- $pvcName := printf "%s-pvc" $appName -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -12,11 +12,11 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      app: vaultwarden
+      app: {{ $appName | quote }}
   template:
     metadata:
       labels:
-        app: vaultwarden
+        app: {{ $appName | quote }}
     spec:
       initContainers:
       - name: init-data-dir
@@ -33,7 +33,7 @@ spec:
           name: http
         env:
         - name: DOMAIN
-          value: "https://{{ .Values.ingress.host | default "vault.gaiadev" }}"
+          value: "https://{{ .Values.ingress.host }}"
         - name: WEB_VAULT_ENABLED
           value: "true"
         volumeMounts:

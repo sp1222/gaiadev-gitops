@@ -1,9 +1,9 @@
-{{- $appName := .Values.app.name | default "vaultwarden" -}}
-{{- $namespace := .Values.app.namespace | default "vaultwarden" -}}
+{{- $appName := .Values.app.name -}}
+{{- $namespace := .Values.app.namespace -}}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: {{ .Values.ingress.name | default "vaultwarden-ingress" | quote }}
+  name: {{ .Values.ingress.name | quote }}
   namespace: {{ $namespace | quote }}
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
@@ -11,7 +11,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: {{ .Values.ingress.host | default "vault.gaiadev" | quote }}
+    - host: {{ .Values.ingress.host | quote }}
       http:
         paths:
           - path: /
