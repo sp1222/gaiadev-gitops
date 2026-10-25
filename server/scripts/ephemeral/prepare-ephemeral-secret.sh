@@ -100,7 +100,7 @@ NAMESPACE="${NAMESPACE:-$EPHEMERAL_APP_NAME}"
   exit 1
 }
 SECRET_DIR="${EPHEMERAL_SECRETS_DIR}/${APP_NAME}"
-SEALED_SECRET_FILE="${SECRET_DIR}/${EPHEMERAL_APP_NAME}.json"
+SEALED_SECRET_FILE="${SECRET_DIR}/${EPHEMERAL_APP_NAME}.yaml"
 
 install -d -m 700 "$SECRET_DIR"
 umask 077
@@ -118,7 +118,7 @@ fi
 trap 'rm -f "$TEMP_FILE" ${FETCHED_CERT:+"$FETCHED_CERT"}' EXIT
 
 sed "s/__EPHEMERAL_NAMESPACE__/${NAMESPACE}/g" "$SECRET_FILE" |
-  kubeseal --scope strict --cert "$CERT_FILE" --format json > "$TEMP_FILE"
+  kubeseal --scope strict --cert "$CERT_FILE" --format yaml > "$TEMP_FILE"
 
 mv "$TEMP_FILE" "$SEALED_SECRET_FILE"
 if [[ -n "$FETCHED_CERT" ]]; then

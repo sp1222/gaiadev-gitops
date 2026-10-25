@@ -79,6 +79,6 @@ else
 fi
 if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" ]]; then
   EPHEMERAL_SECRETS_DIR="${EPHEMERAL_SECRETS_DIR:-$SCRIPT_DIR}"
-  rm -f "${EPHEMERAL_SECRETS_DIR}/${APP_NAME}/${EPHEMERAL_APP_NAME}.json"
+  rm -f "${EPHEMERAL_SECRETS_DIR}/${APP_NAME}/${EPHEMERAL_APP_NAME}.yaml"
 fi
 echo "Removed ${EPHEMERAL_APP_NAME} and ${NAMESPACE}."
