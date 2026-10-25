@@ -64,7 +64,7 @@ NAMESPACE="${NAMESPACE:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}}"
 HOSTNAME="${HOSTNAME:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}.gaiadev}"
 EPHEMERAL_APP_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
 EPHEMERAL_SECRETS_DIR="${EPHEMERAL_SECRETS_DIR:-$SCRIPT_DIR}"
-SEALED_SECRET_FILE="${EPHEMERAL_SECRETS_DIR}/${APP_NAME}/${EPHEMERAL_APP_NAME}.json"
+SEALED_SECRET_FILE="${EPHEMERAL_SECRETS_DIR}/${APP_NAME}/${EPHEMERAL_APP_NAME}.yaml"
 
 if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" ]]; then
   SECRET_PREPARATION_ARGS=(
@@ -159,7 +159,22 @@ if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" ]]; then
   kubectl label namespace "$NAMESPACE" gaiadev.io/environment=ephemeral --overwrite
   kubectl apply --namespace "$NAMESPACE" -f "$SEALED_SECRET_FILE"
   kubectl get sealedsecret "$SECRET_RESOURCE_NAME" --namespace "$NAMESPACE" >/dev/null
-  kubectl wait --for="create secret/${SECRET_RESOURCE_NAME}" --namespace "$NAMESPACE" --timeout=5m
+  SECRET_WAIT_DEADLINE=$((SECONDS + 300))
+  if ! SECRET_RESOURCE="$(kubectl get secret "$SECRET_RESOURCE_NAME" --namespace "$NAMESPACE" --ignore-not-found -o name)"; then
+    echo "Failed to check for Secret ${SECRET_RESOURCE_NAME} in namespace ${NAMESPACE}." >&2
+    exit 1
+  fi
+  while [[ -z "$SECRET_RESOURCE" && "$SECONDS" -lt "$SECRET_WAIT_DEADLINE" ]]; do
+    sleep 2
+    if ! SECRET_RESOURCE="$(kubectl get secret "$SECRET_RESOURCE_NAME" --namespace "$NAMESPACE" --ignore-not-found -o name)"; then
+      echo "Failed to check for Secret ${SECRET_RESOURCE_NAME} in namespace ${NAMESPACE}." >&2
+      exit 1
+    fi
+  done
+  if [[ -z "$SECRET_RESOURCE" ]]; then
+    echo "Timed out waiting for Sealed Secrets to create Secret ${SECRET_RESOURCE_NAME} in namespace ${NAMESPACE}." >&2
+    exit 1
+  fi
 fi
 kubectl apply -f "$MANIFEST"
 echo "Namespace: ${NAMESPACE}"
