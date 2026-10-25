@@ -8,6 +8,7 @@ NAMESPACE=""
 HOSTNAME=""
 TTL_HOURS="48"
 REPO_URL="git@github.com:sp1222/gaiadev-gitops.git"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 normalize_name() {
   local value="${1:-}"
@@ -48,9 +49,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$APP_NAME" in
-  gotify|beszel|vaultwarden|uptime-kuma|calibre) ;;
+  gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr) ;;
   *)
-    echo "This branch currently supports ephemeral deployments for gotify, beszel, vaultwarden, uptime-kuma, and calibre only." >&2
+    echo "This branch currently supports ephemeral deployments for gotify, beszel, vaultwarden, uptime-kuma, calibre, and homarr only." >&2
     exit 1
     ;;
 esac
@@ -62,6 +63,20 @@ BRANCH_SUFFIX="$(normalize_name "$BRANCH_NAME")"
 NAMESPACE="${NAMESPACE:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}}"
 HOSTNAME="${HOSTNAME:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}.gaiadev}"
 APPLICATION_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
+EPHEMERAL_SECRETS_DIR="${EPHEMERAL_SECRETS_DIR:-$SCRIPT_DIR}"
+SEALED_SECRET_FILE="${EPHEMERAL_SECRETS_DIR}/${APP_NAME}/${APPLICATION_NAME}.json"
+
+if [[ "$APP_NAME" == "homarr" ]]; then
+  SECRET_PREPARATION_ARGS=(
+    --app "$APP_NAME"
+    --branch "$BRANCH_NAME"
+    --namespace "$NAMESPACE"
+  )
+  if [[ -n "${KUBESEAL_CERT:-}" ]]; then
+    SECRET_PREPARATION_ARGS+=(--cert "$KUBESEAL_CERT")
+  fi
+  "$SCRIPT_DIR/prepare-ephemeral-secret.sh" "${SECRET_PREPARATION_ARGS[@]}"
+fi
 
 CREATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 EXPIRES_AT="$(date -u -d "+${TTL_HOURS} hours" +%Y-%m-%dT%H:%M:%SZ)"
@@ -126,6 +141,13 @@ spec:
 EOF
 
 echo "Applying ${APPLICATION_NAME} from source ${SOURCE_BRANCH}"
+if [[ "$APP_NAME" == "homarr" ]]; then
+  kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+  kubectl label namespace "$NAMESPACE" gaiadev.io/environment=ephemeral --overwrite
+  kubectl apply --namespace "$NAMESPACE" -f "$SEALED_SECRET_FILE"
+  kubectl get sealedsecret homarr-secret --namespace "$NAMESPACE" >/dev/null
+  kubectl wait --for=create secret/homarr-secret --namespace "$NAMESPACE" --timeout=5m
+fi
 kubectl apply -f "$MANIFEST"
 echo "Namespace: ${NAMESPACE}"
 echo "Host: https://${HOSTNAME}"
