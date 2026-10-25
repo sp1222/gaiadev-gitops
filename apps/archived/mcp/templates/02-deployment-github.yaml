@@ -18,19 +18,13 @@ spec:
         image: {{ .Values.images.githubMcp.repository }}:{{ .Values.images.githubMcp.tag }}
         ports:
         - containerPort: 8000
-        command: 
+        command:
         - "/server/github-mcp-server"
         args:
         - "http"
         - "--port=8000"
         - "--toolsets=repos,issues,pull_requests"
         - "--exclude-tools=merge_pull_request"
-        env:
-        - name: GITHUB_PERSONAL_ACCESS_TOKEN
-          valueFrom:
-            secretKeyRef:
-              name: github-mcp-secrets
-              key: MCP_GITHUB_TOKEN
         resources:
           requests:
             memory: "128Mi"
