@@ -1,0 +1,9 @@
+app:
+  environment: ephemeral
+
+sealedSecret:
+  enabled: false
+
+storage:
+  size: 5Gi
+  path: /mnt/vol1/nfs/homarr-ephemeral

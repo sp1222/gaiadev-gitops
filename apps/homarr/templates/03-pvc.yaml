@@ -1,28 +1,30 @@
+{{- $pvName := .Values.storage.pvName -}}
+{{- $pvcName := .Values.storage.claimName -}}
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: homarr-pv
+  name: {{ $pvName | quote }}
 spec:
   capacity:
-    storage: 5Gi
+    storage: {{ .Values.storage.size }}
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: nfs
+  storageClassName: {{ .Values.storage.className }}
   nfs:
-    server: 192.168.0.99
-    path: /mnt/vol1/nfs/homarr
+    server: {{ .Values.storage.nfs.server | quote }}
+    path: {{ .Values.storage.path | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: homarr-pvc
-  namespace: homarr
+  name: {{ $pvcName | quote }}
+  namespace: {{ .Values.app.namespace | quote }}
 spec:
   accessModes:
     - ReadWriteMany
-  storageClassName: nfs
-  volumeName: homarr-pv
+  storageClassName: {{ .Values.storage.className }}
+  volumeName: {{ $pvName | quote }}
   resources:
     requests:
-      storage: 5Gi
+      storage: {{ .Values.storage.size }}

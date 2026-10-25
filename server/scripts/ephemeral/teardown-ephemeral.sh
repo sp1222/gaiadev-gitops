@@ -4,6 +4,7 @@ set -euo pipefail
 APP_NAME="gotify"
 BRANCH_NAME=""
 NAMESPACE=""
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 normalize_name() {
   local value="$1"
@@ -35,8 +36,8 @@ done
 
 if [[ -n "$BRANCH_NAME" ]]; then
   case "$APP_NAME" in
-    gotify|beszel|vaultwarden|uptime-kuma|calibre) ;;
-    *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, uptime-kuma, and calibre only." >&2; exit 1 ;;
+    gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr) ;;
+    *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, uptime-kuma, calibre, and homarr only." >&2; exit 1 ;;
   esac
   BRANCH_SUFFIX="$(normalize_name "$BRANCH_NAME")"
   NAMESPACE="${NAMESPACE:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}}"
@@ -49,10 +50,13 @@ fi
 
 [[ -n "$APPLICATION_NAME" ]] || { echo "No ephemeral Application found for ${NAMESPACE}" >&2; exit 1; }
 case "$APP_NAME" in
-  gotify|beszel|vaultwarden|uptime-kuma|calibre) ;;
-  *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, uptime-kuma, and calibre only." >&2; exit 1 ;;
+  gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr) ;;
+  *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, uptime-kuma, calibre, and homarr only." >&2; exit 1 ;;
 esac
 kubectl delete application "$APPLICATION_NAME" -n argocd --ignore-not-found=true
+if [[ "$APP_NAME" == "homarr" ]]; then
+  kubectl delete sealedsecret homarr-secret -n "$NAMESPACE" --ignore-not-found=true
+fi
 kubectl delete namespace "$NAMESPACE" --ignore-not-found=true
 if [[ "$APP_NAME" == "calibre" ]]; then
   kubectl delete persistentvolume \
@@ -62,5 +66,9 @@ if [[ "$APP_NAME" == "calibre" ]]; then
     --ignore-not-found=true
 else
   kubectl delete persistentvolume "${APPLICATION_NAME}-pv" --ignore-not-found=true
+fi
+if [[ "$APP_NAME" == "homarr" ]]; then
+  EPHEMERAL_SECRETS_DIR="${EPHEMERAL_SECRETS_DIR:-$SCRIPT_DIR}"
+  rm -f "${EPHEMERAL_SECRETS_DIR}/homarr/${APPLICATION_NAME}.json"
 fi
 echo "Removed ${APPLICATION_NAME} and ${NAMESPACE}."

@@ -1,19 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: homarr
-  namespace: homarr
+  name: {{ .Values.app.name | quote }}
+  namespace: {{ .Values.app.namespace | quote }}
   labels:
-    app: homarr
+    app: {{ .Values.app.name | quote }}
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: homarr
+      app: {{ .Values.app.name | quote }}
   template:
     metadata:
       labels:
-        app: homarr
+        app: {{ .Values.app.name | quote }}
     spec:
       initContainers:
         - name: wait-for-redis
@@ -66,4 +66,4 @@ spec:
       volumes:
         - name: appdata
           persistentVolumeClaim:
-            claimName: homarr-pvc
+            claimName: {{ .Values.storage.claimName | quote }}
