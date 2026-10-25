@@ -1,0 +1,20 @@
+app:
+  name: homarr
+  namespace: homarr
+  environment: production
+
+sealedSecret:
+  enabled: true
+
+ingress:
+  name: homarr-ingress
+  host: home.gaiadev
+
+storage:
+  pvName: homarr-pv
+  claimName: homarr-pvc
+  size: 5Gi
+  className: nfs
+  path: /mnt/vol1/nfs/homarr
+  nfs:
+    server: 192.168.0.99

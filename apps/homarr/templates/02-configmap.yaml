@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: homarr-config
-  namespace: homarr
+  namespace: {{ .Values.app.namespace | quote }}
 data:
   LOG_LEVEL: "info"
   # Use external Redis rather than the bundled internal one

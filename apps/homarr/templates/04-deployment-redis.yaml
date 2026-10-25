@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: homarr-redis
-  namespace: homarr
+  namespace: {{ .Values.app.namespace | quote }}
   labels:
     app: homarr-redis
 spec:
@@ -47,7 +47,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: homarr-redis
-  namespace: homarr
+  namespace: {{ .Values.app.namespace | quote }}
   labels:
     app: homarr-redis
 spec:
