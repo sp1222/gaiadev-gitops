@@ -3,6 +3,8 @@ kind: Application
 metadata:
   name: seafile
   namespace: argocd
+  labels:
+    gaiadev.io/environment: production
 spec:
   project: default
   sources:

@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: seafile-mariadb
-  namespace: seafile
+  namespace: {{ .Values.app.namespace | quote }}
   labels:
     app: seafile-mariadb
 spec:
@@ -64,14 +64,14 @@ spec:
       volumes:
       - name: mariadb-data
         persistentVolumeClaim:
-          claimName: seafile-mariadb-pvc
+          claimName: {{ .Values.storage.mariadbClaimName | quote }}
 
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: seafile-mariadb
-  namespace: seafile
+  namespace: {{ .Values.app.namespace | quote }}
   labels:
     app: seafile-mariadb
 spec:

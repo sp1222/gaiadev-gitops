@@ -1,0 +1,12 @@
+app:
+  environment: ephemeral
+
+sealedSecret:
+  enabled: false
+
+ingress:
+  host: seafile-ephemeral.gaiadev
+
+storage:
+  dataPath: /mnt/vol1/nfs/seafile-data-ephemeral
+  mariadbPath: /mnt/vol1/nfs/seafile-mariadb-ephemeral
