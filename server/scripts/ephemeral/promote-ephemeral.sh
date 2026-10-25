@@ -17,8 +17,8 @@ done
 
 [[ -n "$BRANCH_NAME" ]] || { echo "--branch is required" >&2; exit 1; }
 case "$APP_NAME" in
-  gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr) ;;
-  *) echo "This branch currently supports ephemeral promotion for gotify, beszel, vaultwarden, uptime-kuma, calibre, and homarr only." >&2; exit 1 ;;
+  gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr|seafile) ;;
+  *) echo "This branch currently supports ephemeral promotion for gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, and seafile only." >&2; exit 1 ;;
 esac
 normalize_name() {
   local value="$1"
@@ -27,9 +27,9 @@ normalize_name() {
 }
 
 BRANCH_SUFFIX="$(normalize_name "$BRANCH_NAME")"
-APPLICATION_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
-echo "Waiting for ${APPLICATION_NAME} baseline to become Healthy..."
-kubectl wait application "$APPLICATION_NAME" -n argocd --for=jsonpath='{.status.health.status}'=Healthy --timeout="$TIMEOUT"
-kubectl patch application "$APPLICATION_NAME" -n argocd --type=json \
+EPHEMERAL_APP_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
+echo "Waiting for ${EPHEMERAL_APP_NAME} baseline to become Healthy..."
+kubectl wait application "$EPHEMERAL_APP_NAME" -n argocd --for=jsonpath='{.status.health.status}'=Healthy --timeout="$TIMEOUT"
+kubectl patch application "$EPHEMERAL_APP_NAME" -n argocd --type=json \
   -p="[{\"op\":\"replace\",\"path\":\"/spec/sources/0/targetRevision\",\"value\":\"${BRANCH_NAME}\"},{\"op\":\"replace\",\"path\":\"/spec/sources/1/targetRevision\",\"value\":\"${BRANCH_NAME}\"},{\"op\":\"replace\",\"path\":\"/metadata/annotations/ephemeral.gaiadev.io~1phase\",\"value\":\"candidate\"}]"
-echo "Promoted ${APPLICATION_NAME} to ${BRANCH_NAME}."
+echo "Promoted ${EPHEMERAL_APP_NAME} to ${BRANCH_NAME}."

@@ -1,0 +1,34 @@
+app:
+  name: seafile
+  namespace: seafile
+  environment: production
+
+sealedSecret:
+  enabled: true
+
+ingress:
+  name: seafile-ingress
+  host: seafile.gaiadev
+
+storage:
+  dataPvName: seafile-data-pv
+  dataClaimName: seafile-data-pvc
+  dataPath: /mnt/vol1/nfs/seafile-data
+  dataSize: 500Gi
+  mariadbPvName: seafile-mariadb-pv
+  mariadbClaimName: seafile-mariadb-pvc
+  mariadbPath: /mnt/vol1/nfs/seafile-mariadb
+  mariadbSize: 20Gi
+  className: nfs
+  nfs:
+    server: 192.168.0.99
+
+config:
+  serverProtocol: https
+  serverLetsencrypt: "false"
+  forceHttps: "true"
+  timeZone: UTC
+  databaseNameCcnet: ccnet_db
+  databaseNameSeafile: seafile_db
+  databaseNameSeahub: seahub_db
+  databaseUser: seafile

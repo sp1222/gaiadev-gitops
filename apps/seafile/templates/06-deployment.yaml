@@ -1,21 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: seafile
-  namespace: seafile
+  name: {{ .Values.app.name | quote }}
+  namespace: {{ .Values.app.namespace | quote }}
   labels:
-    app: seafile
+    app: {{ .Values.app.name | quote }}
 spec:
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app: seafile
+      app: {{ .Values.app.name | quote }}
   template:
     metadata:
       labels:
-        app: seafile
+        app: {{ .Values.app.name | quote }}
     spec:
       securityContext:
         fsGroup: 1000
@@ -147,4 +147,4 @@ spec:
       volumes:
       - name: seafile-data
         persistentVolumeClaim:
-          claimName: seafile-data-pvc
+          claimName: {{ .Values.storage.dataClaimName | quote }}

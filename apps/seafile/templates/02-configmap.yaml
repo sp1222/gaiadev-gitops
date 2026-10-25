@@ -2,22 +2,22 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: seafile-config
-  namespace: seafile
+  namespace: {{ .Values.app.namespace | quote }}
   labels:
-    app: seafile
+    app: {{ .Values.app.name | quote }}
 data:
-  SEAFILE_SERVER_HOSTNAME: "seafile.gaiadev"
-  SEAFILE_SERVER_PROTOCOL: "https"
-  SEAFILE_SERVER_LETSENCRYPT: "false"
-  FORCE_HTTPS_IN_CONF: "true"
+  SEAFILE_SERVER_HOSTNAME: {{ .Values.ingress.host | quote }}
+  SEAFILE_SERVER_PROTOCOL: {{ .Values.config.serverProtocol | quote }}
+  SEAFILE_SERVER_LETSENCRYPT: {{ .Values.config.serverLetsencrypt | quote }}
+  FORCE_HTTPS_IN_CONF: {{ .Values.config.forceHttps | quote }}
   CACHE_PROVIDER: "memcached"
   MEMCACHED_HOST: "seafile-memcached"
   MEMCACHED_PORT: "11211"
-  TIME_ZONE: "UTC"
-  CSRF_TRUSTED_ORIGINS: '["https://seafile.gaiadev"]'
+  TIME_ZONE: {{ .Values.config.timeZone | quote }}
+  CSRF_TRUSTED_ORIGINS: '["https://{{ .Values.ingress.host }}"]'
   USE_X_FORWARDED_HOST: "True"
   SECURE_PROXY_SSL_HEADER: '("HTTP_X_FORWARDED_PROTO", "https")'
-  SEAFILE_MYSQL_DB_CCNET_DB_NAME: "ccnet_db"
-  SEAFILE_MYSQL_DB_SEAFILE_DB_NAME: "seafile_db"
-  SEAFILE_MYSQL_DB_SEAHUB_DB_NAME: "seahub_db"
-  SEAFILE_MYSQL_DB_USER: "seafile"
+  SEAFILE_MYSQL_DB_CCNET_DB_NAME: {{ .Values.config.databaseNameCcnet | quote }}
+  SEAFILE_MYSQL_DB_SEAFILE_DB_NAME: {{ .Values.config.databaseNameSeafile | quote }}
+  SEAFILE_MYSQL_DB_SEAHUB_DB_NAME: {{ .Values.config.databaseNameSeahub | quote }}
+  SEAFILE_MYSQL_DB_USER: {{ .Values.config.databaseUser | quote }}

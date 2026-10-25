@@ -17,16 +17,16 @@ normalize_name() {
 
 usage() {
   cat <<'EOF'
-Usage: prepare-ephemeral-secret.sh --branch BRANCH [--secret-file PATH] [--cert PATH]
+Usage: prepare-ephemeral-secret.sh --app APP_NAME --branch BRANCH [--secret-file PATH] [--cert PATH]
 
-Creates a namespace-bound Homarr SealedSecret from a server-local Kubernetes
-Secret YAML file. The source must name the Secret "homarr-secret", use
-"__EPHEMERAL_NAMESPACE__" as its namespace, and should be mode 600. By default,
-the source is <script-dir>/<app>/<app>-secret.yaml and the Sealed Secrets
-controller certificate is fetched from the current Kubernetes context.
+Creates a namespace-bound SealedSecret from a server-local Kubernetes Secret
+YAML file. The source must use "__EPHEMERAL_NAMESPACE__" as its namespace and
+should be mode 600. By default, the source is
+<script-dir>/<app>/<app>-secret.yaml and the Sealed Secrets controller
+certificate is fetched from the current Kubernetes context.
 
 Options:
-  --app APP_NAME          App name (currently homarr only)
+  --app APP_NAME          App name (homarr or seafile)
   --branch BRANCH         Branch used to derive the ephemeral namespace
   --namespace NAMESPACE   Namespace override, matching start-ephemeral.sh
   --secret-file PATH      Server-local Kubernetes Secret YAML file
@@ -47,9 +47,23 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-[[ "$APP_NAME" == "homarr" ]] || { echo "Only homarr ephemeral secrets are supported currently." >&2; exit 1; }
+case "$APP_NAME" in
+  homarr)
+    SECRET_RESOURCE_NAME="homarr-secret"
+    REQUIRED_KEYS=(SECRET_ENCRYPTION_KEY)
+    ;;
+  seafile)
+    SECRET_RESOURCE_NAME="seafile-secrets"
+    REQUIRED_KEYS=(admin-email admin-password db-root-password jwt-private-key)
+    ;;
+  *)
+    echo "Ephemeral secrets are not supported for ${APP_NAME}." >&2
+    exit 1
+    ;;
+esac
 [[ -n "$BRANCH_NAME" ]] || { echo "--branch is required" >&2; exit 1; }
-SECRET_FILE="${SECRET_FILE:-${SCRIPT_DIR}/${APP_NAME}/${APP_NAME}-secret.yaml}"
+EPHEMERAL_SECRETS_DIR="${EPHEMERAL_SECRETS_DIR:-$SCRIPT_DIR}"
+SECRET_FILE="${SECRET_FILE:-${EPHEMERAL_SECRETS_DIR}/${APP_NAME}/${APP_NAME}-secret.yaml}"
 [[ -f "$SECRET_FILE" ]] || { echo "Secret YAML file does not exist: ${SECRET_FILE}" >&2; exit 1; }
 [[ -r "$SECRET_FILE" ]] || { echo "Secret YAML file is not readable: ${SECRET_FILE}" >&2; exit 1; }
 if [[ -n "$CERT_FILE" && ! -f "$CERT_FILE" ]]; then
@@ -57,12 +71,20 @@ if [[ -n "$CERT_FILE" && ! -f "$CERT_FILE" ]]; then
   exit 1
 fi
 grep -Eq '^kind:[[:space:]]*Secret[[:space:]]*$' "$SECRET_FILE" || { echo "Secret YAML file must define kind: Secret." >&2; exit 1; }
-grep -Eq '^  name:[[:space:]]*homarr-secret[[:space:]]*$' "$SECRET_FILE" || { echo "Secret YAML metadata.name must be homarr-secret." >&2; exit 1; }
+grep -Eq "^  name:[[:space:]]*${SECRET_RESOURCE_NAME}[[:space:]]*$" "$SECRET_FILE" || {
+  echo "Secret YAML metadata.name must be ${SECRET_RESOURCE_NAME}." >&2
+  exit 1
+}
 grep -Eq '^  namespace:[[:space:]]*__EPHEMERAL_NAMESPACE__[[:space:]]*$' "$SECRET_FILE" || {
   echo "Secret YAML metadata.namespace must be __EPHEMERAL_NAMESPACE__." >&2
   exit 1
 }
-grep -Eq '^  SECRET_ENCRYPTION_KEY:' "$SECRET_FILE" || { echo "Secret YAML stringData must define SECRET_ENCRYPTION_KEY." >&2; exit 1; }
+for key in "${REQUIRED_KEYS[@]}"; do
+  grep -Eq "^  ${key}:" "$SECRET_FILE" || {
+    echo "Secret YAML stringData must define ${key}." >&2
+    exit 1
+  }
+done
 
 FILE_MODE="$(stat -c '%a' "$SECRET_FILE")"
 if (( (8#$FILE_MODE & 077) != 0 )); then
@@ -71,22 +93,21 @@ if (( (8#$FILE_MODE & 077) != 0 )); then
 fi
 
 BRANCH_SUFFIX="$(normalize_name "$BRANCH_NAME")"
-APPLICATION_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
-NAMESPACE="${NAMESPACE:-$APPLICATION_NAME}"
+EPHEMERAL_APP_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
+NAMESPACE="${NAMESPACE:-$EPHEMERAL_APP_NAME}"
 [[ "$NAMESPACE" =~ ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$ && ${#NAMESPACE} -le 63 ]] || {
   echo "Invalid Kubernetes namespace: ${NAMESPACE}" >&2
   exit 1
 }
-EPHEMERAL_SECRETS_DIR="${EPHEMERAL_SECRETS_DIR:-$SCRIPT_DIR}"
 SECRET_DIR="${EPHEMERAL_SECRETS_DIR}/${APP_NAME}"
-SEALED_SECRET_FILE="${SECRET_DIR}/${APPLICATION_NAME}.json"
+SEALED_SECRET_FILE="${SECRET_DIR}/${EPHEMERAL_APP_NAME}.json"
 
 install -d -m 700 "$SECRET_DIR"
 umask 077
-TEMP_FILE="$(mktemp "${SECRET_DIR}/.${APPLICATION_NAME}.XXXXXX")"
+TEMP_FILE="$(mktemp "${SECRET_DIR}/.${EPHEMERAL_APP_NAME}.XXXXXX")"
 FETCHED_CERT=""
 if [[ -z "$CERT_FILE" ]]; then
-  FETCHED_CERT="$(mktemp "${SECRET_DIR}/.${APPLICATION_NAME}-cert.XXXXXX")"
+  FETCHED_CERT="$(mktemp "${SECRET_DIR}/.${EPHEMERAL_APP_NAME}-cert.XXXXXX")"
   if ! kubeseal --fetch-cert > "$FETCHED_CERT"; then
     rm -f "$TEMP_FILE" "$FETCHED_CERT"
     echo "Could not fetch the Sealed Secrets public certificate from the current Kubernetes context." >&2
@@ -104,4 +125,4 @@ if [[ -n "$FETCHED_CERT" ]]; then
   rm -f "$FETCHED_CERT"
 fi
 trap - EXIT
-echo "Prepared namespace-bound Homarr SealedSecret: ${SEALED_SECRET_FILE}"
+echo "Prepared namespace-bound ${APP_NAME} SealedSecret: ${SEALED_SECRET_FILE}"

@@ -1,6 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: seafile
+  name: {{ .Values.app.namespace | quote }}
   labels:
-    app: seafile
+    app: {{ .Values.app.name | quote }}
+    gaiadev.io/environment: {{ .Values.app.environment | quote }}

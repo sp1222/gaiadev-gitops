@@ -44,9 +44,11 @@ stringData:
 
 ```
 
-Run the following command to encrypt the secrets
+Run the following command to encrypt the Secret as YAML. Make sure the input
+Secret has the intended name and namespace; strict-scope SealedSecrets are bound
+to both.
 
-`kubeseal --cert ../secrets/pub-secret-sealer.pem  < apps/APP/templates/01-secret.yaml > apps/APP/templates/01-sealed-secret.json`
+`kubeseal --format yaml --cert ../secrets/pub-secret-sealer.pem < apps/APP/templates/01-secret.yaml > apps/APP/templates/01-sealed-secret.yaml`
 
 And remove the secret that has been sealed from the project.
 
