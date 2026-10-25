@@ -36,39 +36,49 @@ done
 
 if [[ -n "$BRANCH_NAME" ]]; then
   case "$APP_NAME" in
-    gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr) ;;
-    *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, uptime-kuma, calibre, and homarr only." >&2; exit 1 ;;
+    gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr|seafile) ;;
+    *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, and seafile only." >&2; exit 1 ;;
   esac
   BRANCH_SUFFIX="$(normalize_name "$BRANCH_NAME")"
   NAMESPACE="${NAMESPACE:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}}"
-  APPLICATION_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
+  EPHEMERAL_APP_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
 else
   [[ -n "$NAMESPACE" ]] || { echo "--branch or --namespace is required" >&2; exit 1; }
-  APPLICATION_NAME="$(kubectl get applications.argoproj.io -n argocd -l ephemeral=true -o jsonpath="{.items[?(@.spec.destination.namespace=='${NAMESPACE}')].metadata.name}" 2>/dev/null || true)"
-  APP_NAME="${APPLICATION_NAME%-ephemeral-*}"
+  EPHEMERAL_APP_NAME="$(kubectl get applications.argoproj.io -n argocd -l ephemeral=true -o jsonpath="{.items[?(@.spec.destination.namespace=='${NAMESPACE}')].metadata.name}" 2>/dev/null || true)"
+  APP_NAME="${EPHEMERAL_APP_NAME%-ephemeral-*}"
 fi
 
-[[ -n "$APPLICATION_NAME" ]] || { echo "No ephemeral Application found for ${NAMESPACE}" >&2; exit 1; }
+[[ -n "$EPHEMERAL_APP_NAME" ]] || { echo "No ephemeral Application found for ${NAMESPACE}" >&2; exit 1; }
 case "$APP_NAME" in
-  gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr) ;;
-  *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, uptime-kuma, calibre, and homarr only." >&2; exit 1 ;;
+  gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr|seafile) ;;
+  *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, and seafile only." >&2; exit 1 ;;
 esac
-kubectl delete application "$APPLICATION_NAME" -n argocd --ignore-not-found=true
-if [[ "$APP_NAME" == "homarr" ]]; then
-  kubectl delete sealedsecret homarr-secret -n "$NAMESPACE" --ignore-not-found=true
+kubectl delete application "$EPHEMERAL_APP_NAME" -n argocd --ignore-not-found=true
+if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" ]]; then
+  if [[ "$APP_NAME" == "homarr" ]]; then
+    SECRET_RESOURCE_NAME="homarr-secret"
+  else
+    SECRET_RESOURCE_NAME="seafile-secrets"
+  fi
+  kubectl delete sealedsecret "$SECRET_RESOURCE_NAME" -n "$NAMESPACE" --ignore-not-found=true
 fi
 kubectl delete namespace "$NAMESPACE" --ignore-not-found=true
 if [[ "$APP_NAME" == "calibre" ]]; then
   kubectl delete persistentvolume \
-    "${APPLICATION_NAME}-library-pv" \
-    "${APPLICATION_NAME}-config-pv" \
-    "${APPLICATION_NAME}-ingest-pv" \
+    "${EPHEMERAL_APP_NAME}-library-pv" \
+    "${EPHEMERAL_APP_NAME}-config-pv" \
+    "${EPHEMERAL_APP_NAME}-ingest-pv" \
+    --ignore-not-found=true
+elif [[ "$APP_NAME" == "seafile" ]]; then
+  kubectl delete persistentvolume \
+    "${EPHEMERAL_APP_NAME}-data-pv" \
+    "${EPHEMERAL_APP_NAME}-mariadb-pv" \
     --ignore-not-found=true
 else
-  kubectl delete persistentvolume "${APPLICATION_NAME}-pv" --ignore-not-found=true
+  kubectl delete persistentvolume "${EPHEMERAL_APP_NAME}-pv" --ignore-not-found=true
 fi
-if [[ "$APP_NAME" == "homarr" ]]; then
+if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" ]]; then
   EPHEMERAL_SECRETS_DIR="${EPHEMERAL_SECRETS_DIR:-$SCRIPT_DIR}"
-  rm -f "${EPHEMERAL_SECRETS_DIR}/homarr/${APPLICATION_NAME}.json"
+  rm -f "${EPHEMERAL_SECRETS_DIR}/${APP_NAME}/${EPHEMERAL_APP_NAME}.json"
 fi
-echo "Removed ${APPLICATION_NAME} and ${NAMESPACE}."
+echo "Removed ${EPHEMERAL_APP_NAME} and ${NAMESPACE}."

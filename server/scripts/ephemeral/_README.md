@@ -7,7 +7,7 @@ This directory contains scripts for creating, promoting, and removing temporary 
 Run these commands from a machine with Tailscale connectivity to the cluster and a working `kubectl` context. Argo CD must have access to the repository. Set `APP_NAME` to a supported chart and choose the feature branch to test and the chart revision to use as the baseline:
 
 ```bash
-APP_NAME=gotify # gotify, beszel, vaultwarden, uptime-kuma, calibre, or homarr
+APP_NAME=gotify # gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, or seafile
 BRANCH=renovate/gotify-v3
 SOURCE_BRANCH=main
 ```
@@ -54,6 +54,7 @@ SOURCE_BRANCH=main
 - Uptime Kuma production data uses `/mnt/vol1/nfs/uptime-kuma`; its ephemeral data uses `/mnt/vol1/nfs/uptime-kuma-ephemeral` on the `gaiadev` node, which must have the directory available.
 - Calibre production data uses `/mnt/vol1/nfs/calibre-library`, `/mnt/vol1/nfs/calibre-config`, and `/mnt/vol1/nfs/calibre-ingest`; ephemeral data uses corresponding `-ephemeral` directories on the NFS server. Ensure all three directories exist and are writable.
 - Homarr production data uses `/mnt/vol1/nfs/homarr`; its ephemeral data uses `/mnt/vol1/nfs/homarr-ephemeral` on the NFS server. Ensure the ephemeral directory exists and is writable.
+- Seafile production data uses `/mnt/vol1/nfs/seafile-data` and `/mnt/vol1/nfs/seafile-mariadb`; ephemeral data uses `/mnt/vol1/nfs/seafile-data-ephemeral` and `/mnt/vol1/nfs/seafile-mariadb-ephemeral` on the NFS server. Create both ephemeral directories before starting Seafile.
 - **Secret handling for ephemeral apps:** Each secret-bearing app needs a server-local plaintext Kubernetes Secret YAML source and a separately sealed output for each ephemeral namespace. Keep the source outside Git, set permissions to `600`, and place it at `server/scripts/ephemeral/<app>/<app>-secret.yaml`. The Secret's `metadata.name` must match the name the app's chart expects, and `metadata.namespace` must be `__EPHEMERAL_NAMESPACE__`. Use only disposable test credentials in ephemeral environments.
 
   ```bash
@@ -65,12 +66,12 @@ SOURCE_BRANCH=main
     --branch "$BRANCH"
   ```
 
-  For an app wired into the secret workflow, start invokes `prepare-ephemeral-secret.sh` before applying its Argo CD Application. The helper selects `<app>/<app>-secret.yaml` based on `--app`, substitutes the generated namespace, fetches the Sealed Secrets public certificate from the current Kubernetes context, and writes `<app>/<app>-ephemeral-<branch>.json`. Set `KUBESEAL_CERT` to use a saved certificate instead. Strict-scope ciphertext is bound to the Secret name and namespace, so do not reuse one sealed JSON in another namespace. The source YAML and generated JSON must both stay out of Git.
+  For an app wired into the secret workflow, start invokes `prepare-ephemeral-secret.sh` before applying its Argo CD Application. The helper selects `<app>/<app>-secret.yaml` based on `--app`, substitutes the generated namespace, fetches the Sealed Secrets public certificate from the current Kubernetes context, and writes `<app>/<app>-ephemeral-<branch>.yaml`. Set `KUBESEAL_CERT` to use a saved certificate instead. Strict-scope ciphertext is bound to the Secret name and namespace, so do not reuse one sealed JSON in another namespace. The source YAML and generated JSON must both stay out of Git.
 
-  **Current implementation status:** automatic preparation and application are currently wired for Homarr only. For another secret-bearing app, first configure its chart to consume a namespaced Secret, then extend `prepare-ephemeral-secret.sh` to validate that app's expected Secret name and required keys, and wire `start-ephemeral.sh` to prepare/apply the sealed Secret before creating the Argo CD Application. Ensure teardown removes that app's namespace-bound SealedSecret and generated server-side file. Until those changes are made, the generic command above describes the intended pattern, not existing support for that app.
+  Seafile uses this workflow with `APP_NAME=seafile` and a `seafile-secrets` Secret containing `admin-email`, `admin-password`, `db-root-password`, and `jwt-private-key`. Create `server/scripts/ephemeral/seafile/seafile-secret.yaml` on the server, restrict it to mode `600`, then start with `--app seafile`. Automatic secret preparation, application, and teardown are wired for Homarr and Seafile; other secret-bearing apps need app-specific helper validation and lifecycle integration before using this workflow.
 - The script adds a 48-hour expiry annotation by default. Kubernetes does not enforce this annotation; cleanup is manual.
 - Teardown removes the Argo CD Application, namespace, and branch-specific PVs (including all three Calibre PVs). It intentionally leaves application data in the storage directories.
 
 ## Supported charts
 
-On this branch, the start, promote, and teardown scripts support **Gotify, Beszel, Vaultwarden, Uptime Kuma, Calibre, and Homarr**. Other charts require their own ephemeral values and safe resource, namespace, dependency, secret, and storage configuration before they should be enabled. In particular, do not assume a chart is safe to deploy ephemerally just because its name can be passed to a script.
+On this branch, the start, promote, and teardown scripts support **Gotify, Beszel, Vaultwarden, Uptime Kuma, Calibre, Homarr, and Seafile**. Other charts require their own ephemeral values and safe resource, namespace, dependency, secret, and storage configuration before they should be enabled. In particular, do not assume a chart is safe to deploy ephemerally just because its name can be passed to a script.

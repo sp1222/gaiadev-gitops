@@ -49,9 +49,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$APP_NAME" in
-  gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr) ;;
+  gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr|seafile) ;;
   *)
-    echo "This branch currently supports ephemeral deployments for gotify, beszel, vaultwarden, uptime-kuma, calibre, and homarr only." >&2
+    echo "This branch currently supports ephemeral deployments for gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, and seafile only." >&2
     exit 1
     ;;
 esac
@@ -62,11 +62,11 @@ SOURCE_BRANCH="${SOURCE_BRANCH:-$BRANCH_NAME}"
 BRANCH_SUFFIX="$(normalize_name "$BRANCH_NAME")"
 NAMESPACE="${NAMESPACE:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}}"
 HOSTNAME="${HOSTNAME:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}.gaiadev}"
-APPLICATION_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
+EPHEMERAL_APP_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
 EPHEMERAL_SECRETS_DIR="${EPHEMERAL_SECRETS_DIR:-$SCRIPT_DIR}"
-SEALED_SECRET_FILE="${EPHEMERAL_SECRETS_DIR}/${APP_NAME}/${APPLICATION_NAME}.json"
+SEALED_SECRET_FILE="${EPHEMERAL_SECRETS_DIR}/${APP_NAME}/${EPHEMERAL_APP_NAME}.json"
 
-if [[ "$APP_NAME" == "homarr" ]]; then
+if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" ]]; then
   SECRET_PREPARATION_ARGS=(
     --app "$APP_NAME"
     --branch "$BRANCH_NAME"
@@ -82,18 +82,18 @@ CREATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 EXPIRES_AT="$(date -u -d "+${TTL_HOURS} hours" +%Y-%m-%dT%H:%M:%SZ)"
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
-MANIFEST="${TMPDIR}/${APPLICATION_NAME}.yaml"
+MANIFEST="${TMPDIR}/${EPHEMERAL_APP_NAME}.yaml"
 
 cat > "$MANIFEST" <<EOF
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: ${APPLICATION_NAME}
+  name: ${EPHEMERAL_APP_NAME}
   namespace: argocd
   labels:
     app.kubernetes.io/managed-by: ephemeral
     app.kubernetes.io/name: ${APP_NAME}
-    app.kubernetes.io/instance: ${APPLICATION_NAME}
+    app.kubernetes.io/instance: ${EPHEMERAL_APP_NAME}
     gaiadev.io/environment: ephemeral
     ephemeral: "true"
     app: ${APP_NAME}
@@ -115,17 +115,25 @@ spec:
           - \$gitops/management/versions.yaml
         parameters:
           - name: app.name
-            value: "${APPLICATION_NAME}"
+            value: "${EPHEMERAL_APP_NAME}"
           - name: app.namespace
             value: "${NAMESPACE}"
           - name: ingress.name
-            value: "${APPLICATION_NAME}-ingress"
+            value: "${EPHEMERAL_APP_NAME}-ingress"
           - name: ingress.host
             value: "${HOSTNAME}"
           - name: storage.pvName
-            value: "${APPLICATION_NAME}-pv"
+            value: "${EPHEMERAL_APP_NAME}-pv"
           - name: storage.claimName
-            value: "${APPLICATION_NAME}-pvc"
+            value: "${EPHEMERAL_APP_NAME}-pvc"
+          - name: storage.dataPvName
+            value: "${EPHEMERAL_APP_NAME}-data-pv"
+          - name: storage.dataClaimName
+            value: "${EPHEMERAL_APP_NAME:0:49}-data-pvc"
+          - name: storage.mariadbPvName
+            value: "${EPHEMERAL_APP_NAME}-mariadb-pv"
+          - name: storage.mariadbClaimName
+            value: "${EPHEMERAL_APP_NAME:0:49}-mariadb-pvc"
     - repoURL: '${REPO_URL}'
       targetRevision: "${SOURCE_BRANCH}"
       ref: gitops
@@ -140,16 +148,21 @@ spec:
       - CreateNamespace=true
 EOF
 
-echo "Applying ${APPLICATION_NAME} from source ${SOURCE_BRANCH}"
-if [[ "$APP_NAME" == "homarr" ]]; then
+echo "Applying ${EPHEMERAL_APP_NAME} from source ${SOURCE_BRANCH}"
+if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" ]]; then
+  if [[ "$APP_NAME" == "homarr" ]]; then
+    SECRET_RESOURCE_NAME="homarr-secret"
+  else
+    SECRET_RESOURCE_NAME="seafile-secrets"
+  fi
   kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
   kubectl label namespace "$NAMESPACE" gaiadev.io/environment=ephemeral --overwrite
   kubectl apply --namespace "$NAMESPACE" -f "$SEALED_SECRET_FILE"
-  kubectl get sealedsecret homarr-secret --namespace "$NAMESPACE" >/dev/null
-  kubectl wait --for=create secret/homarr-secret --namespace "$NAMESPACE" --timeout=5m
+  kubectl get sealedsecret "$SECRET_RESOURCE_NAME" --namespace "$NAMESPACE" >/dev/null
+  kubectl wait --for="create secret/${SECRET_RESOURCE_NAME}" --namespace "$NAMESPACE" --timeout=5m
 fi
 kubectl apply -f "$MANIFEST"
 echo "Namespace: ${NAMESPACE}"
 echo "Host: https://${HOSTNAME}"
 echo "Expiry: ${EXPIRES_AT}"
-echo "Baseline check: kubectl wait application/${APPLICATION_NAME} -n argocd --for=jsonpath='{.status.health.status}'=Healthy --timeout=10m"
+echo "Baseline check: kubectl wait application/${EPHEMERAL_APP_NAME} -n argocd --for=jsonpath='{.status.health.status}'=Healthy --timeout=10m"
