@@ -7,7 +7,7 @@ This directory contains scripts for creating, promoting, and removing temporary 
 Run these commands from a machine with Tailscale connectivity to the cluster and a working `kubectl` context. Argo CD must have access to the repository. Set `APP_NAME` to a supported chart and choose the feature branch to test and the chart revision to use as the baseline:
 
 ```bash
-APP_NAME=gotify # gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, or seafile
+APP_NAME=gotify # gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, seafile, or immich
 BRANCH=renovate/gotify-v3
 SOURCE_BRANCH=main
 ```
@@ -55,6 +55,7 @@ SOURCE_BRANCH=main
 - Calibre production data uses `/mnt/vol1/nfs/calibre-library`, `/mnt/vol1/nfs/calibre-config`, and `/mnt/vol1/nfs/calibre-ingest`; ephemeral data uses corresponding `-ephemeral` directories on the NFS server. Ensure all three directories exist and are writable.
 - Homarr production data uses `/mnt/vol1/nfs/homarr`; its ephemeral data uses `/mnt/vol1/nfs/homarr-ephemeral` on the NFS server. Ensure the ephemeral directory exists and is writable.
 - Seafile production data uses `/mnt/vol1/nfs/seafile-data` and `/mnt/vol1/nfs/seafile-mariadb`; ephemeral data uses `/mnt/vol1/nfs/seafile-data-ephemeral` and `/mnt/vol1/nfs/seafile-mariadb-ephemeral` on the NFS server. Create both ephemeral directories before starting Seafile.
+- Immich production data uses `/mnt/vol1/nfs/immich-redis`, `/mnt/vol1/nfs/immich-postgres`, `/mnt/vol1/nfs/immich-library`, and `/mnt/vol1/nfs/immich-ml`; ephemeral data uses the corresponding `-ephemeral` directories on the NFS server. Create all four ephemeral directories before starting Immich.
 - **Secret handling for ephemeral apps:** Each secret-bearing app needs a server-local plaintext Kubernetes Secret YAML source and a separately sealed output for each ephemeral namespace. Keep the source outside Git, set permissions to `600`, and place it at `server/scripts/ephemeral/<app>/<app>-secret.yaml`. The Secret's `metadata.name` must match the name the app's chart expects, and `metadata.namespace` must be `__EPHEMERAL_NAMESPACE__`. Use only disposable test credentials in ephemeral environments.
 
   ```bash
@@ -68,10 +69,24 @@ SOURCE_BRANCH=main
 
   For an app wired into the secret workflow, start invokes `prepare-ephemeral-secret.sh` before applying its Argo CD Application. The helper selects `<app>/<app>-secret.yaml` based on `--app`, substitutes the generated namespace, fetches the Sealed Secrets public certificate from the current Kubernetes context, and writes `<app>/<app>-ephemeral-<branch>.yaml`. Set `KUBESEAL_CERT` to use a saved certificate instead. Strict-scope ciphertext is bound to the Secret name and namespace, so do not reuse one sealed file in another namespace. The source YAML and generated SealedSecret YAML must both stay out of Git.
 
-  Seafile uses this workflow with `APP_NAME=seafile` and a `seafile-secrets` Secret containing `admin-email`, `admin-password`, `db-root-password`, and `jwt-private-key`. Create `server/scripts/ephemeral/seafile/seafile-secret.yaml` on the server, restrict it to mode `600`, then start with `--app seafile`. Automatic secret preparation, application, and teardown are wired for Homarr and Seafile; other secret-bearing apps need app-specific helper validation and lifecycle integration before using this workflow.
+  Seafile uses this workflow with `APP_NAME=seafile` and a `seafile-secrets` Secret containing `admin-email`, `admin-password`, `db-root-password`, and `jwt-private-key`. Create `server/scripts/ephemeral/seafile/seafile-secret.yaml` on the server, restrict it to mode `600`, then start with `--app seafile`. Automatic secret preparation, application, and teardown are wired for Homarr, Seafile, and Immich; other secret-bearing apps need app-specific helper validation and lifecycle integration before using this workflow.
+- Immich uses an `immich-secret` Secret containing `DB_PASSWORD`. Create `server/scripts/ephemeral/immich/immich-secret.yaml` on the server with this structure, replace the placeholder with a disposable test password, and restrict the file to mode `600`:
+
+  ```yaml
+  apiVersion: v1
+  kind: Secret
+  metadata:
+    name: immich-secret
+    namespace: __EPHEMERAL_NAMESPACE__
+  type: Opaque
+  stringData:
+    DB_PASSWORD: replace-with-disposable-test-password
+  ```
+
+  Start Immich with `--app immich`; secret preparation, application, and teardown are wired into the scripts.
 - The script adds a 48-hour expiry annotation by default. Kubernetes does not enforce this annotation; cleanup is manual.
 - Teardown removes the Argo CD Application, namespace, and branch-specific PVs (including all three Calibre PVs). It intentionally leaves application data in the storage directories.
 
 ## Supported charts
 
-On this branch, the start, promote, and teardown scripts support **Gotify, Beszel, Vaultwarden, Uptime Kuma, Calibre, Homarr, and Seafile**. Other charts require their own ephemeral values and safe resource, namespace, dependency, secret, and storage configuration before they should be enabled. In particular, do not assume a chart is safe to deploy ephemerally just because its name can be passed to a script.
+On this branch, the start, promote, and teardown scripts support **Gotify, Beszel, Vaultwarden, Uptime Kuma, Calibre, Homarr, Seafile, and Immich**. Other charts require their own ephemeral values and safe resource, namespace, dependency, secret, and storage configuration before they should be enabled. In particular, do not assume a chart is safe to deploy ephemerally just because its name can be passed to a script.
