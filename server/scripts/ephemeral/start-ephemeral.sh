@@ -17,6 +17,12 @@ normalize_name() {
   printf '%s' "${value:0:40}"
 }
 
+resource_name() {
+  local suffix="$1"
+  local prefix_length=$((63 - ${#suffix}))
+  printf '%s%s' "${EPHEMERAL_APP_NAME:0:prefix_length}" "$suffix"
+}
+
 usage() {
   cat <<'EOF'
 Usage: start-ephemeral.sh [options]
@@ -49,9 +55,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$APP_NAME" in
-  gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr|seafile) ;;
+  gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr|seafile|immich) ;;
   *)
-    echo "This branch currently supports ephemeral deployments for gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, and seafile only." >&2
+    echo "This branch currently supports ephemeral deployments for gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, seafile, and immich only." >&2
     exit 1
     ;;
 esac
@@ -66,7 +72,7 @@ EPHEMERAL_APP_NAME="${APP_NAME}-ephemeral-${BRANCH_SUFFIX}"
 EPHEMERAL_SECRETS_DIR="${EPHEMERAL_SECRETS_DIR:-$SCRIPT_DIR}"
 SEALED_SECRET_FILE="${EPHEMERAL_SECRETS_DIR}/${APP_NAME}/${EPHEMERAL_APP_NAME}.yaml"
 
-if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" ]]; then
+if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" || "$APP_NAME" == "immich" ]]; then
   SECRET_PREPARATION_ARGS=(
     --app "$APP_NAME"
     --branch "$BRANCH_NAME"
@@ -123,17 +129,33 @@ spec:
           - name: ingress.host
             value: "${HOSTNAME}"
           - name: storage.pvName
-            value: "${EPHEMERAL_APP_NAME}-pv"
+            value: "$(resource_name '-pv')"
           - name: storage.claimName
-            value: "${EPHEMERAL_APP_NAME}-pvc"
+            value: "$(resource_name '-pvc')"
           - name: storage.dataPvName
-            value: "${EPHEMERAL_APP_NAME}-data-pv"
+            value: "$(resource_name '-data-pv')"
           - name: storage.dataClaimName
-            value: "${EPHEMERAL_APP_NAME:0:49}-data-pvc"
+            value: "$(resource_name '-data-pvc')"
           - name: storage.mariadbPvName
-            value: "${EPHEMERAL_APP_NAME}-mariadb-pv"
+            value: "$(resource_name '-mariadb-pv')"
           - name: storage.mariadbClaimName
-            value: "${EPHEMERAL_APP_NAME:0:49}-mariadb-pvc"
+            value: "$(resource_name '-mariadb-pvc')"
+          - name: storage.redisPvName
+            value: "$(resource_name '-redis-pv')"
+          - name: storage.redisClaimName
+            value: "$(resource_name '-redis-pvc')"
+          - name: storage.postgresPvName
+            value: "$(resource_name '-postgres-pv')"
+          - name: storage.postgresClaimName
+            value: "$(resource_name '-postgres-pvc')"
+          - name: storage.libraryPvName
+            value: "$(resource_name '-library-pv')"
+          - name: storage.libraryClaimName
+            value: "$(resource_name '-library-pvc')"
+          - name: storage.mlPvName
+            value: "$(resource_name '-ml-pv')"
+          - name: storage.mlClaimName
+            value: "$(resource_name '-ml-cache')"
     - repoURL: '${REPO_URL}'
       targetRevision: "${SOURCE_BRANCH}"
       ref: gitops
@@ -149,11 +171,13 @@ spec:
 EOF
 
 echo "Applying ${EPHEMERAL_APP_NAME} from source ${SOURCE_BRANCH}"
-if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" ]]; then
+if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" || "$APP_NAME" == "immich" ]]; then
   if [[ "$APP_NAME" == "homarr" ]]; then
     SECRET_RESOURCE_NAME="homarr-secret"
-  else
+  elif [[ "$APP_NAME" == "seafile" ]]; then
     SECRET_RESOURCE_NAME="seafile-secrets"
+  else
+    SECRET_RESOURCE_NAME="immich-secret"
   fi
   kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
   kubectl label namespace "$NAMESPACE" gaiadev.io/environment=ephemeral --overwrite

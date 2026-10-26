@@ -26,7 +26,7 @@ should be mode 600. By default, the source is
 certificate is fetched from the current Kubernetes context.
 
 Options:
-  --app APP_NAME          App name (homarr or seafile)
+  --app APP_NAME          App name (homarr, seafile, or immich)
   --branch BRANCH         Branch used to derive the ephemeral namespace
   --namespace NAMESPACE   Namespace override, matching start-ephemeral.sh
   --secret-file PATH      Server-local Kubernetes Secret YAML file
@@ -55,6 +55,10 @@ case "$APP_NAME" in
   seafile)
     SECRET_RESOURCE_NAME="seafile-secrets"
     REQUIRED_KEYS=(admin-email admin-password db-root-password jwt-private-key)
+    ;;
+  immich)
+    SECRET_RESOURCE_NAME="immich-secret"
+    REQUIRED_KEYS=(DB_PASSWORD)
     ;;
   *)
     echo "Ephemeral secrets are not supported for ${APP_NAME}." >&2

@@ -1,86 +1,86 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: immich-redis-pv
+  name: {{ .Values.storage.redisPvName | quote }}
 spec:
   capacity:
-    storage: 1Gi
+    storage: {{ .Values.storage.redisSize }}
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: nfs
+  storageClassName: {{ .Values.storage.className | quote }}
   nfs:
-    server: 192.168.0.99
-    path: /mnt/vol1/nfs/immich-redis
+    server: {{ .Values.storage.nfs.server | quote }}
+    path: {{ .Values.storage.redisPath | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: immich-redis-pvc
-  namespace: immich
+  name: {{ .Values.storage.redisClaimName | quote }}
+  namespace: {{ .Values.app.namespace | quote }}
 spec:
   accessModes:
     - ReadWriteMany
-  storageClassName: nfs
-  volumeName: immich-redis-pv
+  storageClassName: {{ .Values.storage.className | quote }}
+  volumeName: {{ .Values.storage.redisPvName | quote }}
   resources:
     requests:
-      storage: 1Gi
+      storage: {{ .Values.storage.redisSize }}
 ---
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: immich-postgres-pv
+  name: {{ .Values.storage.postgresPvName | quote }}
 spec:
   capacity:
-    storage: 10Gi
+    storage: {{ .Values.storage.postgresSize }}
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: nfs
+  storageClassName: {{ .Values.storage.className | quote }}
   nfs:
-    server: 192.168.0.99
-    path: /mnt/vol1/nfs/immich-postgres
+    server: {{ .Values.storage.nfs.server | quote }}
+    path: {{ .Values.storage.postgresPath | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: immich-postgres-pvc
-  namespace: immich
+  name: {{ .Values.storage.postgresClaimName | quote }}
+  namespace: {{ .Values.app.namespace | quote }}
 spec:
   accessModes:
     - ReadWriteMany
-  storageClassName: nfs
-  volumeName: immich-postgres-pv
+  storageClassName: {{ .Values.storage.className | quote }}
+  volumeName: {{ .Values.storage.postgresPvName | quote }}
   resources:
     requests:
-      storage: 10Gi
+      storage: {{ .Values.storage.postgresSize }}
 ---
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: immich-library-pv
+  name: {{ .Values.storage.libraryPvName | quote }}
 spec:
   capacity:
-    storage: 500Gi
+    storage: {{ .Values.storage.librarySize }}
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: nfs
+  storageClassName: {{ .Values.storage.className | quote }}
   nfs:
-    server: 192.168.0.99
-    path: /mnt/vol1/nfs/immich-library
+    server: {{ .Values.storage.nfs.server | quote }}
+    path: {{ .Values.storage.libraryPath | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: immich-library-pvc
-  namespace: immich
+  name: {{ .Values.storage.libraryClaimName | quote }}
+  namespace: {{ .Values.app.namespace | quote }}
 spec:
   accessModes:
     - ReadWriteMany
-  storageClassName: nfs
-  volumeName: immich-library-pv
+  storageClassName: {{ .Values.storage.className | quote }}
+  volumeName: {{ .Values.storage.libraryPvName | quote }}
   resources:
     requests:
-      storage: 500Gi
+      storage: {{ .Values.storage.librarySize }}

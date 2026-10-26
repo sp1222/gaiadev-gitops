@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: immich-server
-  namespace: immich
+  namespace: {{ .Values.app.namespace | quote }}
   labels:
     app: immich-server
 spec:
@@ -75,4 +75,4 @@ spec:
       volumes:
         - name: library
           persistentVolumeClaim:
-            claimName: immich-library-pvc
+            claimName: {{ .Values.storage.libraryClaimName | quote }}

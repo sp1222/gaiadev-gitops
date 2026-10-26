@@ -17,8 +17,8 @@ done
 
 [[ -n "$BRANCH_NAME" ]] || { echo "--branch is required" >&2; exit 1; }
 case "$APP_NAME" in
-  gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr|seafile) ;;
-  *) echo "This branch currently supports ephemeral promotion for gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, and seafile only." >&2; exit 1 ;;
+  gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr|seafile|immich) ;;
+  *) echo "This branch currently supports ephemeral promotion for gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, seafile, and immich only." >&2; exit 1 ;;
 esac
 normalize_name() {
   local value="$1"

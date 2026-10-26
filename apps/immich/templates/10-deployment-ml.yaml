@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: immich-machine-learning
-  namespace: immich
+  namespace: {{ .Values.app.namespace | quote }}
   labels:
     app: immich-machine-learning
 spec:
@@ -59,7 +59,7 @@ spec:
       volumes:
         - name: ml-cache
           persistentVolumeClaim:
-            claimName: immich-ml-cache
+            claimName: {{ .Values.storage.mlClaimName | quote }}
         - name: dshm
           emptyDir:
             medium: Memory

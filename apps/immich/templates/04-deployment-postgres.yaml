@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: immich-postgres
-  namespace: immich
+  namespace: {{ .Values.app.namespace | quote }}
   labels:
     app: immich-postgres
 spec:
@@ -67,14 +67,14 @@ spec:
       volumes:
         - name: postgres-data
           persistentVolumeClaim:
-            claimName: immich-postgres-pvc
+            claimName: {{ .Values.storage.postgresClaimName | quote }}
 
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: immich-postgres
-  namespace: immich
+  namespace: {{ .Values.app.namespace | quote }}
   labels:
     app: immich-postgres
 spec:

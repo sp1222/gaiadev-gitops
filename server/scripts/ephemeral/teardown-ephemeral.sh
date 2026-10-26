@@ -12,6 +12,12 @@ normalize_name() {
   printf '%s' "${value:0:40}"
 }
 
+resource_name() {
+  local suffix="$1"
+  local prefix_length=$((63 - ${#suffix}))
+  printf '%s%s' "${EPHEMERAL_APP_NAME:0:prefix_length}" "$suffix"
+}
+
 usage() {
   cat <<'EOF'
 Usage: teardown-ephemeral.sh --branch BRANCH [options]
@@ -36,8 +42,8 @@ done
 
 if [[ -n "$BRANCH_NAME" ]]; then
   case "$APP_NAME" in
-    gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr|seafile) ;;
-    *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, and seafile only." >&2; exit 1 ;;
+    gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr|seafile|immich) ;;
+    *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, seafile, and immich only." >&2; exit 1 ;;
   esac
   BRANCH_SUFFIX="$(normalize_name "$BRANCH_NAME")"
   NAMESPACE="${NAMESPACE:-${APP_NAME}-ephemeral-${BRANCH_SUFFIX}}"
@@ -50,15 +56,17 @@ fi
 
 [[ -n "$EPHEMERAL_APP_NAME" ]] || { echo "No ephemeral Application found for ${NAMESPACE}" >&2; exit 1; }
 case "$APP_NAME" in
-  gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr|seafile) ;;
-  *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, and seafile only." >&2; exit 1 ;;
+  gotify|beszel|vaultwarden|uptime-kuma|calibre|homarr|seafile|immich) ;;
+  *) echo "This branch currently supports ephemeral teardown for gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, seafile, and immich only." >&2; exit 1 ;;
 esac
 kubectl delete application "$EPHEMERAL_APP_NAME" -n argocd --ignore-not-found=true
-if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" ]]; then
+if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" || "$APP_NAME" == "immich" ]]; then
   if [[ "$APP_NAME" == "homarr" ]]; then
     SECRET_RESOURCE_NAME="homarr-secret"
-  else
+  elif [[ "$APP_NAME" == "seafile" ]]; then
     SECRET_RESOURCE_NAME="seafile-secrets"
+  else
+    SECRET_RESOURCE_NAME="immich-secret"
   fi
   kubectl delete sealedsecret "$SECRET_RESOURCE_NAME" -n "$NAMESPACE" --ignore-not-found=true
 fi
@@ -71,13 +79,20 @@ if [[ "$APP_NAME" == "calibre" ]]; then
     --ignore-not-found=true
 elif [[ "$APP_NAME" == "seafile" ]]; then
   kubectl delete persistentvolume \
-    "${EPHEMERAL_APP_NAME}-data-pv" \
-    "${EPHEMERAL_APP_NAME}-mariadb-pv" \
+    "$(resource_name '-data-pv')" \
+    "$(resource_name '-mariadb-pv')" \
+    --ignore-not-found=true
+elif [[ "$APP_NAME" == "immich" ]]; then
+  kubectl delete persistentvolume \
+    "$(resource_name '-redis-pv')" \
+    "$(resource_name '-postgres-pv')" \
+    "$(resource_name '-library-pv')" \
+    "$(resource_name '-ml-pv')" \
     --ignore-not-found=true
 else
-  kubectl delete persistentvolume "${EPHEMERAL_APP_NAME}-pv" --ignore-not-found=true
+  kubectl delete persistentvolume "$(resource_name '-pv')" --ignore-not-found=true
 fi
-if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" ]]; then
+if [[ "$APP_NAME" == "homarr" || "$APP_NAME" == "seafile" || "$APP_NAME" == "immich" ]]; then
   EPHEMERAL_SECRETS_DIR="${EPHEMERAL_SECRETS_DIR:-$SCRIPT_DIR}"
   rm -f "${EPHEMERAL_SECRETS_DIR}/${APP_NAME}/${EPHEMERAL_APP_NAME}.yaml"
 fi

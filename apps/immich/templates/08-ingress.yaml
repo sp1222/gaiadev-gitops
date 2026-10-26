@@ -1,15 +1,15 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: immich-ingress
-  namespace: immich
+  name: {{ .Values.ingress.name | quote }}
+  namespace: {{ .Values.app.namespace | quote }}
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
 spec:
   ingressClassName: traefik
   rules:
-    - host: immich.gaiadev
+    - host: {{ .Values.ingress.host | quote }}
       http:
         paths:
           - path: /
