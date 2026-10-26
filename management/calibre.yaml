@@ -4,8 +4,6 @@ metadata:
   name: calibre
   namespace: argocd
   labels:
-    app.kubernetes.io/name: calibre
-    app.kubernetes.io/instance: calibre
     gaiadev.io/environment: production
 spec:
   project: default

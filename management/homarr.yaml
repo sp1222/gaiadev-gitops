@@ -4,8 +4,6 @@ metadata:
   name: homarr
   namespace: argocd
   labels:
-    app.kubernetes.io/name: homarr
-    app.kubernetes.io/instance: homarr
     gaiadev.io/environment: production
 spec:
   project: default

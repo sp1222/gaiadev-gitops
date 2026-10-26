@@ -98,7 +98,6 @@ metadata:
   namespace: argocd
   labels:
     app.kubernetes.io/managed-by: ephemeral
-    app.kubernetes.io/name: ${APP_NAME}
     app.kubernetes.io/instance: ${EPHEMERAL_APP_NAME}
     gaiadev.io/environment: ephemeral
     ephemeral: "true"
