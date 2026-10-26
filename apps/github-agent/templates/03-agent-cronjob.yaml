@@ -65,15 +65,17 @@ spec:
                 - name: AGENT_MODE
                   value: "true"
                 - name: TMPDIR
-                  value: /tmp/agent
+                  value: /work/tmp
+                - name: GRADLE_USER_HOME
+                  value: /work/cache/gradle
+                - name: NPM_CONFIG_CACHE
+                  value: /work/cache/npm
 
-              # /tmp: ephemeral working clone, thrown away every run.
-              # /home/dev/dev/agent/.m2, .npm, .cache: PERSISTENT build caches, shared
-              # across every repo's CronJob -- see README for why these are
-              # the only things that should persist.
+              # The working clone and Gradle/npm caches survive between runs.
+              # Maven/Python caches and the repository mirror are shared host paths.
               volumeMounts:
                 - name: work
-                  mountPath: /tmp/agent
+                  mountPath: /work
                 - name: home-caches
                   mountPath: /home/dev/dev/agent/.m2
                   subPath: maven
@@ -106,12 +108,13 @@ spec:
 
           volumes:
             - name: work
-              emptyDir:
-                sizeLimit: 10Gi
+              hostPath:
+                path: /opt/local-ai-agent/work
+                type: Directory
             # hostPath is deliberate here, not a `local` PV -- this is a
-            # single-node k3s cluster, so a local PV buys nothing extra.
+            # single-node agent workspace on metisdev.
             # Before applying: on the node,
-            #   sudo mkdir -p /opt/local-ai-agent/{caches/{maven,npm,pip-uv},mirrors}
+            #   sudo mkdir -p /opt/local-ai-agent/work/{tmp,cache/{gradle,npm}} /opt/local-ai-agent/caches/{maven,pip-uv} /opt/local-ai-agent/mirrors
             #   sudo chown -R 10001:10001 /opt/local-ai-agent
             - name: home-caches
               hostPath:
@@ -132,12 +135,12 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: issue-agent-egress
-  namespace: local-ai
+  name: github-agent-egress
+  namespace: github-agent
 spec:
   podSelector:
     matchLabels:
-      app: issue-agent
+      app: github-agent
   policyTypes:
     - Egress
   egress:
@@ -154,7 +157,10 @@ spec:
           port: 53
     # LocalAI, in-cluster
     - to:
-        - podSelector:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: local-ai
+          podSelector:
             matchLabels:
               app: local-ai
       ports:
@@ -175,9 +181,8 @@ spec:
 
 ---
 # Manual one-shot runner for testing. Apply, watch, delete.
-#   kubectl create -f k8s/cronjob.yaml   # creates the CronJob
-#   kubectl -n local-ai create job --from=cronjob/issue-agent agent-manual-1
-#   kubectl -n local-ai logs -f job/agent-manual-1
+#   kubectl -n github-agent create job --from=cronjob/github-agent agent-manual-1
+#   kubectl -n github-agent logs -f job/agent-manual-1
 #
 # To target a specific issue, edit the Job and add args: ["--issue", "42"]
 # or use the dry-run recipe in the README.
