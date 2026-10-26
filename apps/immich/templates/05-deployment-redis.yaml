@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: immich-redis
-  namespace: immich
+  namespace: {{ .Values.app.namespace | quote }}
   labels:
     app: immich-redis
 spec:
@@ -47,14 +47,14 @@ spec:
       volumes:
         - name: redis-data
           persistentVolumeClaim:
-            claimName: immich-redis-pvc
+            claimName: {{ .Values.storage.redisClaimName | quote }}
 
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: immich-redis
-  namespace: immich
+  namespace: {{ .Values.app.namespace | quote }}
   labels:
     app: immich-redis
 spec:

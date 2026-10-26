@@ -1,0 +1,18 @@
+app:
+  environment: ephemeral
+
+sealedSecret:
+  enabled: false
+
+ingress:
+  host: immich-ephemeral.gaiadev
+
+storage:
+  redisPath: /mnt/vol1/nfs/immich-redis-ephemeral
+  redisSize: 500Mi
+  postgresPath: /mnt/vol1/nfs/immich-postgres-ephemeral
+  postgresSize: 1Gi
+  libraryPath: /mnt/vol1/nfs/immich-library-ephemeral
+  librarySize: 5Gi
+  mlPath: /mnt/vol1/nfs/immich-ml-ephemeral
+  mlSize: 1Gi

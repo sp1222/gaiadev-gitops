@@ -1,0 +1,37 @@
+app:
+  name: immich
+  namespace: immich
+  environment: production
+
+sealedSecret:
+  enabled: true
+
+ingress:
+  name: immich-ingress
+  host: immich.gaiadev
+
+storage:
+  redisPvName: immich-redis-pv
+  redisClaimName: immich-redis-pvc
+  redisPath: /mnt/vol1/nfs/immich-redis
+  redisSize: 1Gi
+  postgresPvName: immich-postgres-pv
+  postgresClaimName: immich-postgres-pvc
+  postgresPath: /mnt/vol1/nfs/immich-postgres
+  postgresSize: 10Gi
+  libraryPvName: immich-library-pv
+  libraryClaimName: immich-library-pvc
+  libraryPath: /mnt/vol1/nfs/immich-library
+  librarySize: 500Gi
+  mlPvName: immich-ml-pv
+  mlClaimName: immich-ml-cache
+  mlPath: /mnt/vol1/nfs/immich-ml
+  mlSize: 20Gi
+  className: nfs
+  nfs:
+    server: 192.168.0.99
+
+config:
+  databaseName: immich
+  databaseUser: immich
+  machineLearningEnabled: "false"

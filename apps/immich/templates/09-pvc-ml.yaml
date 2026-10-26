@@ -1,28 +1,28 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: immich-ml-pv
+  name: {{ .Values.storage.mlPvName | quote }}
 spec:
   capacity:
-    storage: 20Gi
+    storage: {{ .Values.storage.mlSize }}
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: nfs
+  storageClassName: {{ .Values.storage.className | quote }}
   nfs:
-    server: 192.168.0.99
-    path: /mnt/vol1/nfs/immich-ml
+    server: {{ .Values.storage.nfs.server | quote }}
+    path: {{ .Values.storage.mlPath | quote }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: immich-ml-cache
-  namespace: immich
+  name: {{ .Values.storage.mlClaimName | quote }}
+  namespace: {{ .Values.app.namespace | quote }}
 spec:
   accessModes:
     - ReadWriteMany
-  storageClassName: nfs
-  volumeName: immich-ml-pv
+  storageClassName: {{ .Values.storage.className | quote }}
+  volumeName: {{ .Values.storage.mlPvName | quote }}
   resources:
     requests:
-      storage: 20Gi
+      storage: {{ .Values.storage.mlSize }}
