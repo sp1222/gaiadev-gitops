@@ -43,22 +43,25 @@ spec:
           automountServiceAccountToken: false
 
           initContainers:
-            # Rootless Docker-in-Docker, so Testcontainers tests run in the job like they do in GitHub's CI.
+            # Docker-in-Docker (root daemon, privileged), so Testcontainers tests run in the job like they do in
+            # GitHub's CI. The rootless variant does not start on this node: Ubuntu's
+            # kernel.apparmor_restrict_unprivileged_userns=1 makes rootlesskit fail ("fork/exec /proc/self/exe:
+            # operation not permitted"), and that sysctl is host-wide, so it was not relaxed.
             # A native sidecar (stable since Kubernetes 1.33): starts before the agent, the startupProbe holds the
             # agent back until the daemon answers, and it is stopped when the agent exits.
-            # privileged: true is needed even for the rootless image (Docker: to disable seccomp, AppArmor and
-            # mount masks). The daemon itself runs as uid 1000 inside a user namespace.
+            # THIS CONTAINER IS ROOT AND PRIVILEGED = root on the node for anything that can reach the Docker API.
+            # The API (tcp 2375, no authentication) is reachable only from inside this pod (NetworkPolicy below).
             - name: dockerd
-              image: docker:dind-rootless        # pin a version tag once it works
+              image: docker:dind                 # pin a version tag once it works
               imagePullPolicy: IfNotPresent
               restartPolicy: Always
               env:
                 - name: DOCKER_TLS_CERTDIR
-                  value: ""                      # plain TCP on 2375, inside the pod only (NetworkPolicy below denies ingress)
+                  value: ""                      # plain TCP on 2375, inside the pod only
               securityContext:
                 privileged: true
-                runAsUser: 1000                  # overrides the pod's 10001; the image's own rootless user
-                runAsNonRoot: true
+                runAsUser: 0                     # overrides the pod's 10001
+                runAsNonRoot: false              # overrides the pod's runAsNonRoot: true
               startupProbe:
                 exec:
                   command: ["docker", "-H", "tcp://127.0.0.1:2375", "info"]
@@ -73,7 +76,7 @@ spec:
                   memory: "3Gi"
               volumeMounts:
                 - name: docker-data
-                  mountPath: /home/rootless/.local/share/docker
+                  mountPath: /var/lib/docker
 
           containers:
             - name: github-agent
@@ -173,10 +176,8 @@ spec:
               hostPath:
                 path: /opt/local-ai-agent/mirrors
                 type: Directory
-            # The nested daemon's image/layer cache. hostPath like the others, and owned by uid 1000 (the
-            # rootless daemon), NOT 10001: pod-level fsGroup is a single value and cannot serve both users.
-            # On the node, once:
-            #   sudo mkdir -p /opt/local-ai-agent/docker && sudo chown 1000:1000 /opt/local-ai-agent/docker
+            # The nested daemon's image/layer cache. The daemon runs as root, so no chown is needed:
+            #   sudo mkdir -p /opt/local-ai-agent/docker
             - name: docker-data
               hostPath:
                 path: /opt/local-ai-agent/docker
