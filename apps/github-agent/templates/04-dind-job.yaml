@@ -12,13 +12,11 @@
 # NOT verified against a cluster by me: this is written from the Docker and Kubernetes documentation. The first run IS the test.
 # Uses the same hostPath as the cronjob for the image cache. Do not run it while the cronjob's pod is running.
 apiVersion: batch/v1
-kind: CronJob
+kind: Job
 metadata:
   name: daedalus-dind-smoke
   namespace: github-agent
 spec:
-  schedule: "30 2 * * *"
-  timeZone: "America/Chicago"
   backoffLimit: 0
   ttlSecondsAfterFinished: 3600
   template:
