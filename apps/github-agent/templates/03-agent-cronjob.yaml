@@ -38,6 +38,43 @@ spec:
             runAsUser: 10001
             fsGroup: 10001
 
+          # The pod never talks to the Kubernetes API. Also keeps the (privileged) Docker sidecar's pod from
+          # carrying a token.
+          automountServiceAccountToken: false
+
+          initContainers:
+            # Rootless Docker-in-Docker, so Testcontainers tests run in the job like they do in GitHub's CI.
+            # A native sidecar (stable since Kubernetes 1.33): starts before the agent, the startupProbe holds the
+            # agent back until the daemon answers, and it is stopped when the agent exits.
+            # privileged: true is needed even for the rootless image (Docker: to disable seccomp, AppArmor and
+            # mount masks). The daemon itself runs as uid 1000 inside a user namespace.
+            - name: dockerd
+              image: docker:dind-rootless        # pin a version tag once it works
+              imagePullPolicy: IfNotPresent
+              restartPolicy: Always
+              env:
+                - name: DOCKER_TLS_CERTDIR
+                  value: ""                      # plain TCP on 2375, inside the pod only (NetworkPolicy below denies ingress)
+              securityContext:
+                privileged: true
+                runAsUser: 1000                  # overrides the pod's 10001; the image's own rootless user
+                runAsNonRoot: true
+              startupProbe:
+                exec:
+                  command: ["docker", "-H", "tcp://127.0.0.1:2375", "info"]
+                periodSeconds: 2
+                failureThreshold: 60
+              resources:
+                requests:
+                  cpu: "250m"
+                  memory: "512Mi"
+                limits:
+                  # Postgres + the daemon. Counted against the same node as LocalAI: keep it small.
+                  memory: "3Gi"
+              volumeMounts:
+                - name: docker-data
+                  mountPath: /home/rootless/.local/share/docker
+
           containers:
             - name: github-agent
               image: {{ .Values.images.githubAgent.repository }}:{{ .Values.images.githubAgent.tag }}
@@ -70,6 +107,18 @@ spec:
                   value: /work/cache/gradle
                 - name: NPM_CONFIG_CACHE
                   value: /work/cache/npm
+                # --- Docker for Testcontainers (the dockerd sidecar above) ---
+                - name: DOCKER_HOST
+                  value: "tcp://127.0.0.1:2375"
+                # nested containers publish their ports on the pod's localhost
+                - name: TESTCONTAINERS_HOST_OVERRIDE
+                  value: "localhost"
+                # Ryuk wants the daemon's socket path; the pod is thrown away anyway
+                - name: TESTCONTAINERS_RYUK_DISABLED
+                  value: "true"
+                # harness waits for the daemon this long (it also checks the Engine API before starting)
+                - name: DOCKER_WAIT_SECONDS
+                  value: "120"
 
               # The working clone and Gradle/npm caches survive between runs.
               # Maven/Python caches and the repository mirror are shared host paths.
@@ -77,13 +126,13 @@ spec:
                 - name: work
                   mountPath: /work
                 - name: home-caches
-                  mountPath: /home/dev/dev/agent/.m2
+                  mountPath: /home/agent/.m2
                   subPath: maven
                 - name: home-caches
-                  mountPath: /home/dev/dev/agent/.npm
+                  mountPath: /home/agent/.npm
                   subPath: npm
                 - name: home-caches
-                  mountPath: /home/dev/dev/agent/.cache
+                  mountPath: /home/agent/.cache
                   subPath: pip-uv
                 - name: mirrors
                   mountPath: /mirrors
@@ -124,6 +173,14 @@ spec:
               hostPath:
                 path: /opt/local-ai-agent/mirrors
                 type: Directory
+            # The nested daemon's image/layer cache. hostPath like the others, and owned by uid 1000 (the
+            # rootless daemon), NOT 10001: pod-level fsGroup is a single value and cannot serve both users.
+            # On the node, once:
+            #   sudo mkdir -p /opt/local-ai-agent/docker && sudo chown 1000:1000 /opt/local-ai-agent/docker
+            - name: docker-data
+              hostPath:
+                path: /opt/local-ai-agent/docker
+                type: Directory
 
 ---
 # Egress lockdown. Apply this only if your CNI enforces NetworkPolicy --
@@ -143,6 +200,8 @@ spec:
       app: github-agent
   policyTypes:
     - Egress
+    - Ingress          # added: the Docker API on :2375 has no authentication, so nothing may connect in
+  ingress: []
   egress:
     # DNS
     - to:
@@ -175,6 +234,7 @@ spec:
               - 10.0.0.0/8
               - 172.16.0.0/12
               - 192.168.0.0/16
+              - 169.254.0.0/16
       ports:
         - protocol: TCP
           port: 443
