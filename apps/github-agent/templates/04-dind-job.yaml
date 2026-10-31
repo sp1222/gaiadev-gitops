@@ -52,7 +52,7 @@ spec:
           args:
             - |
               set -eu
-              docker version --format 'server {{.Server.Version}}, api {{.Server.APIVersion}}'
+              docker version
               docker info 2>/dev/null | grep -i -E 'rootless|storage driver|cgroup' || true
               echo "--- pull + run"; docker run --rm hello-world | head -3
               echo "--- published port on the pod's localhost"
