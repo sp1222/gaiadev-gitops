@@ -7,8 +7,6 @@ metadata:
     app: {{ .Values.app.name | quote }}
 spec:
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: {{ .Values.app.name | quote }}
