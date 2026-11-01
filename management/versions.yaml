@@ -71,7 +71,7 @@ images:
 
   seafile:
     repository: seafileltd/seafile-mc
-    tag: "13.0-latest"
+    tag: "14.0-latest"
 
   uptimeKuma:
     repository: louislam/uptime-kuma
