@@ -8,7 +8,7 @@ Run these commands from a machine with Tailscale connectivity to the cluster and
 
 ```bash
 APP_NAME=gotify # gotify, beszel, vaultwarden, uptime-kuma, calibre, homarr, seafile, or immich
-BRANCH=renovate/gotify-v3
+BRANCH=gotify-v3
 SOURCE_BRANCH=main
 ```
 
@@ -28,7 +28,8 @@ SOURCE_BRANCH=main
    ```bash
    ./server/scripts/ephemeral/promote-ephemeral.sh \
      --app "$APP_NAME" \
-     --branch "$BRANCH"
+     --branch "$BRANCH" \
+     --source-branch "renovate/gotify-v3"
    ```
 
 4. Remove the environment when testing is complete:
@@ -39,7 +40,7 @@ SOURCE_BRANCH=main
      --branch "$BRANCH"
    ```
 
-`--source-branch` defaults to the value of `--branch`. The ephemeral values file is loaded from the same revision as the chart, so it must exist on `SOURCE_BRANCH`. If the chart's ephemeral changes are only on its feature branch, set `SOURCE_BRANCH` to that branch; in that case, promotion marks the phase as candidate but does not switch revisions. Once the changes are on `main`, set `SOURCE_BRANCH=main` to test a main baseline before promoting to the feature branch.
+`--branch` is the short, normalized label used to derive the ephemeral Application name and namespace; keep it short enough that the resulting Helm release name is at most 53 characters. `--source-branch` selects the Git revision deployed by Argo CD and defaults to `--branch` when omitted. Promotion uses `--branch` to find the running ephemeral Application and `--source-branch` to choose its candidate revision, so the two can differ (for example, `--branch homarr-2-x --source-branch renovate/ghcr.io-homarr-labs-homarr-2.x`). The ephemeral values file is loaded from the same revision as the chart, so it must exist on the selected source branch. If the chart's ephemeral changes are only on its feature branch, use that feature branch as the initial source; promotion can still target a different candidate revision once the ephemeral values are available there.
 
 ## Isolation and storage
 
