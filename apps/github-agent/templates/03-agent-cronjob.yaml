@@ -52,7 +52,7 @@ spec:
             # THIS CONTAINER IS ROOT AND PRIVILEGED = root on the node for anything that can reach the Docker API.
             # The API (tcp 2375, no authentication) is reachable only from inside this pod (NetworkPolicy below).
             - name: dockerd
-              image: docker:dind                 # pin a version tag once it works
+              image: {{ .Values.images.docker.repository }}:{{ .Values.images.docker.tag }}
               imagePullPolicy: IfNotPresent
               restartPolicy: Always
               env:

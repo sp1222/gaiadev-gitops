@@ -25,6 +25,10 @@ images:
     repository: crocodilestick/calibre-web-automated
     tag: "v4.0.8"
 
+  docker:
+    repository: docker
+    tag: "29.9.2-dind"
+
   githubMcp:
     repository: ghcr.io/github/github-mcp-server
     tag: "sha-eb088df"
