@@ -16,7 +16,7 @@ data:
   # App's numeric ID, from its settings page
 
   GITHUB_APP_ID: "5186141"
-  GITHUB_APP_INSTALLATION_ID: ""           # leave blank for the first run -- lib/github_app.py
+  GITHUB_APP_INSTALLATION_ID: "167826068"  # leave blank for the first run -- lib/github_app.py
                                            # will look it up and log it (works only while the
                                            # App is installed in exactly one place). Pin the
                                            # logged value here afterward so every later run
@@ -50,6 +50,9 @@ data:
 
   # --- budgets --------------------------------------------------------------
   PATCH_ATTEMPTS: "3"
+  MAX_AGENT_STEPS: "60"
+  MAX_AGENT_RUNS: "12"
+  MAX_AGENTS_MD_CHARS: "6000"
   MAX_PROMPT_TOKENS: "9000"
   MAX_OUTPUT_TOKENS: "8192"
   MAX_CANDIDATE_FILES: "8"
