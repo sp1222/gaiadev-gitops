@@ -39,7 +39,7 @@ images:
 
   githubAgent:
     repository: ghcr.io/sp1222/issue-resolver
-    tag: "20261113T015932Z-python3.12-java21-node22"
+    tag: "20261115T200313Z-python3.12-java21-node22"
 
   homarr:
     repository: ghcr.io/homarr-labs/homarr
