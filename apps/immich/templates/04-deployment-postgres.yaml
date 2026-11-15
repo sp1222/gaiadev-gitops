@@ -14,10 +14,15 @@ spec:
     metadata:
       labels:
         app: immich-postgres
+      annotations:
+        checksum/postgres-hba: {{ include (print $.Template.BasePath "/02-postgres-hba.yaml") . | sha256sum }}
     spec:
       containers:
         - name: postgres
           image: {{ .Values.images.immichPostgres.repository }}:{{ .Values.images.immichPostgres.tag }}
+          args:
+            - "-c"
+            - "hba_file=/etc/postgresql/pg_hba.conf"
           ports:
             - containerPort: 5432
           env:
@@ -43,6 +48,10 @@ spec:
               mountPath: /var/lib/postgresql/data
             - name: dshm
               mountPath: /dev/shm
+            - name: postgres-hba
+              mountPath: /etc/postgresql/pg_hba.conf
+              subPath: pg_hba.conf
+              readOnly: true
           resources:
             requests:
               cpu: 100m
@@ -74,6 +83,12 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: 128Mi
+        - name: postgres-hba
+          configMap:
+            name: immich-postgres-hba
+            items:
+              - key: pg_hba.conf
+                path: pg_hba.conf
 
 ---
 apiVersion: v1

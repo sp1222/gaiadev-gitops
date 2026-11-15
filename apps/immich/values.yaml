@@ -35,3 +35,7 @@ config:
   databaseName: immich
   databaseUser: immich
   machineLearningEnabled: "false"
+  # Keep these aligned with the Kubernetes cluster's pod CIDRs.
+  postgresAllowedCidrs:
+    - 10.42.0.0/24
+    - 10.42.1.0/24
