@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: {{ .Values.images.postgresTensorchord.repository }}:{{ .Values.images.postgresTensorchord.tag }}
+          image: {{ .Values.images.immichPostgres.repository }}:{{ .Values.images.immichPostgres.tag }}
           ports:
             - containerPort: 5432
           env:
@@ -41,6 +41,8 @@ spec:
           volumeMounts:
             - name: postgres-data
               mountPath: /var/lib/postgresql/data
+            - name: dshm
+              mountPath: /dev/shm
           resources:
             requests:
               cpu: 100m
@@ -68,6 +70,10 @@ spec:
         - name: postgres-data
           persistentVolumeClaim:
             claimName: {{ .Values.storage.postgresClaimName | quote }}
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 128Mi
 
 ---
 apiVersion: v1

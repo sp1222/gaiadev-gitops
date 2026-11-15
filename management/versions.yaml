@@ -102,9 +102,9 @@ images:
     repository: postgres
     tag: "18-alpine"
 
-  postgresTensorchord:
-    repository: tensorchord/pgvecto-rs
-    tag: "pg14-v0.2.0"
+  immichPostgres:
+    repository: ghcr.io/immich-app/postgres
+    tag: "14-vectorchord0.4.3-pgvectors0.2.0"
 
   redis:
     repository: redis
