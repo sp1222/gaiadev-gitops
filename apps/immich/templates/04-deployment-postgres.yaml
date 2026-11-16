@@ -68,9 +68,9 @@ spec:
                 - -h
                 - 127.0.0.1
                 - -U
-                - $(POSTGRES_USER)
+                - immich
                 - -d
-                - $(POSTGRES_DB)
+                - immich
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 90
@@ -81,9 +81,9 @@ spec:
                 - -h
                 - 127.0.0.1
                 - -U
-                - $(POSTGRES_USER)
+                - immich
                 - -d
-                - $(POSTGRES_DB)
+                - immich
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 6
@@ -92,9 +92,9 @@ spec:
               command:
                 - psql
                 - -U
-                - $(POSTGRES_USER)
+                - immich
                 - -d
-                - $(POSTGRES_DB)
+                - immich
                 - -Atqc
                 - SELECT 1
             periodSeconds: 5
