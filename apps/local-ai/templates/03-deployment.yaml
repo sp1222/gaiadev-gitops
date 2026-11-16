@@ -84,18 +84,25 @@ spec:
             limits:
               cpu: 4000m
               memory: 24Gi
+          startupProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 60   # Gives up to 30 minutes for large model downloads
           livenessProbe:
             httpGet:
               path: /readyz
               port: 8080
-            initialDelaySeconds: 60
+            initialDelaySeconds: 10
             periodSeconds: 30
             failureThreshold: 5
           readinessProbe:
             httpGet:
               path: /readyz
               port: 8080
-            initialDelaySeconds: 30
+            initialDelaySeconds: 10
             periodSeconds: 10
             failureThreshold: 3
       volumes:
