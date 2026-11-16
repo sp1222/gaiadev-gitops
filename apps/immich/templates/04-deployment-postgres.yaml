@@ -23,6 +23,8 @@ spec:
           args:
             - "-c"
             - "hba_file=/etc/postgresql/pg_hba.conf"
+            - "-c"
+            - "shared_preload_libraries=vchord.so"
           ports:
             - containerPort: 5432
           env:
