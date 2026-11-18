@@ -73,8 +73,8 @@ images:
     repository: ghcr.io/open-webui/mcpo
     tag: "git-788ff92"
 
-  petTagger:
-    repository: ghcr.io/sp1222/pet-tagger
+  immichTagger:
+    repository: ghcr.io/sp1222/immich-tagger
     tag: "20261104T020854Z-python3.12"
 
   seafile:

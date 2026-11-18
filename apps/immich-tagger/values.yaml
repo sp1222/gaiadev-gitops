@@ -1,0 +1,4 @@
+app:
+  name: immich-tagger
+  namespace: immich-tagger
+  environment: production
