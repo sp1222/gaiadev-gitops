@@ -75,7 +75,7 @@ images:
 
   immichTagger:
     repository: ghcr.io/sp1222/immich-tagger
-    tag: "20261104T020854Z-python3.12"
+    tag: "20261118T031829Z-python3.12"
 
   seafile:
     repository: seafileltd/seafile-mc
