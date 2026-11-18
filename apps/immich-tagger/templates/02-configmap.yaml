@@ -4,6 +4,6 @@ metadata:
   name: immich-tagger-config
   namespace: immich-tagger
 data:
-  IMMICH_URL: "http://local-ai.local-ai.svc.cluster.local:8080"
-  LOCALAI_URL: "http://localhost:8080/v1/chat/completions"
+  IMMICH_URL: "http://immich.immich.svc.cluster.local:8080"
+  LOCALAI_URL: "http://local-ai.local-ai.svc.cluster.local:8080/v1/chat/completions"
   VLM_MODEL_NAME: "locate-anything"
