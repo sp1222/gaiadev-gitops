@@ -50,8 +50,6 @@ spec:
                 secretKeyRef:
                   name: immich-secret
                   key: DB_PASSWORD
-            - name: DB_VECTOR_EXTENSION
-              value: pgvecto.rs
           volumeMounts:
             - name: library
               mountPath: /usr/src/app/upload
