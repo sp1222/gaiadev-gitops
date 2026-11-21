@@ -51,7 +51,7 @@ images:
 
   immichServer:
     repository: ghcr.io/immich-app/immich-server
-    tag: "v2.7.5"
+    tag: "v3.4.2"
 
   immichTagger:
     repository: ghcr.io/sp1222/immich-tagger
