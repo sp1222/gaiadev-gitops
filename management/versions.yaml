@@ -100,7 +100,7 @@ images:
 
   postgresAlpine:
     repository: postgres
-    tag: "18-alpine"
+    tag: "19-alpine"
 
   postgresTensorchord:
     repository: ghcr.io/immich-app/postgres
