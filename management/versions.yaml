@@ -27,7 +27,7 @@ images:
 
   docker:
     repository: docker
-    tag: "29.9.3-dind"
+    tag: "29.10.0-dind"
 
   githubMcp:
     repository: ghcr.io/github/github-mcp-server
