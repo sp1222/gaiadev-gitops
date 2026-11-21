@@ -11,3 +11,4 @@ data:
   REDIS_HOSTNAME: "immich-redis"
   REDIS_PORT: "6379"
   IMMICH_MACHINE_LEARNING_ENABLED: {{ .Values.config.machineLearningEnabled | quote }}
+  DB_STORAGE_TYPE: "HDD"

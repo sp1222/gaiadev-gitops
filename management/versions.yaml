@@ -53,6 +53,10 @@ images:
     repository: ghcr.io/immich-app/immich-server
     tag: "v2.7.5"
 
+  immichTagger:
+    repository: ghcr.io/sp1222/immich-tagger
+    tag: "20261118T031829Z-python3.12"
+
   localAi:
     repository: localai/localai
     tag: "latest-gpu-vulkan"
@@ -72,10 +76,6 @@ images:
   openWebuiMcpo:
     repository: ghcr.io/open-webui/mcpo
     tag: "git-788ff92"
-
-  immichTagger:
-    repository: ghcr.io/sp1222/immich-tagger
-    tag: "20261118T031829Z-python3.12"
 
   seafile:
     repository: seafileltd/seafile-mc
@@ -103,8 +103,8 @@ images:
     tag: "18-alpine"
 
   postgresTensorchord:
-    repository: tensorchord/pgvecto-rs
-    tag: "pg14-v0.2.0"
+    repository: ghcr.io/immich-app/postgres
+    tag: "14-vectorchord0.4.3-pgvectors0.2.0"
 
   redis:
     repository: redis

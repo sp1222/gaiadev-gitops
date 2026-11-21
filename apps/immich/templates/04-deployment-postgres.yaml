@@ -39,6 +39,8 @@ spec:
             - name: POSTGRES_INITDB_ARGS
               value: "--data-checksums"
           volumeMounts:
+            - name: dshm
+              mountPath: /dev/shm
             - name: postgres-data
               mountPath: /var/lib/postgresql/data
           resources:
@@ -65,6 +67,10 @@ spec:
             initialDelaySeconds: 10
             periodSeconds: 5
       volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 128Mi
         - name: postgres-data
           persistentVolumeClaim:
             claimName: {{ .Values.storage.postgresClaimName | quote }}
