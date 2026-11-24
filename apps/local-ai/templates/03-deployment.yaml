@@ -76,7 +76,6 @@ spec:
               mountPath: /config
             - name: local-ai-backends
               mountPath: /backends
-              readOnly: true
             - name: dev-dri
               mountPath: /dev/dri
             - name: dev-kfd
