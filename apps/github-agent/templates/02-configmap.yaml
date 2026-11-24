@@ -23,7 +23,7 @@ data:
                                            # skips that extra lookup call.
 
   # --- model(s) ---------------------------------------------------------------
-  LOCALAI_ENDPOINTS: "primary:http://local-ai.local-ai.svc.cluster.local:8080:qwen2.5-coder-7b-instruct"
+  LOCALAI_ENDPOINTS: "primary:http://local-ai.local-ai.svc.cluster.local:8080:bonsai-27b-q1"
   LOCALAI_ENDPOINT: "primary"
   LOCALAI_TIMEOUT: "1800"
 
