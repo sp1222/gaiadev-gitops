@@ -124,7 +124,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: local-ai-assets-pv
+  name: local-ai-backends-pv
 spec:
   capacity:
     storage: 1Gi
@@ -132,9 +132,9 @@ spec:
   accessModes:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: local-ai-assets-node
+  storageClassName: local-ai-backends-node
   local:
-    path: /var/lib/local-ai/assets
+    path: /var/lib/local-ai/backends
   nodeAffinity:
     required:
       nodeSelectorTerms:
@@ -147,13 +147,13 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: assets-pvc
+  name: backends-pvc
   namespace: local-ai
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: local-ai-assets-node
-  volumeName: local-ai-assets-pv
+  storageClassName: local-ai-backends-node
+  volumeName: local-ai-backends-pv
   resources:
     requests:
       storage: 1Gi
