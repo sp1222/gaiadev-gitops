@@ -75,7 +75,7 @@ spec:
             - name: local-ai-config
               mountPath: /config
             - name: local-ai-backends
-              mountPath: /static
+              mountPath: /backends
               readOnly: true
             - name: dev-dri
               mountPath: /dev/dri
