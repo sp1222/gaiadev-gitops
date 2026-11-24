@@ -57,13 +57,9 @@ images:
     repository: ghcr.io/sp1222/immich-tagger
     tag: "20261118T031829Z-python3.12"
 
-  localAi:
-    repository: localai/localai
-    tag: "latest-gpu-vulkan"
-
   localAiWithNode:
     repository: ghcr.io/sp1222/local-ai
-    tag: "sha-7d5ca03"
+    tag: "sha-a40e0df"
 
   ollamaRocm:
     repository: ghcr.io/sp1222/ollama-rocm-gfx-1010
