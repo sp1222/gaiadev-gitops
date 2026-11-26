@@ -31,8 +31,8 @@ spec:
               value: "vulkan"
             - name: GGML_VULKAN
               value: "1"
-            - name: THREADS
-              value: "4"
+            - name: LOCALAI_DEBUG
+              value: "true"
             - name: LOCALAI_BACKENDS_PATH
               value: "/backends"
             - name: LOCALAI_MODELS_PATH
