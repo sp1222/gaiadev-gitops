@@ -32,7 +32,7 @@ spec:
             - name: GGML_VULKAN
               value: "1"
             - name: LOCALAI_DEBUG
-              value: "true"
+              value: "false"
             - name: LOCALAI_BACKENDS_PATH
               value: "/backends"
             - name: LOCALAI_MODELS_PATH
