@@ -55,7 +55,7 @@ images:
 
   immichTagger:
     repository: ghcr.io/sp1222/immich-tagger
-    tag: "20261126T180655Z-python3.12"
+    tag: "20261126T182317Z-python3.12"
 
   localAiWithNode:
     repository: ghcr.io/sp1222/local-ai
