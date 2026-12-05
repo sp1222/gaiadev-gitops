@@ -35,7 +35,7 @@ images:
 
   gotifyServer:
     repository: gotify/server
-    tag: "3.1.1"
+    tag: "3.2.0"
 
   githubAgent:
     repository: ghcr.io/sp1222/issue-resolver
