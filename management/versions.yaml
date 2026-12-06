@@ -59,7 +59,7 @@ images:
 
   localAiWithNode:
     repository: ghcr.io/sp1222/local-ai
-    tag: "sha-a40e0df"
+    tag: "local-ai-v5.2.0"
 
   ollamaRocm:
     repository: ghcr.io/sp1222/ollama-rocm-gfx-1010
