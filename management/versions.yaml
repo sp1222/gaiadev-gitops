@@ -88,7 +88,7 @@ images:
   # database images to use across applicable services
   mariadb:
     repository: mariadb
-    tag: "10.11"
+    tag: "13.1"
 
   memcached:
     repository: memcached
